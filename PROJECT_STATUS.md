@@ -3,3 +3,6 @@
 Owner: Turi. Private family gameplay; public source repository. Mobile-first PWA, remote multiplayer, optional shared display. Target initial playable release as soon as practical, not a guarantee of all advanced features today.
 Next: configure separate Firebase project; decide authoritative backend and billing before deployment; create board data, engine, UI, tests, then deploy GitHub Pages and test two devices. Never commit credentials or player data.
 Read GAME_RULES.md and DECISIONS.md before changes. Update this file, CHANGELOG.md and TESTING.md with each milestone. Keep commits descriptive. No feature expansion until playable baseline.
+
+## Local alpha 0.1
+Four source files committed: board.js, engine.js, index.html, app.js. Firebase deferred until local foundation tested. Next owner action: enable Pages main/root. Board has 21 residential/land and 5 life events rather than proposed 20/6; revise later. Core prototype only: no loans, development, trade, court hearing, insolvency, full decks, victory, multiple saves or PWA offline yet. Landing charges capped at cash temporarily; not final rules. No browser or device tests run. Board valuations provisional. Next implement and test advanced engine incrementally.
