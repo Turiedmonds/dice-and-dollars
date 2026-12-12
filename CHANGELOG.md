@@ -7,3 +7,6 @@
 ## 0.1 local alpha
 - Added board data, responsive board UI, turn engine, cash purchases, basic income, placeholder events and single browser save.
 - Deferred Firebase until local testing.
+
+## 0.2
+- Configurable doubles purchases, direct reroll, animated dice and tokens, group colours, compact gameplay header.
