@@ -6,3 +6,6 @@ Read GAME_RULES.md and DECISIONS.md before changes. Update this file, CHANGELOG.
 
 ## Local alpha 0.1
 Four source files committed: board.js, engine.js, index.html, app.js. Firebase deferred until local foundation tested. Next owner action: enable Pages main/root. Board has 21 residential/land and 5 life events rather than proposed 20/6; revise later. Core prototype only: no loans, development, trade, court hearing, insolvency, full decks, victory, multiple saves or PWA offline yet. Landing charges capped at cash temporarily; not final rules. No browser or device tests run. Board valuations provisional. Next implement and test advanced engine incrementally.
+
+## 0.2 local alpha
+Owner enabled Pages and confirmed Safari board, movement, doubles, player switching and placeholder levy. 0.2 commits add optional doubles purchases default off, direct reroll, dice and token animations, set colours, hidden gameplay header. Not yet runtime tested. Full visual redesign and advanced financial engine remain. Duplicate Cromwell café and board mix still outstanding.
