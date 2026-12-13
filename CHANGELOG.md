@@ -36,3 +36,7 @@ Added explanatory text in index.html careerChoices: investor income/living-cost 
 ## 13 December 2026 — Court explanation follow-up (a83ced2)
 
 Clarified criminal summons fine formula and itemised existing civil debt, missed repayments and reduced plan payments in index.html. No penalty formula or action controls changed. Reported $300k amount not reproduced; actual event and player balance unknown. Source inspection only; browser/replay tests and deployment outstanding. Main unchanged.
+
+## 13 December 2026 — Debt warnings (4f1f3b8)
+
+Payday now displays progressive missed repayment warnings with loan balances and scheduled payments. Bankruptcy confirmation explains permanent elimination and repayment plan alternative. No new action controls or financial calculations. Browser/replay verification and deployment outstanding. Original separate court verdict roll remains unimplemented; recover exact agreed escalation rules before changing replay protocol. Main unchanged.
