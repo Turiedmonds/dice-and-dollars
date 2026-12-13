@@ -1,40 +1,81 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  match /rooms/{code} {
-   function signed() { return request.auth != null; }
-   function uid() { return request.auth.uid; }
-   function member() { return uid() in resource.data.members; }
-   function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
-   function validState() { return request.resource.data.state is string && request.resource.data.state.size() < 800000; }
-   allow get: if signed() && (resource == null || resource.data.status == 'lobby' || member());
-   allow list: if false;
-   allow create: if signed() && code.matches('[A-Z2-9]{8}') &&
-    request.resource.data.keys().hasOnly(['host','members','names','status','revision','createdAt']) &&
-    request.resource.data.host == uid() && request.resource.data.members == [uid()] &&
-    request.resource.data.names.keys().hasOnly([uid()]) &&
-    request.resource.data.names[uid()] is string && request.resource.data.names[uid()].size() <= 40 &&
-    request.resource.data.status == 'lobby' && request.resource.data.revision == 0 &&
-    request.resource.data.createdAt == request.time;
-   allow update: if signed() && (
-    (resource.data.status == 'lobby' && !member() &&
-     changed().hasOnly(['members','names']) &&
-     request.resource.data.members == resource.data.members.concat([uid()]) &&
-     request.resource.data.members.size() <= 6 &&
-     request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([uid()]) &&
-     request.resource.data.names[uid()] is string && request.resource.data.names[uid()].size() <= 40)
-    ||
-    (resource.data.status == 'lobby' && resource.data.host == uid() &&
-     resource.data.members.size() >= 2 && changed().hasOnly(['status','state','revision','turnUid']) &&
-     request.resource.data.status == 'playing' && request.resource.data.revision == 1 &&
-     request.resource.data.turnUid == resource.data.members[0] && validState())
-    ||
-    (resource.data.status == 'playing' && member() && resource.data.turnUid == uid() &&
-     changed().hasOnly(['state','revision','turnUid']) &&
-     request.resource.data.revision == resource.data.revision + 1 &&
-     request.resource.data.turnUid in resource.data.members && validState())
-   );
-   allow delete: if false;
+ match /databases/{db}/documents {
+  match /tables/{code} {
+   function uid(){return request.auth.uid;}
+   function old(){return resource.data;}
+   function fresh(){return request.resource.data;}
+   function only(keys){return fresh().diff(old()).affectedKeys().hasOnly(keys);}
+   function profile(p){
+    return p.keys().hasOnly(['name','skin','colour','gender','career'])
+     && p.name is string && p.name.size()>0 && p.name.size()<=32
+     && p.skin is int && p.skin>=0 && p.skin<6
+     && p.colour is int && p.colour>=0 && p.colour<10
+     && p.gender in ['male','female'] && p.career is int && p.career>=0 && p.career<20;
+   }
+   function validSettings(x){
+    return x.keys().size()==12 && x.winMode in ['rounds','classic','freedom']
+     && x.winRounds in [20,40,60,100] && x.speed in [120,240,380]
+     && x.careerMode is bool && x.animations is bool && x.buyOnDoubles is bool
+     && x.rentOnDoubles is bool && x.lifeOnDoubles is bool && x.govOnDoubles is bool
+     && x.oppOnDoubles is bool && x.taxOnDoubles is bool && x.councilOnDoubles is bool;
+   }
+   function unused(i,c){return old().members.size()<=i || old().profiles[old().members[i]].colour!=c;}
+   function join(){
+    let p=fresh().profiles[uid()];
+    return only(['updated','members','profiles']) && old().members.size()<6
+     && fresh().members==old().members.concat([uid()])
+     && fresh().profiles.diff(old().profiles).affectedKeys().hasOnly([uid()])
+     && profile(p) && unused(0,p.colour) && unused(1,p.colour) && unused(2,p.colour)
+     && unused(3,p.colour) && unused(4,p.colour);
+   }
+   function manage(){
+    let gone=old().members.removeAll(fresh().members);
+    return (only(['updated','ready']) && fresh().ready is list &&
+     (fresh().ready==old().ready.removeAll([uid()]) ||
+      (!(uid() in old().ready) && fresh().ready==old().ready.concat([uid()]))))
+     || (only(['updated','members','profiles','ready']) && gone.size()==1
+      && (uid()==old().host || gone[0]==uid()) && !(old().host in gone)
+      && fresh().members==old().members.removeAll(gone)
+      && fresh().ready==old().ready.removeAll(gone)
+      && fresh().profiles.diff(old().profiles).removedKeys().hasAll(gone)
+      && fresh().profiles.diff(old().profiles).affectedKeys().hasOnly(gone))
+     || (uid()==old().host && only(['updated','status']) && fresh().status=='playing'
+      && old().members.size()>=2 && old().ready.hasAll(old().members));
+   }
+   function advance(){
+    let m=fresh().last;
+    let id=string(old().rev+1);
+    return old().status=='playing' && old().actor==uid()
+     && only(['updated','rev','actor','last','status'])
+     && m.keys().hasOnly(['by','rev','next','command','finished'])
+     && m.by==uid() && m.rev is int && m.rev==old().rev+1 && fresh().rev==m.rev
+     && m.next in old().members && fresh().actor==m.next
+     && m.finished is bool && fresh().status==(m.finished?'finished':'playing')
+     && m.command is string && m.command.size()>0 && m.command.size()<=16000
+     && getAfter(/databases/$(db)/documents/tables/$(code)/moves/$(id)).data==m;
+   }
+   allow get: if request.auth!=null && (resource==null || old().status=='lobby' || uid() in old().members);
+   allow create: if request.auth!=null && code.matches('[A-HJ-NP-Z2-9]{8}')
+    && fresh().keys().hasOnly(['build','host','members','profiles','ready','settings','status','rev','actor','updated'])
+    && fresh().build=='064b1' && fresh().host==uid() && fresh().members==[uid()]
+    && fresh().profiles.keys().hasOnly([uid()]) && profile(fresh().profiles[uid()])
+    && fresh().ready==[] && validSettings(fresh().settings) && fresh().status=='lobby'
+    && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
+   allow update: if request.auth!=null && fresh().updated==request.time &&
+    (old().status=='lobby' ? (uid() in old().members ? manage() : join()) : advance());
+   match /moves/{seq} {
+    function parent(){return get(/databases/$(db)/documents/tables/$(code)).data;}
+    function linked(){
+     let r=parent();
+     let after=getAfter(/databases/$(db)/documents/tables/$(code)).data;
+     return r.status=='playing' && uid()==r.actor && seq==string(r.rev+1)
+      && after.rev==r.rev+1 && after.last==request.resource.data;
+    }
+    allow get: if request.auth!=null && uid() in parent().members;
+    allow list: if request.auth!=null && request.query.limit<=100 && uid() in parent().members;
+    allow create: if request.auth!=null && linked();
+   }
   }
  }
 }

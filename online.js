@@ -1,0 +1,750 @@
+const $ = (id) => document.getElementById(id);
+const requireValid = (
+  ok,
+  msg = "Action rejected. The game versions or actions do not match.",
+) => {
+  if (!ok) throw Error(msg);
+};
+function errorText(e) {
+  if (e.code === "permission-denied")
+    return "Access denied. Check the room, original browser identity and Firebase rules. New players cannot join a started game.";
+  if (e.code === "resource-exhausted")
+    return "Firebase quota reached. Leave and resume later.";
+  return e.message || "Connection lost. Resume the room.";
+}
+function control(title, fn, disabled = false) {
+  const b = document.createElement("button");
+  b.textContent = title;
+  b.onclick = fn;
+  b.disabled = disabled;
+  return b;
+}
+export function openOnline(g, mode) {
+  const { el, pc, careers, skinTones } = g;
+  const dialog = el("dialog"),
+    msg = el("p"),
+    body = el("div"),
+    leave = control("Back to menu", exit);
+  dialog.id = "onlineRoom";
+  msg.role = "status";
+  dialog.append(body, msg, leave);
+  document.body.append(dialog);
+  let uid,
+    api,
+    code,
+    stop,
+    closed = false,
+    pending = false,
+    game,
+    queue = Promise.resolve();
+  function exit() {
+    closed = true;
+    stop?.();
+    game?.destroy();
+    dialog.close();
+    dialog.remove();
+  }
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    exit();
+  };
+  dialog.showModal();
+  const name = el("input"),
+    room = el("input");
+  name.placeholder = "Player name";
+  name.maxLength = 32;
+  room.placeholder = "8-character room code";
+  room.maxLength = 8;
+  room.autocapitalize = "characters";
+  if (mode === "resume")
+    room.value = localStorage.getItem("dd-last-room") || "";
+  body.append(
+    el(
+      "h2",
+      mode === "host"
+        ? "Host online game"
+        : mode === "join"
+          ? "Join online game"
+          : "Resume online game",
+    ),
+  );
+  if (mode !== "host") body.append(room);
+  const fields = {};
+  function field(k, title, options, index = 0) {
+    const sel = (fields[k] = el("select"));
+    sel.setAttribute("aria-label", title);
+    options.forEach((v, i) => {
+      const o = el("option", v);
+      o.value = i;
+      sel.append(o);
+    });
+    sel.value = index;
+    body.append(el("small", title), sel);
+  }
+  if (mode !== "resume") {
+    body.append(name);
+    field(
+      "colour",
+      "Player colour",
+      [
+        "Red",
+        "Blue",
+        "Green",
+        "Purple",
+        "Orange",
+        "Teal",
+        "Black",
+        "White",
+        "Yellow",
+        "Grey",
+      ],
+      mode === "host" ? 0 : 1,
+    );
+    field("gender", "Character", ["Male", "Female"]);
+    field(
+      "skin",
+      "Skin tone",
+      skinTones.map((x) => x[0]),
+      2,
+    );
+    field("career", "Career", careers);
+    if (mode === "host")
+      body.append(
+        control("Settings and presets", () => $("prefs").showModal()),
+        el("p", "Choose the rules before creating your room."),
+      );
+  } else
+    body.append(
+      el("p", "Use the same device and browser profile you joined with."),
+    );
+  async function run(fn) {
+    if (pending || closed) return;
+    pending = true;
+    body.inert = true;
+    msg.textContent = "Connecting…";
+    try {
+      await fn();
+    } catch (e) {
+      msg.textContent = errorText(e);
+    } finally {
+      pending = false;
+      body.inert = false;
+    }
+  }
+  function received(r) {
+    if (closed) return;
+    if (!r) {
+      msg.textContent = "Reconnecting…";
+      game?.offline();
+      return;
+    }
+    if (!r.members.includes(uid)) {
+      stop?.();
+      msg.textContent =
+        "No seat for this browser. Use the original browser or join an open lobby.";
+      return;
+    }
+    localStorage.setItem("dd-last-room", code);
+    if (r.status !== "lobby") {
+      dialog.close();
+      if (!game) game = new Session(g, uid, code, api, exit);
+      queue = queue
+        .then(() => !closed && game.receive(r))
+        .catch((e) => {
+          console.error(e);
+          game.fail(e);
+        });
+      return;
+    }
+    const host = r.host === uid,
+      ready = r.ready.includes(uid);
+    msg.textContent = "Connected · " + r.members.length + " / 6 seats";
+    body.replaceChildren(
+      el("small", "SHARE THIS ROOM CODE"),
+      el("h2", code),
+      control("Copy code", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          msg.textContent = "Code copied";
+        } catch {
+          msg.textContent = "Select and copy the code above.";
+        }
+      }),
+    );
+    const x = r.settings;
+    body.append(
+      el(
+        "p",
+        (x.winMode === "rounds"
+          ? x.winRounds + " rounds"
+          : x.winMode === "classic"
+            ? "Last solvent player"
+            : "Financial freedom") +
+          " · " +
+          (x.careerMode ? "Career pay" : "Equal pay"),
+      ),
+      el(
+        "small",
+        "On doubles · " +
+          Object.keys(x)
+            .filter((k) => k.endsWith("OnDoubles") && x[k])
+            .map((k) => k.replace("OnDoubles", ""))
+            .join(", "),
+      ),
+    );
+    const act = (op, target) => run(() => api.lobby(code, op, null, target));
+    for (const id of r.members) {
+      const p = r.profiles[id],
+        row = el("div", "", "member");
+      row.append(
+        g.figure(p),
+        el(
+          "span",
+          p.name +
+            (id === uid ? " (you)" : "") +
+            (id === r.host ? " · Host" : "") +
+            " · " +
+            careers[p.career] +
+            (r.ready.includes(id) ? " ✓ Ready" : " · Waiting"),
+        ),
+      );
+      if (host && id !== uid)
+        row.append(control("Remove", () => act("remove", id)));
+      body.append(row);
+    }
+    body.append(control(ready ? "Not ready" : "Ready", () => act("ready")));
+    if (host)
+      body.append(
+        control(
+          "Start game",
+          () => act("start"),
+          r.members.length < 2 || r.ready.length !== r.members.length,
+        ),
+      );
+    else
+      body.append(
+        control("Leave seat", () =>
+          run(async () => {
+            await api.lobby(code, "remove", null, uid);
+            exit();
+          }),
+        ),
+      );
+  }
+  body.append(
+    control(
+      mode === "host"
+        ? "Create room"
+        : mode === "join"
+          ? "Join room"
+          : "Reconnect",
+      () =>
+        run(async () => {
+          const profile = {
+            name: name.value.trim(),
+            ...Object.fromEntries(
+              Object.entries(fields).map(([k, v]) => [k, +v.value]),
+            ),
+          };
+          profile.gender = profile.gender ? "female" : "male";
+          if (mode !== "resume") requireValid(profile.name, "Enter your name.");
+          code = room.value.trim().toUpperCase();
+          if (mode !== "host")
+            requireValid(
+              /^[A-HJ-NP-Z2-9]{8}$/.test(code),
+              "Invalid room code.",
+            );
+          api = await import("./firebase-online.js?v=064b1");
+          requireValid(api.build === "064b1", "Update the app.");
+          uid = await api.identity();
+          if (closed) return;
+          if (mode === "host") code = await api.create(profile, g.readPrefs());
+          if (mode === "join") await api.lobby(code, "join", profile);
+          if (closed) return;
+          stop?.();
+          stop = api.listen(code, received, (e) => {
+            if (game) game.fail(e);
+            else msg.textContent = errorText(e);
+          });
+        }),
+    ),
+  );
+}
+
+// Only replay controls from the active game surface. No remote HTML, function
+// names or account balances are accepted. A handoff always ends a command.
+const detail = () => $("detail");
+const root = () => (detail().open ? detail() : $("game"));
+const buttons = () =>
+  [...root().querySelectorAll("button,.playerbadge")].filter(
+    (b) => b.gameAction && !b.closest(".custom-select,.netline,[hidden]"),
+  );
+const fields = () => [...root().querySelectorAll("select,input")];
+const value = (f) => (f.type === "checkbox" ? f.checked : f.value);
+function applyFields(values) {
+  requireValid(Array.isArray(values) && values.length <= 300);
+  for (let i = 0; i < values.length; i++) {
+    const f = fields()[i],
+      v = values[i];
+    requireValid(f);
+    if (value(f) === v) continue;
+    requireValid(!f.disabled);
+    if (f.type === "checkbox") {
+      requireValid(typeof v === "boolean");
+      f.checked = v;
+    } else {
+      requireValid(typeof v === "string" && v.length <= 48);
+      if (f.tagName === "SELECT")
+        requireValid([...f.options].some((o) => o.value === v && !o.disabled));
+      else requireValid(/^[0-9$,.% \syear]*$/.test(v));
+      f.value = v;
+    }
+    f.dispatchEvent(new Event("input"));
+    f.dispatchEvent(new Event("change"));
+  }
+  requireValid(fields().length === values.length);
+}
+const hex = (b) =>
+  Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join(
+    "",
+  );
+const digest = async (x) =>
+  hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
+class Session {
+  constructor(g, uid, code, api, exit) {
+    Object.assign(this, {
+      g,
+      uid,
+      code,
+      api,
+      exit,
+      rev: 0,
+      chain: [],
+      path: [],
+      actor: 0,
+    });
+    this.bar = g.el("div", "", "netline");
+    $("game").prepend(this.bar);
+    this.cover = g.el("dialog");
+    document.body.append(this.cover);
+    this.cover.oncancel = (e) => e.preventDefault();
+    document.body.classList.add("remote");
+    this.cancel = (e) => e.preventDefault();
+    detail().addEventListener("cancel", this.cancel);
+    this.lost = () => this.offline();
+    window.addEventListener("offline", this.lost);
+    this.back = async () => {
+      this.status("Reconnecting…");
+      try {
+        const fresh = await this.api.refresh(this.code);
+        if (!this.dead && !this.failed && fresh.rev === this.rev) {
+          this.disconnected = false;
+          this.display();
+        }
+      } catch (e) {
+        if (!this.dead) this.status(errorText(e));
+      }
+    };
+    window.addEventListener("online", this.back);
+    g.connect(this);
+  }
+  destroy() {
+    this.dead = true;
+    window.removeEventListener("offline", this.lost);
+    window.removeEventListener("online", this.back);
+    detail().removeEventListener("cancel", this.cancel);
+    detail().close();
+    detail().replaceChildren();
+    this.cover.remove();
+    this.bar.remove();
+    for (const child of $("game").children) child.inert = false;
+    document.body.classList.remove("moving-player");
+    document.body.classList.remove("remote", "saving");
+    this.g.disconnect();
+  }
+  status(text) {
+    if (this.dead) return;
+    const target = root();
+    let bar = this.bar;
+    if (target === detail()) {
+      bar = target.querySelector(".netline") || this.g.el("div", "", "netline");
+      target.prepend(bar);
+    }
+    bar.replaceChildren(
+      this.g.el("span", this.code + " · " + text),
+      control("Exit", this.exit),
+    );
+  }
+  offline() {
+    this.disconnected = true;
+    this.status("Connection lost · reconnecting");
+  }
+  lock(text) {
+    document.body.classList.add("saving");
+    this.cover.replaceChildren(
+      this.g.el("p", text),
+      control("Exit", this.exit),
+    );
+    if (!this.cover.open) this.cover.showModal();
+  }
+  unlock() {
+    this.cover.close();
+    document.body.classList.remove("saving");
+  }
+  fail(e) {
+    if (!this.dead) {
+      this.failed = true;
+      this.lock(errorText(e));
+    }
+  }
+  get mine() {
+    return this.r.members[this.actor] === this.uid;
+  }
+  get s() {
+    return this.g.state;
+  }
+  display() {
+    const who = this.s.players[this.actor].name;
+    this.status(
+      this.disconnected
+        ? "Reconnecting…"
+        : this.s.gameOver
+          ? "Game finished"
+          : (this.mine
+              ? "Your decision"
+              : (this.chain.length
+                  ? "Waiting for approval from "
+                  : "Waiting for ") + who) +
+            " · Saved " +
+            this.rev,
+    );
+    for (const node of [$("game"), detail()]) {
+      for (const child of node.children)
+        if (!child.classList.contains("netline"))
+          child.inert = !this.mine || !!this.s.gameOver;
+    }
+  }
+  random() {
+    let x = this.seed | 0;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    this.seed = x;
+    return (x >>> 0) / 4294967296;
+  }
+  resetSeed() {
+    this.seed =
+      Array.from(this.code + ":" + this.rev).reduce(
+        (a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619),
+        2166136261,
+      ) || 1;
+  }
+  rendered() {
+    this.didRender = true;
+  }
+  handoff(i) {
+    requireValid(this.r.members[i]);
+    this.to = i;
+  }
+  async receive(r) {
+    if (this.dead || this.failed) return;
+    if (this.writing) {
+      this.queued = r;
+      return;
+    }
+    const live = !!this.r;
+    this.disconnected = false;
+    if (!this.r) {
+      this.r = r;
+      this.g.start(r);
+      this.resetSeed();
+      this.g.render();
+      this.base = structuredClone(this.s);
+    }
+    if (r.rev < this.rev) return;
+    if (r.rev > this.rev) {
+      this.lock("Updating game…");
+      const single = this.rev + 1 === r.rev;
+      while (this.rev + 1 < r.rev) {
+        this.lock("Restoring move " + (this.rev + 1) + " of " + r.rev + "…");
+        const chunk = await this.api.history(this.code, this.rev, r.rev);
+        requireValid(chunk.length);
+        this.replaying = true;
+        for (const m of chunk) {
+          if (this.dead) return;
+          await this.apply(m);
+        }
+        this.replaying = false;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      if (this.dead) return;
+      await this.apply(r.last, live && single);
+      if (this.dead) return;
+    }
+    requireValid(
+      r.actor === r.members[this.actor] &&
+        !!this.s.gameOver === (r.status === "finished"),
+    );
+    this.r = r;
+    this.unlock();
+    this.display();
+  }
+  async restore() {
+    detail().close();
+    detail().replaceChildren();
+    this.g.state = structuredClone(this.base);
+    this.g.render();
+    this.path = [];
+    const confirmed = this.rev;
+    for (const item of this.chain) {
+      this.rev = item.rev;
+      await this.execute(item.cmd);
+    }
+    this.rev = confirmed;
+  }
+  async apply(m, live = false) {
+    requireValid(
+      m &&
+        m.rev === this.rev + 1 &&
+        m.by === this.r.members[this.actor] &&
+        !this.base.gameOver,
+    );
+    const cmd = JSON.parse(m.command);
+    await this.restore();
+    if (
+      live &&
+      this.s.settings.animations &&
+      Array.isArray(cmd) &&
+      cmd.length === 1 &&
+      buttons()[cmd[0]?.[0]]?.gameAction === this.g.animateRoll &&
+      this.s.phase === "roll"
+    ) {
+      this.animating = true;
+      this.resetSeed();
+      const dice = [
+        1 + Math.floor(this.random() * 6),
+        1 + Math.floor(this.random() * 6),
+      ];
+      this.unlock();
+      this.status("Rolling…");
+      try {
+        await this.g.showRoll(
+          dice,
+          this.s.players[this.s.turn].pos,
+          () => !this.dead,
+        );
+      } finally {
+        this.animating = false;
+        document.body.classList.remove("moving-player");
+      }
+      if (this.dead) return;
+      this.lock("Updating game…");
+    }
+    const result = await this.execute(cmd);
+    requireValid(
+      result &&
+        this.r.members[result.actor] === m.next &&
+        !!this.s.gameOver === m.finished,
+    );
+    this.actor = result.actor;
+    if (result.pending) this.chain.push({ rev: this.rev, cmd });
+    else {
+      this.chain = [];
+      detail().close();
+      detail().replaceChildren();
+      this.g.render();
+      this.base = structuredClone(this.s);
+    }
+    this.rev = m.rev;
+    this.path = [];
+  }
+  async execute(cmd) {
+    this.resetSeed();
+    if (this.s.auction?.mode === "blind") return this.sealed(cmd);
+    requireValid(Array.isArray(cmd) && cmd.length > 0 && cmd.length <= 64);
+    let result;
+    for (const step of cmd) {
+      requireValid(!result && Array.isArray(step) && step.length === 2);
+      applyFields(step[1]);
+      const b = buttons()[step[0]];
+      requireValid(Number.isInteger(step[0]) && b && !b.disabled);
+      result = this.invoke(b);
+    }
+    return result;
+  }
+  invoke(b) {
+    this.didRender = false;
+    this.to = null;
+    const modal = detail().open;
+    if (b.gameAction === this.g.animateRoll) this.g.roll();
+    else b.gameAction();
+    if (this.to !== null) return { actor: this.to, pending: true };
+    if (this.didRender || (this.chain.length && modal && !detail().open))
+      return { actor: this.s.auction?.bidder ?? this.s.turn };
+  }
+  async tap(b) {
+    if (!this.allowed()) return;
+    try {
+      const i = buttons().indexOf(b);
+      if (i < 0 || b.disabled) return;
+      if (!this.path.length) this.resetSeed();
+      if (this.path.length >= 64) {
+        await this.restore();
+        this.display();
+        this.status("Panel reset after 64 steps. Please retry.");
+        return;
+      }
+      this.path.push([i, fields().map(value)]);
+      const result = this.invoke(b);
+      if (result) await this.write(this.path);
+      else {
+        if (!detail().open && !this.chain.length) this.path = [];
+        this.display();
+      }
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+  allowed() {
+    return (
+      !this.dead &&
+      !this.failed &&
+      !this.writing &&
+      !this.animating &&
+      this.mine &&
+      !this.s.gameOver &&
+      !this.disconnected &&
+      navigator.onLine
+    );
+  }
+  async write(cmd) {
+    this.writing = true;
+    this.lock("Saving…");
+    try {
+      await this.restore();
+      const result = await this.execute(cmd);
+      requireValid(result);
+      await this.api.submit(
+        this.code,
+        this.rev,
+        JSON.stringify(cmd),
+        this.r.members[result.actor],
+        !!this.s.gameOver,
+      );
+      if (this.dead) return;
+      // Only a server snapshot can expose a successful move.
+    } catch (e) {
+      if (this.dead) return;
+      await this.restore();
+      this.unlock();
+      this.display();
+      this.status("Action rejected · " + errorText(e));
+    } finally {
+      this.writing = false;
+      if (this.queued && !this.dead) {
+        const r = this.queued;
+        this.queued = null;
+        await this.receive(r);
+      }
+    }
+  }
+  blind() {
+    const q = this.s.auction,
+      { el, board, money, formattedNumber, readNumber } = this.g,
+      d = detail();
+    const p = this.s.players[q.bidder],
+      min = this.g.auctionMinimum(q, q.bidder);
+    d.replaceChildren(
+      el("h2", "Blind auction · " + board[q.id].name),
+      el("p", p.name + " · Minimum " + money(min) + " · Cash " + money(p.cash)),
+    );
+    const error = el("p");
+    const send = async (amount) => {
+      if (!this.allowed() || this.sealing) return;
+      this.sealing = true;
+      try {
+        const key = "dd-seal:" + this.code + ":" + q.bidder + ":";
+        let cmd;
+        if (q.reveal) {
+          const hash = q.seals[q.bidder],
+            secret = localStorage.getItem(key + hash);
+          requireValid(secret, "Return to the browser that placed this bid.");
+          cmd = { reveal: secret };
+        } else {
+          requireValid(
+            Number.isSafeInteger(amount) &&
+              (amount === 0 || (amount >= min && amount <= p.cash)),
+            "Check bid amount.",
+          );
+          const secret = JSON.stringify([
+            amount,
+            hex(crypto.getRandomValues(new Uint8Array(32))),
+          ]);
+          const seal = await digest(secret);
+          localStorage.setItem(key + seal, secret);
+          cmd = { seal };
+        }
+        if (!this.dead) await this.write(cmd);
+      } catch (e) {
+        error.textContent = errorText(e);
+      } finally {
+        this.sealing = false;
+      }
+    };
+    if (q.reveal)
+      d.append(
+        el(
+          "p",
+          "All bids locked. Reveal your saved bid to settle the auction.",
+        ),
+        control("Reveal bid", () => send()),
+      );
+    else {
+      const input = el("input");
+      formattedNumber(input, min);
+      d.append(
+        el(
+          "p",
+          "Keep this browser available to reveal your bid after everyone locks in.",
+        ),
+        input,
+        control("Lock bid", () => send(readNumber(input))),
+        control("Pass", () => send(0)),
+      );
+    }
+    d.append(error);
+    if (!d.open) d.showModal();
+  }
+  async sealed(cmd) {
+    const q = this.s.auction,
+      i = q.bidder;
+    requireValid(cmd && Object.keys(cmd).length === 1);
+    if (!q.reveal) {
+      requireValid(
+        typeof cmd.seal === "string" && /^[0-9a-f]{64}$/.test(cmd.seal),
+      );
+      (q.seals ??= {})[i] = cmd.seal;
+      if (q.active.every((j) => q.seals[j])) q.reveal = true;
+    } else {
+      requireValid(
+        typeof cmd.reveal === "string" &&
+          (await digest(cmd.reveal)) === q.seals[i],
+      );
+      const [amount] = JSON.parse(cmd.reveal);
+      requireValid(
+        Number.isSafeInteger(amount) &&
+          (amount === 0 ||
+            (amount >= this.g.auctionMinimum(q, i) &&
+              amount <= this.s.players[i].cash)),
+      );
+      q.bids[i] = amount;
+      if (q.active.every((j) => j in q.bids)) {
+        detail().close();
+        this.g.finishAuction();
+        return { actor: this.s.turn };
+      }
+    }
+    q.bidder = q.active.find((j) => (q.reveal ? !(j in q.bids) : !q.seals[j]));
+    return { actor: q.bidder };
+  }
+}
