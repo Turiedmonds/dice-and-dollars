@@ -10,3 +10,21 @@
 
 ## 0.2
 - Configurable doubles purchases, direct reroll, animated dice and tokens, group colours, compact gameplay header.
+
+## v0.63.2 · 2f917ee
+
+- Aligned mortgage valuation and recovery with minor improvements. This is the live local build.
+
+## 13 December 2026 · v0.64.0-beta.1 · a7858ce
+
+- Introduced anonymous rooms, transactional replay, device-specific approvals, private bid commitments and same-browser recovery.
+- Added emulator tests, economic simulations and a separate private test deployment.
+
+## 13 December 2026 · v0.64.0-beta.2 · 10683ee
+
+- Added mandatory criminal court outcomes, recovery and clear separation from civil debt proceedings.
+- Redesigned landscape play around a full-height square board. Added independent player inspection, visible turn changes, reduced-motion support and a gentle End turn reminder.
+- Moved multiplayer status and diagnostics to the dashboard. Added temporary activity categories and silent saving with a confirmation pill.
+- Clarified lobby readiness, leaving and resuming. Added optional dialog dismissal and retained mandatory decisions.
+- Unified career business eligibility, excluded secured sites, added requirement checks and focused opportunity actions. No economic repricing.
+- Isolated the new replay protocol on a separate site. Added dual-version rules and targeted regression tests. See [DEVELOPMENT_HANDOVER.md](DEVELOPMENT_HANDOVER.md) for release gates.

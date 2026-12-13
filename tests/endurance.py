@@ -13,7 +13,7 @@ with browsers() as page:
     const dialog=document.getElementById('detail')
     const root=dialog.open?dialog:document.querySelector('.center')
     const buttons=[...root.querySelectorAll('button')].filter(b=>!b.disabled)
-    for(const t of ['Continue','Keep card','Acknowledge','Decline','Ready to bid','Pass — no bid','Pass','Reveal bid','End turn','Roll both dice']){
+    for(const t of ['Acknowledge outcome','Continue','Keep card','Acknowledge','Decline','Ready to bid','Pass — no bid','Pass','Reveal bid','End turn','Roll both dice']){
       const b=buttons.find(x=>x.textContent===t||x.getAttribute('aria-label')===t)
       if(b){b.click();return t}
     }
