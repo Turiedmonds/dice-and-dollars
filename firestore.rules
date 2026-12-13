@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /rooms/{code} {
+   function signed() { return request.auth != null; }
+   function uid() { return request.auth.uid; }
+   function member() { return uid() in resource.data.members; }
+   function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+   function validState() { return request.resource.data.state is string && request.resource.data.state.size() < 800000; }
+   allow get: if signed() && (resource == null || resource.data.status == 'lobby' || member());
+   allow list: if false;
+   allow create: if signed() && code.matches('[A-Z2-9]{8}') &&
+    request.resource.data.keys().hasOnly(['host','members','names','status','revision','createdAt']) &&
+    request.resource.data.host == uid() && request.resource.data.members == [uid()] &&
+    request.resource.data.names.keys().hasOnly([uid()]) &&
+    request.resource.data.names[uid()] is string && request.resource.data.names[uid()].size() <= 40 &&
+    request.resource.data.status == 'lobby' && request.resource.data.revision == 0 &&
+    request.resource.data.createdAt == request.time;
+   allow update: if signed() && (
+    (resource.data.status == 'lobby' && !member() &&
+     changed().hasOnly(['members','names']) &&
+     request.resource.data.members == resource.data.members.concat([uid()]) &&
+     request.resource.data.members.size() <= 6 &&
+     request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([uid()]) &&
+     request.resource.data.names[uid()] is string && request.resource.data.names[uid()].size() <= 40)
+    ||
+    (resource.data.status == 'lobby' && resource.data.host == uid() &&
+     resource.data.members.size() >= 2 && changed().hasOnly(['status','state','revision','turnUid']) &&
+     request.resource.data.status == 'playing' && request.resource.data.revision == 1 &&
+     request.resource.data.turnUid == resource.data.members[0] && validState())
+    ||
+    (resource.data.status == 'playing' && member() && resource.data.turnUid == uid() &&
+     changed().hasOnly(['state','revision','turnUid']) &&
+     request.resource.data.revision == resource.data.revision + 1 &&
+     request.resource.data.turnUid in resource.data.members && validState())
+   );
+   allow delete: if false;
+  }
+ }
+}
