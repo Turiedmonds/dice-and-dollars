@@ -52,3 +52,13 @@ Separate court verdict roll on arrival, first failure counts toward three attemp
 - Updated optional dialog dismissal, waiting-player development inspection, game exit and status messages. Retained silent saving, same-browser recovery and the left dashboard in landscape. Isolated 064b3 replay and 064b3-r3 shell cache.
 - Passed Chromium and Firestore emulator checks for court, debt, careers, layouts, delayed writes, multiplayer recovery, legacy compatibility, permissions and concurrent writes. Offline local start and touch dismissal passed. No economic simulation rerun.
 - Owner action remains to publish the combined firestore.rules if absent. No live Firebase admin access or live multiplayer verification. See [handover](DEVELOPMENT_HANDOVER.md) for activation instructions.
+
+## 14 December 2026 · v0.65.0-rc.1 · multiplayer protocol 064b5
+
+- Rebalanced all 20 career salary ranges, three training milestones, realistic professional expenses, variable bonuses and career specialisations. Rookie sports stars no longer lose salary automatically; cleaner/retail and other lower-paid careers advance sooner and cheaper. Career costs and income are included in Payday calculations.
+- Changed tenders to scored bids against repeatable competitors, variable staff capacities, bid histories and five-to-ten-year contracts. Tenders supplement existing property income.
+- Added large-enterprise values for 16 sites and fractional equity units purchasable by multiple players. Investor returns, tax and net worth are proportional to purchased units. Minority investors cannot control whole-site development.
+- Added different upgrades for individual apartments, apartment blocks, offices, factories and sheep farms; construction progress and value/income benefits on completion; property preview before purchase.
+- Added named online character artwork, compact current activity, online saved-game name/year/date, Save and Exit, voluntary finish requiring all active players to agree, financial standings and history.
+- Separated the 064b5 replay protocol from older 064b1-064b4 rooms; retained earlier Firestore build support. Created version-checked Firebase Hosting predeploy that copies the current source files automatically.
+- Source syntax checked. Executed structural regression checks for all 20 careers, fractional equity, deterministic tenders and unanimous finish through V8; individual game-engine equity/contract/voting checks passed. Browser-based multiplayer sessions and large economic simulations not yet performed. **Not deployed.**
