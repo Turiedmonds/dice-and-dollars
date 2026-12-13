@@ -89,7 +89,9 @@ export function openOnline(g, mode) {
     body.append(el("small", title), sel);
   }
   if (mode !== "resume") {
-    body.append(name);
+    const portrait = el('div', '', 'online-character-preview');
+    portrait.style.cssText='display:flex;align-items:center;gap:18px;background:#eef3eb;border:1px solid #9ab3a0;border-radius:16px;padding:14px;margin:12px 0;color:#203c30';
+    body.append(portrait,name);
     field(
       "colour",
       "Player colour",
@@ -115,6 +117,8 @@ export function openOnline(g, mode) {
       2,
     );
     field("career", "Career", careers);
+    const showPortrait=()=>{const p={career:+fields.career.value,colour:+fields.colour.value,gender:+fields.gender.value?"female":"male",skin:+fields.skin.value};const fig=g.figure(p);fig.style.width="100px";fig.style.height="124px";const label=el("div");label.append(el("strong",careers[p.career]),el("p",p.gender==="female"?"Female character":"Male character"));portrait.replaceChildren(fig,label)};
+    Object.values(fields).forEach(select=>select.addEventListener("change",showPortrait));showPortrait();
     if (mode === "host")
       body.append(
         control("Settings and presets", () => $("prefs").showModal()),
@@ -299,8 +303,8 @@ export function openOnline(g, mode) {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=064b4");
-          requireValid(api.build === "064b4", "Update the app.");
+          api = await import("./firebase-online.js?v=064b5");
+          requireValid(api.build === "064b5", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, g.readPrefs());
