@@ -1,0 +1,27 @@
+name: Dice and Dollars release checks
+on:
+  push:
+    branches:
+      - firebase-multiplayer
+  workflow_dispatch:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check online.js
+          node --check firebase-online.js
+          node --check sw.js
+          node --check scripts/prepare-hosting.mjs
+      - name: Run game rule regression checks
+        run: node tests/release-065.test.cjs
+      - name: Check Firebase Hosting preparation
+        run: |
+          node scripts/prepare-hosting.mjs
+          test -f hosting-public/index.html
+          test -f hosting-public/firebase-online.js
