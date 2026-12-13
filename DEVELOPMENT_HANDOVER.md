@@ -81,3 +81,26 @@ No new economic simulations. Prior results in tests/results.json and tests/impro
 
 - User screenshots of Wellington apartment show narrow tall reader, oversized art, plain text, repeated scrolling, sticky Close plus redundant Done. Use wider responsive layout, compact art, grouped property overview and development comparison (current/projected value, income, expenses, net before tax/debt), finance terms and structured improvements table with installed status, cost, value added, separate income/savings or clearly labelled combined benefit. Retain all underlying figures and read-only safety. One clear close action plus optional backdrop dismissal. Use horizontal space on laptops, responsive stacking on small screens.
 - Separate opportunity eligibility from unread notification state. Clicking a specific notification opens exact relevant page/section, scrolls to and visibly highlights the specific option. After viewing and closing, mark that notification read even if player declines or takes no action. Keep opportunity accessible in normal menus. Persist per-player read state across turns/reconnects without mutating other players' decisions or replay control order; only re-notify on genuinely new opportunity or materially changed eligibility, not every render. Provide dismiss/mark-read option. Mandatory decisions and serious debt warnings remain separate. Backlog only; no live changes requested.
+
+## Release candidate v0.65.0-rc.1 — 14 December 2026
+
+The source of truth for the new multiplayer candidate is branch `firebase-multiplayer`. Version `v0.65.0-rc.1`, protocol `064b5` (previous game rooms use separate `064b4` and older protocols). The old `main` branch is untouched. The new branch contains 20 career progressions, profession costs, bonuses, specialisations, tender competitor logic and bid records, 16 large-enterprise equity investments, local property upgrade categories, voluntary finish voting, online character preview, confirmed game save summary, full game rankings and history. Some financial figures are game-calibrated illustrations, not verified NZ market valuations. Full browser/endurance testing and 5-, 10-, 20- and 30-year economic balance simulations are still needed.
+
+### Windows Firebase deployment after retrieving the branch
+
+Prior local work left `index.html` and `sw.js` staged and a local-only `firebase.json`. Preserve those local changes in a stash, then retrieve the already-committed new files:
+
+```powershell
+cd C:\Users\turi-\dice-and-dollars
+git stash push -u -m "Old local Firebase and release setup"
+git pull --ff-only
+firebase deploy
+```
+
+The committed `.firebaserc` selects `dice-and-dollars`. The committed `firebase.json` runs `node scripts/prepare-hosting.mjs` before deploy, rebuilding `hosting-public` from only six current files. It also deploys `firestore.rules` to permit 064b5. Previous Firebase-rooms retain their older build protocol; new rooms on the Hosting origin cannot take over old beta-browser seats (anonymous identity is origin-specific). Deploying does not transfer or delete older room documents.
+
+**Caution**: `git stash push -u` preserves existing staged and untracked changes in a local stash. Do not run `git stash pop` after deploying unless you intentionally want to reapply old release files. A failed Git pull should be investigated, not resolved by force-pushing.
+
+### Checks
+
+`node tests/release-065.test.cjs` verifies structure and value sanity. `node --check online.js`, `node --check firebase-online.js` and `node --check sw.js` check module parsing. A GitHub Actions workflow is committed to run these checks, but it has not yet produced a verified run at the time of writing. The game should still be tested interactively in multiple real browsers before a production release.
