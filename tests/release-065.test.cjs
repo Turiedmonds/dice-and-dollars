@@ -45,7 +45,7 @@ assert(training[7][0]===1, 'truck driver can advance after one year');
 assert(specialisations[5].join(' ').includes('Rugby') && specialisations[5].join(' ').includes('Golf') && specialisations[5].join(' ').includes('Tennis'), 'sports specialisations');
 assert(apartments.every(x=>!/garage/i.test(x[0])), 'no detached garage upgrade on single-unit apartments');
 assert(specials.sheep.some(x=>/four-stand shearing shed/i.test(x[0])), 'sheep farm has shearing infrastructure');
-for(const options of Object.values(specials))for(const x of options)assert(x.length===6 && x[1]>0 && x[2]>=0 && x[5]>=1, 'improvement pricing and construction time');
+for(const options of Object.values(specials))for(const x of options)assert(x.length===7 && x[1]>0 && x[2]>=0 && x[6]>=1, 'improvement pricing and construction time');
 
 const board = JSON.parse(inline.match(/const board=(\[[^;]+\]);/)[1]);
 for(const [id,whole] of Object.entries(assets)) {
