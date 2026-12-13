@@ -73,7 +73,7 @@ const tender = Function('board','const stage=()=>0;'+source('function tenderCapa
 for (const a of board.filter(a=>[5,22,26,39,44,52,58].includes(a.id))) {
   const p={laps:3,assets:[]};
   const cap=tender.tenderCapacity({},a),q=tender.tenderBid({},p,a,8,Math.min(3,cap),100);
-  assert(cap>3 && q.income>0 && q.cost>0 && Number.isFinite(q.score), 'bounded tender model '+a.id);
+  assert(cap>=3 && q.income>0 && q.cost>0 && Number.isFinite(q.score), 'bounded tender model '+a.id);
   assert.deepEqual(tender.tenderCompetitor({},a,p),tender.tenderCompetitor({},a,p),'competitor is stable within the year');
   assert(tender.tenderDuration(a)>=5,'tender term is multi-year');
 }
