@@ -1,0 +1,94 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const read = path => fs.readFileSync(path, 'utf8');
+const html = read('index.html');
+const inline = html.split('<script type="module">')[1]?.split('</script>')[0];
+assert(inline, 'Live inline game module found');
+new vm.Script(inline, { filename: 'index-inline.js' });
+
+const get = (name, suffix = ';') => {
+  const mark = 'const ' + name + '=';
+  const a = inline.indexOf(mark);
+  assert(a >= 0, name + ' declared');
+  const b = inline.indexOf(suffix, a + mark.length);
+  assert(b > a, name + ' terminator');
+  return JSON.parse(inline.slice(a + mark.length, b));
+};
+const bands = get('salaryBands'), training = get('careerTraining');
+const paths = get('careerPaths', ',careerRisks=');
+const specialisations = get('careerSpecialisations'), bonuses = get('careerBonuses');
+const professional = get('careerProfessionalCosts');
+const assets = get('institutionalValues');
+const specials = get('specialtyImprovements');
+const apartments = get('apartmentImprovements');
+assert.equal(bands.length, 20, '20 starting salaries');
+for (const [label, arr] of [['training',training],['promotions',paths],['specialisations',specialisations],['bonuses',bonuses],['professional costs',professional]]) assert.equal(arr.length,20,label + ' applies to all careers');
+for (let i=0;i<20;i++) {
+  const [start,annual,cap] = bands[i];
+  assert(start>=50 && start<=145 && cap>=start && cap<=260, 'career '+i+' believable salary bounds');
+  assert(annual>=0 && annual<=2, 'no automatic salary decline');
+  assert.equal(training[i].length, 9, 'three distinct promotion years, prices and durations');
+  assert(training[i][0]<training[i][1] && training[i][1]<training[i][2], 'ordered promotion eligibility');
+  assert(training[i][3]>0 && training[i][4]>=training[i][3] && training[i][5]>=training[i][4], 'qualification fees');
+  assert(paths[i].length===3 && specialisations[i].length===3, 'all careers have three progression and specialisation paths');
+  assert(bonuses[i][0]>=0 && bonuses[i][0]<=.35 && bonuses[i][1]>0, 'bounded bonus events');
+  assert(professional[i][0]>=0 && professional[i][1]>=professional[i][0], 'professional costs');
+}
+assert(bands[5][0]<bands[4][0], 'sports player begins as rookie, not ahead of doctor');
+assert(bands[19][2]<=95000, 'cleaner employment cap is not inflated');
+assert(training[4][3]+training[4][4]+training[4][5]>=90000, 'specialist medical advancement has substantial cost');
+assert(training[19][0]===1 && training[19][3]===500, 'cleaner can advance early for low cost');
+assert(training[7][0]===1, 'truck driver can advance after one year');
+assert(specialisations[5].join(' ').includes('Rugby') && specialisations[5].join(' ').includes('Golf') && specialisations[5].join(' ').includes('Tennis'), 'sports specialisations');
+assert(apartments.every(x=>!/garage/i.test(x[0])), 'no detached garage upgrade on single-unit apartments');
+assert(specials.sheep.some(x=>/four-stand shearing shed/i.test(x[0])), 'sheep farm has shearing infrastructure');
+for(const options of Object.values(specials))for(const x of options)assert(x.length===6 && x[1]>0 && x[2]>=0 && x[5]>=1, 'improvement pricing and construction time');
+
+const board = JSON.parse(inline.match(/const board=(\[[^;]+\]);/)[1]);
+for(const [id,whole] of Object.entries(assets)) {
+  const a=board[+id];
+  assert(a && a.price>0 && whole>a.price && whole>=1000000,'enterprise valuation and affordable entry share '+id);
+  assert(100*a.price/whole>0 && 100*a.price/whole<=20, 'entry equity is a minority share '+id);
+}
+
+const source = (a,b) => {
+  const begin = inline.indexOf(a),end=inline.indexOf(b,begin + a.length);
+  assert(begin>=0 && end>begin, 'extracted '+a);
+  return inline.slice(begin,end);
+};
+const equity = Function('board', 'const institutionalValues='+JSON.stringify(assets)+';'+
+  source('function institutionalValue(a)','function jointDecisions(')+
+  'return {institutionalValue,equityPercentage,ownership,stakeUnits,portion};')(board);
+const shareholders=[{name:'A'},{name:'B'}];
+const state={players:shareholders,stakes:{44:{0:1,1:2}},owners:{44:0}};
+assert.equal(equity.portion(state,shareholders[0],44,55250),55250,'one ticket earns one dividend');
+assert.equal(equity.portion(state,shareholders[1],44,55250),110500,'two tickets earn two dividends');
+assert.equal(Object.keys(equity.ownership(state,44)).length,2,'each shareholder appears in ownership');
+
+const tender = Function('board','const stage=()=>0;'+source('function tenderCapacity(s,a)','function tenderAvailable(p,a)')+
+  'return {tenderBudget,tenderBid,tenderCompetitor,tenderCapacity,tenderDuration};')(board);
+for (const a of board.filter(a=>[5,22,26,39,44,52,58].includes(a.id))) {
+  const p={laps:3,assets:[]};
+  const cap=tender.tenderCapacity({},a),q=tender.tenderBid({},p,a,8,Math.min(3,cap),100);
+  assert(cap>3 && q.income>0 && q.cost>0 && Number.isFinite(q.score), 'bounded tender model '+a.id);
+  assert.deepEqual(tender.tenderCompetitor({},a,p),tender.tenderCompetitor({},a,p),'competitor is stable within the year');
+  assert(tender.tenderDuration(a)>=5,'tender term is multi-year');
+}
+const vote = Function('netWorth','note',source('function voteToFinish(s,p)','function end(s)')+
+  'return voteToFinish;')(p=>p.cash,(s,msg)=>s.log.unshift(msg));
+const voting={players:[{cash:90000},{cash:120000}],phase:'roll',doubles:0,log:[]};
+assert(vote(voting,voting.players[0]),'first player votes');
+assert(!voting.gameOver,'one vote does not finish game');
+assert(vote(voting,voting.players[1]),'second player votes');
+assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
+
+assert(html.includes('online.js?v=064b5'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=064b5'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "064b5"'),'adapter build matches');
+assert(read('firestore.rules').includes("'064b5'"),'rules support the new build');
+assert(read('sw.js').includes('064b5-r1'),'offline cache has changed');
+assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
+console.log('Release v0.65.0-rc.1 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
