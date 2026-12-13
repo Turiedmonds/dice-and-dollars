@@ -76,6 +76,17 @@ export function openOnline(g, mode) {
     ),
   );
   if (mode !== "host") body.append(room);
+  if (mode === "resume") {
+    try {
+      const last = JSON.parse(localStorage.getItem("dd-last-game") || "null");
+      if (last && last.code && Array.isArray(last.players)) {
+        const title = last.players.join(" & ") + " · Year " + last.year + (last.finished ? " · Finished" : " · In progress");
+        const b = control("Select saved game: " + title, () => { room.value = last.code; room.focus(); msg.textContent = "Saved room selected. Select Reconnect below."; });
+        b.dataset.continueLast = "1";
+        body.append(b, el("small", "Last confirmed online save · " + new Date(last.date).toLocaleString()));
+      }
+    } catch {}
+  }
   const fields = {};
   function field(k, title, options, index = 0) {
     const sel = (fields[k] = el("select"));
