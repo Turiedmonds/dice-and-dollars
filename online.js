@@ -688,6 +688,19 @@ class Session {
     this.r = r;
     this.awaiting = false;
     this.confirmed = structuredClone(this.s);
+    try {
+      const lead = this.s.players[this.actor];
+      const saved = {
+        code: this.code,
+        revision: this.rev,
+        actor: lead?.name || "",
+        year: Math.max(1, (lead?.laps || 0) + 1),
+        players: this.s.players.map((p) => p.name),
+        date: new Date().toISOString(),
+        finished: !!this.s.gameOver,
+      };
+      localStorage.setItem("dd-last-game", JSON.stringify(saved));
+    } catch (e) { console.warn("Game summary could not be saved locally", e); }
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
     this.display();
