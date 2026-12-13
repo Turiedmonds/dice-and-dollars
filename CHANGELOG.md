@@ -28,3 +28,7 @@
 - Clarified lobby readiness, leaving and resuming. Added optional dialog dismissal and retained mandatory decisions.
 - Unified career business eligibility, excluded secured sites, added requirement checks and focused opportunity actions. No economic repricing.
 - Isolated the new replay protocol on a separate site. Added dual-version rules and targeted regression tests. See [DEVELOPMENT_HANDOVER.md](DEVELOPMENT_HANDOVER.md) for release gates.
+
+## 13 December 2026 — Career guidance follow-up (4564db7)
+
+Added explanatory text in index.html careerChoices: investor income/living-cost comparison, remaining Payday commitments, overseas contract terms and specific eligibility restrictions. No economic rules, action buttons or replay control order intentionally changed. Source inspection only; browser and replay regression not executed. Confirmation before committing remains outstanding because an extra action could affect replay compatibility. Not deployed; beta.2 site and main remain unchanged. Bump shell cache before deploying.
