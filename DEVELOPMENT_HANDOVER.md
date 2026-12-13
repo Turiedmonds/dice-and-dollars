@@ -60,3 +60,7 @@ No new economic simulations. Prior results in tests/results.json and tests/impro
 ## 13 December 2026 — Career guidance follow-up (4564db7)
 
 Added explanatory text in index.html careerChoices: investor income/living-cost comparison, remaining Payday commitments, overseas contract terms and specific eligibility restrictions. No economic rules, action buttons or replay control order intentionally changed. Source inspection only; browser and replay regression not executed. Confirmation before committing remains outstanding because an extra action could affect replay compatibility. Not deployed; beta.2 site and main remain unchanged. Bump shell cache before deploying.
+
+## 13 December 2026 — Court explanation follow-up (a83ced2)
+
+Clarified criminal summons fine formula and itemised existing civil debt, missed repayments and reduced plan payments in index.html. No penalty formula or action controls changed. Reported $300k amount not reproduced; actual event and player balance unknown. Source inspection only; browser/replay tests and deployment outstanding. Main unchanged.
