@@ -58,12 +58,12 @@ service cloud.firestore {
    allow get: if request.auth!=null && (resource==null || old().status=='lobby' || uid() in old().members);
    allow create: if request.auth!=null && code.matches('[A-HJ-NP-Z2-9]{8}')
     && fresh().keys().hasOnly(['build','host','members','profiles','ready','settings','status','rev','actor','updated'])
-    && fresh().build in ['064b1','064b2','064b3','064b4'] && fresh().host==uid() && fresh().members==[uid()]
+    && fresh().build in ['064b1','064b2','064b3','064b4','064b5'] && fresh().host==uid() && fresh().members==[uid()]
     && fresh().profiles.keys().hasOnly([uid()]) && profile(fresh().profiles[uid()])
     && fresh().ready==[] && validSettings(fresh().settings) && fresh().status=='lobby'
     && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
    function activity(){
-    return old().build in ['064b2','064b3','064b4'] && old().status=='playing' && old().actor==uid()
+    return old().build in ['064b2','064b3','064b4','064b5'] && old().status=='playing' && old().actor==uid()
       && only(['hint','hintRev','hintAt']) && fresh().hintRev==old().rev
       && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio'];
    }
