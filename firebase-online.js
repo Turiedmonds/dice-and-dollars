@@ -47,7 +47,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "064b2";
+export const build = "064b3";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
