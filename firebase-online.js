@@ -47,7 +47,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "064b1";
+export const build = "064b2";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -56,7 +56,9 @@ const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
   if (r.build !== build)
-    throw Error("Different game version. Update and reopen.");
+    throw Error(
+      "This room uses a different version. Reopen the original game link in the browser you used to join.",
+    );
   return r;
 }
 export async function create(profile, settings) {
@@ -165,4 +167,22 @@ export async function submit(code, rev, command, next, finished) {
 }
 export async function refresh(code) {
   return check((await getDocFromServer(room(code))).data());
+}
+
+// Short-lived categories only. Never send draft terms, bids or input values.
+export async function activity(code, rev, hint) {
+  const uid = await identity();
+  await runTransaction(db, async (tx) => {
+    const ref = room(code),
+      r = check((await tx.get(ref)).data());
+    if (
+      r.status === "playing" &&
+      r.rev === rev &&
+      r.actor === uid &&
+      (r.hint !== hint ||
+        r.hintRev !== rev ||
+        Date.now() - r.hintAt.toMillis() > 30000)
+    )
+      tx.update(ref, { hint, hintRev: rev, hintAt: serverTimestamp() });
+  });
 }

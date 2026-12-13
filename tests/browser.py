@@ -50,7 +50,7 @@ def click(p,t):
 
 def sync(ps,n):
  for p in ps:
-  try:p.wait_for_function('n=>inspectGame().rev===n&&!document.body.classList.contains("saving")',arg=n)
+  try:p.wait_for_function('n=>inspectGame().rev===n&&!session()?.updating&&!session()?.writing',arg=n)
   except:print(p.locator('dialog[open],.netline').all_inner_texts(),p.evaluate('inspectGame()'));raise
  states=[p.evaluate('inspectGame().s') for p in ps]
  assert all(s==states[0] for s in states)
@@ -70,7 +70,7 @@ def start(page,count,fixture='',family=False):
   if family and not i:
    click(p,'Settings and presets');p.locator('#familyPreset').click();p.locator('#animations').uncheck();click(p,'Done')
   click(p,'Join room' if i else 'Create room')
-  click(p,'Ready')
+  click(p,"I'm ready to play")
   if not i:code=p.locator('#onlineRoom h2').inner_text()
  print(count,code)
  click(ps[0],'Start game')
@@ -103,7 +103,8 @@ def scenarios():
   a.locator('#detail input[type=checkbox]').last.check()
   click(a,'Review joint purchase');sync(ps,3);click(b,'Accept')
   s=sync(ps,4);assert s['joint']['1']=={'0':50,'1':50} and s['players'][0]['loans'][0]['guarantor']==1
-  click(a,'End turn');sync(ps,5)
+  assert a.locator('.end-reminder').is_visible()
+  click(a,'End turn');sync(ps,5);assert 'Your turn' in b.locator('#signal').inner_text() and 'Player 1' in a.locator('#signal').inner_text()
   print('joint approval, rejection, guarantee and turn passed')
   for p in ps:p.close()
   for mode,n in [('blind',6),('open',2)]:

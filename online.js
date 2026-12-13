@@ -24,7 +24,7 @@ export function openOnline(g, mode) {
   const dialog = el("dialog"),
     msg = el("p"),
     body = el("div"),
-    leave = control("Back to menu", exit);
+    leave = control("Return to main menu", exit);
   dialog.id = "onlineRoom";
   msg.role = "status";
   dialog.append(body, msg, leave);
@@ -141,7 +141,7 @@ export function openOnline(g, mode) {
     if (!r.members.includes(uid)) {
       stop?.();
       msg.textContent =
-        "No seat for this browser. Use the original browser or join an open lobby.";
+        "No player found for this browser. Use the original browser or join an open lobby.";
       return;
     }
     localStorage.setItem("dd-last-room", code);
@@ -158,7 +158,19 @@ export function openOnline(g, mode) {
     }
     const host = r.host === uid,
       ready = r.ready.includes(uid);
-    msg.textContent = "Connected · " + r.members.length + " / 6 seats";
+    const all = r.members.length >= 2 && r.members.length === r.ready.length;
+    msg.textContent =
+      r.members.length +
+      " of 6 players connected. " +
+      (ready ? "You are ready. " : "") +
+      (r.members.length < 2
+        ? "Waiting for other players to join."
+        : all
+          ? host
+            ? "You can now start the game."
+            : "Everyone is ready — waiting for the host to start."
+          : "Waiting for players to confirm readiness.");
+
     body.replaceChildren(
       el("small", "SHARE THIS ROOM CODE"),
       el("h2", code),
@@ -186,10 +198,21 @@ export function openOnline(g, mode) {
       el(
         "small",
         "On doubles · " +
-          Object.keys(x)
+          (Object.keys(x)
             .filter((k) => k.endsWith("OnDoubles") && x[k])
-            .map((k) => k.replace("OnDoubles", ""))
-            .join(", "),
+            .map(
+              (k) =>
+                ({
+                  buy: "Buy property",
+                  rent: "Pay rent and visitor charges",
+                  life: "Life Events",
+                  gov: "Government Events",
+                  opp: "Opportunities",
+                  tax: "Regional tax",
+                  council: "Council Office benefits",
+                })[k.replace("OnDoubles", "")],
+            )
+            .join(", ") || "No extra actions"),
       ),
     );
     const act = (op, target) => run(() => api.lobby(code, op, null, target));
@@ -212,7 +235,18 @@ export function openOnline(g, mode) {
         row.append(control("Remove", () => act("remove", id)));
       body.append(row);
     }
-    body.append(control(ready ? "Not ready" : "Ready", () => act("ready")));
+    body.append(
+      el(
+        "p",
+        "The count includes players who have returned to the menu. Return to main menu keeps your place. Use Resume online game on this browser with your code." +
+          (!host ? " Leave game lobby gives up your place." : ""),
+      ),
+    );
+    body.append(
+      control(ready ? "Cancel ready status" : "I'm ready to play", () =>
+        act("ready"),
+      ),
+    );
     if (host)
       body.append(
         control(
@@ -223,8 +257,12 @@ export function openOnline(g, mode) {
       );
     else
       body.append(
-        control("Leave seat", () =>
+        control("Leave game lobby", () =>
           run(async () => {
+            if (!confirm("Leave this lobby and give up your place?")) {
+              received(r);
+              return;
+            }
             await api.lobby(code, "remove", null, uid);
             exit();
           }),
@@ -254,8 +292,8 @@ export function openOnline(g, mode) {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=064b1");
-          requireValid(api.build === "064b1", "Update the app.");
+          api = await import("./firebase-online.js?v=064b2");
+          requireValid(api.build === "064b2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, g.readPrefs());
@@ -324,13 +362,25 @@ class Session {
       actor: 0,
     });
     this.bar = g.el("div", "", "netline");
-    $("game").prepend(this.bar);
-    this.cover = g.el("dialog");
-    document.body.append(this.cover);
-    this.cover.oncancel = (e) => e.preventDefault();
+    $("signal").replaceChildren(this.bar);
+    this.bar.role = "status";
     document.body.classList.add("remote");
-    this.cancel = (e) => e.preventDefault();
-    detail().addEventListener("cancel", this.cancel);
+    // Engine dialogs are rebuilt during replay. Keep them outside the top layer
+    // until the confirmed actor is known and any reader has been dismissed.
+    detail().showModal = () => {
+      if (this.updating || this.writing || this.preview || $("reader").open)
+        detail().setAttribute("open", "");
+      else HTMLDialogElement.prototype.showModal.call(detail());
+    };
+    $("reader").onclose = () => {
+      if (
+        !this.dead &&
+        !this.updating &&
+        !this.writing &&
+        (this.mine || this.s.gameOver)
+      )
+        this.showDecision();
+    };
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
     this.back = async () => {
@@ -352,10 +402,18 @@ class Session {
     this.dead = true;
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
-    detail().removeEventListener("cancel", this.cancel);
+    delete detail().showModal;
+    $("reader").onclose = null;
+    $("reader").close();
+    clearTimeout(this.timer);
+    clearTimeout(this.expiry);
+    clearTimeout(this.pillTimer);
+    $("saved").hidden = true;
+    document.body.classList.remove("watching");
+    $("shortcuts").replaceChildren();
     detail().close();
     detail().replaceChildren();
-    this.cover.remove();
+
     this.bar.remove();
     for (const child of $("game").children) child.inert = false;
     document.body.classList.remove("moving-player");
@@ -364,65 +422,187 @@ class Session {
   }
   status(text) {
     if (this.dead) return;
-    const target = root();
-    let bar = this.bar;
-    if (target === detail()) {
-      bar = target.querySelector(".netline") || this.g.el("div", "", "netline");
-      target.prepend(bar);
-    }
-    bar.replaceChildren(
-      this.g.el("span", this.code + " · " + text),
+    this.bar.replaceChildren(
+      this.g.el("strong", text),
+      control(this.code, () => this.diagnostics()),
       control("Exit", this.exit),
     );
+    this.bar.querySelector("button").title = "Room and connection details";
+    this.bar.classList.toggle("yours", this.mine && !this.disconnected);
+    this.bar.querySelector("button").textContent =
+      (this.disconnected ? "Offline · " : "Connected · ") + this.code;
+    if (this.lastActor !== this.actor) {
+      this.lastActor = this.actor;
+      this.bar.classList.remove("turnStart");
+      void this.bar.offsetWidth;
+      this.bar.classList.add("turnStart");
+    }
+  }
+  diagnostics() {
+    const d = $("reader");
+    d.replaceChildren(
+      this.g.el("h2", "Room " + this.code),
+      this.g.el("p", this.disconnected ? "Reconnecting" : "Connected"),
+      this.g.el("p", "Saved actions · " + this.rev),
+      this.g.el(
+        "p",
+        "Exit keeps your place. Resume on this browser using this code.",
+      ),
+      control("Close", () => d.close()),
+    );
+    if (!d.open) d.showModal();
   }
   offline() {
     this.disconnected = true;
     this.status("Connection lost · reconnecting");
   }
   lock(text) {
-    document.body.classList.add("saving");
-    this.cover.replaceChildren(
-      this.g.el("p", text),
-      control("Exit", this.exit),
-    );
-    if (!this.cover.open) this.cover.showModal();
+    this.updating = true;
+    if (!this.writing) this.status(text);
   }
   unlock() {
-    this.cover.close();
-    document.body.classList.remove("saving");
+    this.updating = false;
   }
   fail(e) {
-    if (!this.dead) {
-      this.failed = true;
-      this.lock(errorText(e));
-    }
+    if (this.dead) return;
+    this.failed = true;
+    this.unlock();
+    detail().close();
+    this.status(errorText(e));
+    this.bar.append(control("Return to menu to reconnect", this.exit));
   }
   get mine() {
-    return this.r.members[this.actor] === this.uid;
+    return this.r?.members[this.actor] === this.uid;
   }
   get s() {
     return this.g.state;
   }
-  display() {
-    const who = this.s.players[this.actor].name;
-    this.status(
-      this.disconnected
-        ? "Reconnecting…"
-        : this.s.gameOver
-          ? "Game finished"
-          : (this.mine
-              ? "Your decision"
-              : (this.chain.length
-                  ? "Waiting for approval from "
-                  : "Waiting for ") + who) +
-            " · Saved " +
-            this.rev,
+  hint(kind) {
+    if (
+      !this.mine ||
+      this.writing ||
+      this.chain.length ||
+      this.g.requiredDecision() ||
+      this.s.auction
+    )
+      return;
+    clearTimeout(this.timer);
+    const rev = this.rev;
+    if (kind === "idle" && !this.announced) return;
+    this.timer = setTimeout(
+      () => {
+        if (this.dead || !this.allowed() || rev !== this.rev) return;
+        this.announced = kind !== "idle";
+        this.api.activity(this.code, rev, kind).catch(() => {});
+      },
+      kind === "idle" ? 100 : 1200,
     );
-    for (const node of [$("game"), detail()]) {
-      for (const child of node.children)
-        if (!child.classList.contains("netline"))
-          child.inert = !this.mine || !!this.s.gameOver;
+  }
+  describe() {
+    if (this.disconnected) return "Reconnecting…";
+    const s = this.s,
+      p = s.players[this.actor],
+      name = p.name;
+    if (s.gameOver) return "Game finished";
+    if (this.animating) return name + " is rolling the dice";
+    if (this.chain.length)
+      return this.mine
+        ? "Waiting for your decision · " + this.subject
+        : "Waiting for " + name + " · " + this.subject;
+    const task = s.hearing
+      ? "attending a court hearing"
+      : s.payday
+        ? "reviewing Payday"
+        : s.visitorNotice
+          ? "reviewing a visitor charge"
+          : s.prizeNotice
+            ? "collecting a prize"
+            : s.auction
+              ? s.auction.reveal
+                ? "revealing a sealed bid"
+                : "considering an auction bid"
+              : s.event
+                ? "resolving a " +
+                  ({
+                    government: "Government Event",
+                    life: "Life Event",
+                    opportunity: "business opportunity",
+                  }[s.event.kind] || "card")
+                : s.phase === "tax"
+                  ? "reviewing regional tax"
+                  : this.g.requiredDecision()
+                    ? "resolving overdue debt"
+                    : null;
+    if (task)
+      return this.mine ? "Your decision · " + task : name + " is " + task;
+    const r = this.r;
+    clearTimeout(this.expiry);
+    if (!this.mine && r.hintRev === this.rev && r.hint !== "idle") {
+      const left = Math.min(30000, r.hintAt.toMillis() + 30000 - Date.now());
+      if (left > 0) {
+        this.expiry = setTimeout(() => {
+          if (!this.dead && !this.updating && !this.failed)
+            this.status(this.describe());
+        }, left + 50);
+        return (
+          name +
+          " is " +
+          {
+            property: "reviewing a property",
+            financing: "considering financing options",
+            career: "reviewing career choices",
+            trade: "considering a trade",
+            opportunity: "reviewing business opportunities",
+            portfolio: "reviewing properties",
+            tender: "considering a tender",
+          }[r.hint]
+        );
+      }
     }
+    if (s.phase === "end")
+      return this.mine
+        ? "Your turn · End turn"
+        : "Waiting for " + name + " to end their turn";
+    if (s.phase === "purchase")
+      return this.mine
+        ? "Your turn · Review " + this.g.board[s.pending].name
+        : name + " is reviewing a property purchase";
+    return this.mine
+      ? "Your turn · " + (s.doubles ? "Roll again" : "Roll the dice")
+      : name + " to roll the dice";
+  }
+  showDecision() {
+    const d = detail();
+    if (!d.open || d.matches(":modal") || $("reader").open) return;
+    d.removeAttribute("open");
+    d.showModal();
+  }
+  display() {
+    if (this.dead) return;
+    const d = detail(),
+      watch = !this.mine || this.writing || this.updating || this.awaiting;
+    if (d.open) this.subject = d.querySelector("h2")?.textContent || "Approval";
+    if (watch && !this.s.gameOver) d.close();
+    else this.showDecision();
+    this.status(this.describe());
+    const viewer = this.r.members.indexOf(this.uid);
+    this.g.personal(viewer, watch || viewer !== this.s.turn);
+    for (const b of document.querySelectorAll(
+      ".center .actions button,.center .dice",
+    ))
+      b.inert = watch;
+    if (watch) {
+      document.querySelector(".center .instruction").textContent =
+        this.describe();
+      const o = this.s.hearing;
+      if (o) $("shortcuts").append(this.g.el("small", o));
+    }
+  }
+  saved() {
+    const pill = $("saved");
+    clearTimeout(this.pillTimer);
+    pill.hidden = false;
+    this.pillTimer = setTimeout(() => (pill.hidden = true), 3000);
   }
   random() {
     let x = this.seed | 0;
@@ -449,13 +629,20 @@ class Session {
   async receive(r) {
     if (this.dead || this.failed) return;
     if (this.writing) {
-      this.queued = r;
+      if (!this.queued || this.queued.rev <= r.rev) this.queued = r;
       return;
     }
-    const live = !!this.r;
+    const live = !!this.r,
+      changed = r.rev > this.rev;
+    if (live && r.rev === this.rev) {
+      this.r = r;
+      if (!this.awaiting) this.status(this.describe());
+      return;
+    }
     this.disconnected = false;
     if (!this.r) {
       this.r = r;
+      this.updating = true;
       this.g.start(r);
       this.resetSeed();
       this.g.render();
@@ -486,6 +673,9 @@ class Session {
         !!this.s.gameOver === (r.status === "finished"),
     );
     this.r = r;
+    this.awaiting = false;
+    this.confirmed = structuredClone(this.s);
+    if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
     this.display();
   }
@@ -526,7 +716,8 @@ class Session {
         1 + Math.floor(this.random() * 6),
       ];
       this.unlock();
-      this.status("Rolling…");
+      this.status(this.describe());
+      this.updating = true;
       try {
         await this.g.showRoll(
           dice,
@@ -583,7 +774,17 @@ class Session {
       return { actor: this.s.auction?.bidder ?? this.s.turn };
   }
   async tap(b) {
-    if (!this.allowed()) return;
+    if (!this.allowed()) {
+      if (!this.r || !this.s || this.dead || this.failed) return;
+      if (b.dataset.space !== undefined)
+        return this.g.inspect("Property", +b.dataset.space);
+      const type = b.classList.contains("playerbadge")
+        ? "Players"
+        : b.textContent.split(" ")[0];
+      if (["Players", "Finances", "Properties", "Activity"].includes(type))
+        this.g.inspect(type);
+      return;
+    }
     try {
       const i = buttons().indexOf(b);
       if (i < 0 || b.disabled) return;
@@ -595,10 +796,38 @@ class Session {
         return;
       }
       this.path.push([i, fields().map(value)]);
-      const result = this.invoke(b);
+      this.preview = true;
+      let result;
+      try {
+        result = this.invoke(b);
+      } finally {
+        this.preview = false;
+      }
       if (result) await this.write(this.path);
       else {
+        const label = b.textContent;
+        const title = detail().querySelector("h2")?.textContent || "";
         if (!detail().open && !this.chain.length) this.path = [];
+        this.hint(
+          !detail().open
+            ? "idle"
+            : /Commercial tenders/.test(detail().textContent) &&
+                /Management|tender/i.test(label)
+              ? "tender"
+              : /Career|employment/.test(label)
+                ? "career"
+                : /loan|financ/i.test(title + label)
+                  ? "financing"
+                  : /opportunit/i.test(title)
+                    ? "opportunity"
+                    : /Trade|Partnership/.test(title)
+                      ? "trade"
+                      : title === "Properties"
+                        ? "portfolio"
+                        : this.g.board.some((a) => a.name === title)
+                          ? "property"
+                          : "idle",
+        );
         this.display();
       }
     } catch (e) {
@@ -610,6 +839,8 @@ class Session {
       !this.dead &&
       !this.failed &&
       !this.writing &&
+      !this.updating &&
+      !this.awaiting &&
       !this.animating &&
       this.mine &&
       !this.s.gameOver &&
@@ -619,26 +850,37 @@ class Session {
   }
   async write(cmd) {
     this.writing = true;
-    this.lock("Saving…");
+    clearTimeout(this.timer);
+    this.announced = false;
     try {
       await this.restore();
       const result = await this.execute(cmd);
       requireValid(result);
+      const finished = !!this.s.gameOver;
+      await this.restore();
+      this.awaiting = true;
+      this.display();
       await this.api.submit(
         this.code,
         this.rev,
         JSON.stringify(cmd),
         this.r.members[result.actor],
-        !!this.s.gameOver,
+        finished,
       );
       if (this.dead) return;
       // Only a server snapshot can expose a successful move.
     } catch (e) {
       if (this.dead) return;
+      this.awaiting = false;
       await this.restore();
       this.unlock();
+      this.writing = false;
       this.display();
-      this.status("Action rejected · " + errorText(e));
+      this.status(
+        "Action rejected · " +
+          errorText(e) +
+          " Review and retry, or exit and resume.",
+      );
     } finally {
       this.writing = false;
       if (this.queued && !this.dead) {
