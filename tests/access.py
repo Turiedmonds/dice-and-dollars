@@ -5,7 +5,7 @@ def access():
   ps=start(page,2);a,b=ps
   code=a.evaluate('session().code')
   outsider=page(8)
-  outsider.evaluate("import('./firebase-online.js?v=064b2').then(()=>true)")
+  outsider.evaluate("import('./firebase-online.js?v=064b3').then(()=>true)")
   def attempt(p,expr,expected='permission-denied'):
    result=p.evaluate("""async code=>{const f=await import('./firebase-firestore.js'),ref=f.doc(db,'tables',code);try{await ("""+expr+""");return 'ok'}catch(e){return e.code||e.message}}""",code)
    assert result==expected,(expr,result)

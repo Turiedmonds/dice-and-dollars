@@ -48,6 +48,13 @@ export function openOnline(g, mode) {
     e.preventDefault();
     exit();
   };
+  const outside = e => {
+    const r = dialog.getBoundingClientRect();
+    return e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  let backdrop = false;
+  dialog.onpointerdown = e => { backdrop = outside(e); };
+  dialog.onclick = e => { if (backdrop && outside(e)) exit(); backdrop = false; };
   dialog.showModal();
   const name = el("input"),
     room = el("input");
@@ -509,7 +516,9 @@ class Session {
       return this.mine
         ? "Waiting for your decision · " + this.subject
         : "Waiting for " + name + " · " + this.subject;
-    const task = s.hearing
+    const task = p.courtTrial ? "rolling for a court verdict"
+      : s.releaseNotice ? "reviewing prison release"
+      : s.hearing
       ? "attending a court hearing"
       : s.payday
         ? "reviewing Payday"

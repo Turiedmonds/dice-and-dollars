@@ -3,7 +3,7 @@ from browser import *
 with browsers() as page:
  a,b,c=[page(i) for i in range(3)]
  for p in [a,b,c]:
-  p.evaluate("import('./firebase-online.js?v=064b2').then(m=>{window.api=m})")
+  p.evaluate("import('./firebase-online.js?v=064b3').then(m=>{window.api=m})")
  code=a.evaluate("api.create({name:'Host',colour:0,skin:0,gender:'male',career:2},testGame.readPrefs())")
  def op(p,action,expected='ok'):
   got=p.evaluate("""async code=>{const profile={name:'Guest',colour:1,skin:1,gender:'female',career:1};try{await """+action+""";return 'ok'}catch(e){return e.code||e.message}}""",code)

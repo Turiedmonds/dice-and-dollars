@@ -1,5 +1,5 @@
 const prefix = "dice-dollars-" + self.registration.scope + "-";
-const cacheName = prefix + "064b3-r2";
+const cacheName = prefix + "064b3-r3";
 const shell = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", (e) =>
   e.waitUntil(
