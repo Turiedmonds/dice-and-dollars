@@ -44,3 +44,11 @@ Payday now displays progressive missed repayment warnings with loan balances and
 ## 13 December 2026 — Beta.3 implementation
 
 Separate court verdict roll on arrival, first failure counts toward three attempts, existing compulsory release fee and custody economics retained. Investor confirmation added. Protocol 064b3 isolated from 064b1/064b2; combined rules retain earlier builds. Cache and module versions bumped. Source edits committed; no browser regression or live deployment performed. Existing beta origins must remain available. Publish combined rules and deploy separate beta.3 origin before physical testing. Main unchanged.
+
+## 13 December 2026 — v0.64.0-beta.3 deployed privately
+
+- [Play beta.3](https://dice-dollars-nz-beta3.zippycarol1024.chatgpt.site) from firebase-multiplayer commit 44c878b. Main remains v0.63.2. Keep earlier beta sites and rooms intact. v0.64.0 awaits Turi's approval.
+- Required a separate verdict roll at Court, corrected movement and release feedback, added civil assistance and bankruptcy safeguards, and clarified investor, return-to-work and overseas options.
+- Updated optional dialog dismissal, waiting-player development inspection, game exit and status messages. Retained silent saving, same-browser recovery and the left dashboard in landscape. Isolated 064b3 replay and 064b3-r3 shell cache.
+- Passed Chromium and Firestore emulator checks for court, debt, careers, layouts, delayed writes, multiplayer recovery, legacy compatibility, permissions and concurrent writes. Offline local start and touch dismissal passed. No economic simulation rerun.
+- Owner action remains to publish the combined firestore.rules if absent. No live Firebase admin access or live multiplayer verification. See [handover](DEVELOPMENT_HANDOVER.md) for activation instructions.
