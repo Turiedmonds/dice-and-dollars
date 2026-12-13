@@ -40,3 +40,7 @@ Clarified criminal summons fine formula and itemised existing civil debt, missed
 ## 13 December 2026 — Debt warnings (4f1f3b8)
 
 Payday now displays progressive missed repayment warnings with loan balances and scheduled payments. Bankruptcy confirmation explains permanent elimination and repayment plan alternative. No new action controls or financial calculations. Browser/replay verification and deployment outstanding. Original separate court verdict roll remains unimplemented; recover exact agreed escalation rules before changing replay protocol. Main unchanged.
+
+## 13 December 2026 — Beta.3 implementation
+
+Separate court verdict roll on arrival, first failure counts toward three attempts, existing compulsory release fee and custody economics retained. Investor confirmation added. Protocol 064b3 isolated from 064b1/064b2; combined rules retain earlier builds. Cache and module versions bumped. Source edits committed; no browser regression or live deployment performed. Existing beta origins must remain available. Publish combined rules and deploy separate beta.3 origin before physical testing. Main unchanged.
