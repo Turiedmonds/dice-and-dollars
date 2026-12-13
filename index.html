@@ -156,5 +156,24 @@ $('start').onclick=()=>{if(drafts.some(p=>!p.name.trim())||new Set(drafts.map(p=
 $('resume').onclick=()=>{try{s=JSON.parse(localStorage.getItem(key));if(!s)throw Error();s.settings??={buyOnDoubles:false,animations:true};render()}catch{alert('No saved game available.')}};
 $('menu').onclick=()=>{if(busy)return;save();document.body.classList.remove('playing');$('game').hidden=true;$('setup').hidden=false;showSetup(false)};
 function enhanceSelects(){document.querySelectorAll('select:not([data-custom])').forEach(sel=>{sel.dataset.custom='1';const wrap=el('div','','custom-select'),trigger=button('',()=>{const open=list.hidden;document.querySelectorAll('.select-list').forEach(x=>{x.hidden=true;x.previousElementSibling?.setAttribute('aria-expanded','false')});list.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open)list.querySelector('[aria-selected=true]')?.focus()}),list=el('div','','select-list');trigger.className='select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label',sel.getAttribute('aria-label')||'Choose option');list.setAttribute('role','listbox');list.hidden=true;sel.before(wrap);wrap.append(sel,trigger,list);sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');function sync(){trigger.replaceChildren();const chosen=sel.selectedOptions[0],label=sel.getAttribute('aria-label');if(chosen&&(label==='Skin tone'||label==='Player colour')){const sw=el('span','','select-swatch');sw.style.background=label==='Skin tone'?skinTones[+chosen.value][1]:pc[+chosen.value];trigger.append(sw)}trigger.append(el('span',chosen?.textContent||'Choose','selected-label'));list.replaceChildren();Array.from(sel.options).forEach(o=>{const item=button(o.textContent,()=>{sel.value=o.value;sync();list.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();sel.dispatchEvent(new Event('change',{bubbles:true}))},o.disabled);item.setAttribute('role','option');item.setAttribute('aria-selected',String(o.selected));const label=sel.getAttribute('aria-label');if(label==='Skin tone'||label==='Player colour'){const sw=el('span','','select-swatch');sw.style.background=label==='Skin tone'?skinTones[+o.value][1]:pc[+o.value];item.prepend(sw)}list.append(item)})}sync();sel.addEventListener('change',sync);wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();list.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus()}else if(['ArrowDown','ArrowUp'].includes(e.key)&&!list.hidden){e.preventDefault();const opts=Array.from(list.querySelectorAll('button:not(:disabled)'));const i=opts.indexOf(document.activeElement);opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length]?.focus()}})})}new MutationObserver(enhanceSelects).observe(document.body,{childList:true,subtree:true});enhanceSelects();
+
+/* Isolated lobby preview: no gameplay writes until multi-party actions are audited. */
+const onlineEntry=button('Online multiplayer (preview)',async()=>{
+ const d=document.createElement('dialog');document.body.append(d);
+ d.append(el('h2','Online multiplayer preview'));
+ const name=el('input');name.placeholder='Your player name';name.maxLength=40;
+ const code=el('input');code.placeholder='Eight-character room code';code.maxLength=8;
+ const status=el('p','Connecting…'),members=el('div');let stop,closed=false;
+ d.append(name,code,status,members,button('Close',()=>d.close()));
+ d.addEventListener('close',()=>{closed=true;stop?.();d.remove()},{once:true});d.showModal();
+ try{
+ const online=await import('./firebase-online.js');await online.identity();if(closed)return;
+ status.textContent='Create or join a test room.';
+ async function enter(host){try{status.textContent='Connecting…';const room=host?await online.createRoom(name.value):code.value.trim().toUpperCase();if(!host)await online.joinRoom(room,name.value);if(closed)return;stop?.();stop=await online.watchRoom(room,r=>{if(closed)return;status.textContent=r?'Room code: '+room+' · '+r.status:'Room unavailable';members.replaceChildren();if(r)r.members.forEach(uid=>members.append(el('p',r.names[uid]+(uid===r.host?' (host)':''))));},e=>status.textContent=e.message);if(closed)stop();}catch(e){status.textContent=e.message}}
+ d.append(button('Host test room',()=>enter(true)),button('Join test room',()=>enter(false)));
+ }catch(e){status.textContent='Online connection unavailable: '+e.message}
+});
+document.querySelector('.menuitems').append(onlineEntry);
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
 </script></html>
