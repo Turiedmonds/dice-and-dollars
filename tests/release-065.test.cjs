@@ -89,7 +89,7 @@ assert(html.includes('online.js?v=064b8'),'HTML loads new protocol');
 assert(read('online.js').includes('firebase-online.js?v=064b8'),'online client loads matching adapter');
 assert(read('firebase-online.js').includes('build = "064b8"'),'adapter build matches');
 assert(read('firestore.rules').includes("'064b8'"),'rules support the new build');
-assert(read('sw.js').includes('064b8-r4'),'offline cache has changed');
+assert(read('sw.js').includes('064b8-r5'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
 console.log('Release v0.65.0-rc.4 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
 
