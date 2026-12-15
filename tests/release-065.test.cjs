@@ -89,7 +89,7 @@ assert(html.includes('online.js?v=064b8'),'HTML loads new protocol');
 assert(read('online.js').includes('firebase-online.js?v=064b8'),'online client loads matching adapter');
 assert(read('firebase-online.js').includes('build = "064b8"'),'adapter build matches');
 assert(read('firestore.rules').includes("'064b8'"),'rules support the new build');
-assert(read('sw.js').includes('064b8-r7'),'offline cache has changed');
+assert(read('sw.js').includes('064b8-r8'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
 console.log('Release v0.65.0-rc.4 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
 
@@ -112,3 +112,5 @@ console.log('Court penalty cases: 96; auction eligibility cases: 5; lifestyle in
 
 assert(html.includes("dd-refresh-room") && html.includes("dd-refresh-local"), "Refresh recovery paths");
 assert(read('online.js').includes('connectButton.click()') && read('online.js').includes('this.reconnect ='), "Automatic room reconnect controls");
+
+assert(html.includes('function openReference(') && html.includes('function propertyType(') && html.includes('const guideChapters='), 'Guidebook and property classifications present');
