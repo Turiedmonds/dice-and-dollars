@@ -8,8 +8,8 @@ const files = ['index.html', 'online.js', 'firebase-online.js', 'sw.js', 'icon.s
 const index = await readFile(resolve(root, 'index.html'), 'utf8');
 const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
 const online = await readFile(resolve(root, 'online.js'), 'utf8');
-if (!index.includes('v0.65.0-rc.2') || !index.includes('online.js?v=064b6') ||
-    !adapter.includes('build = "064b6"') || !online.includes('firebase-online.js?v=064b6')) {
+if (!index.includes('v0.65.0-rc.3') || !index.includes('online.js?v=064b7') ||
+    !adapter.includes('build = "064b7"') || !online.includes('firebase-online.js?v=064b7')) {
   throw new Error('Version mismatch: refusing to deploy mixed or stale game files');
 }
 await rm(target, { recursive: true, force: true });
