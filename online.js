@@ -447,7 +447,7 @@ class Session {
   status(text) {
     if (this.dead) return;
     this.bar.replaceChildren(
-      this.g.el("strong", text),
+      ...(/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? [this.g.el("strong", text)] : []),
       control(this.code, () => this.diagnostics()),
       control("Reconnect", this.reconnect),
       control("Exit", this.exit),
@@ -455,7 +455,7 @@ class Session {
     this.bar.querySelector("button").title = "Room and connection details";
     this.bar.classList.toggle("yours", this.mine && !this.disconnected);
     this.bar.querySelector("button").textContent =
-      (this.disconnected ? "Offline · " : "Connected · ") + this.code;
+      (this.failed ? "Disconnected" : this.disconnected || /reconnect/i.test(text) ? "Reconnecting" : "Connected");
     if (this.lastActor !== this.actor) {
       this.lastActor = this.actor;
       this.bar.classList.remove("turnStart");
