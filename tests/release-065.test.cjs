@@ -85,10 +85,10 @@ assert(!voting.gameOver,'one vote does not finish game');
 assert(vote(voting,voting.players[1]),'second player votes');
 assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
 
-assert(html.includes('online.js?v=064b5'),'HTML loads new protocol');
-assert(read('online.js').includes('firebase-online.js?v=064b5'),'online client loads matching adapter');
-assert(read('firebase-online.js').includes('build = "064b5"'),'adapter build matches');
-assert(read('firestore.rules').includes("'064b5'"),'rules support the new build');
-assert(read('sw.js').includes('064b5-r1'),'offline cache has changed');
+assert(html.includes('online.js?v=064b6'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=064b6'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "064b6"'),'adapter build matches');
+assert(read('firestore.rules').includes("'064b6'"),'rules support the new build');
+assert(read('sw.js').includes('064b6-r1'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
-console.log('Release v0.65.0-rc.1 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
+console.log('Release v0.65.0-rc.2 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
