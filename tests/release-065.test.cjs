@@ -92,3 +92,20 @@ assert(read('firestore.rules').includes("'064b6'"),'rules support the new build'
 assert(read('sw.js').includes('064b6-r1'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
 console.log('Release v0.65.0-rc.2 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
+
+const court=Function('netWorth',source('const offences=','function roll(s,dice)')+'return {offence,releaseFee,payCourtFee};')(p=>p.worth);
+for(let i=0;i<6;i++)for(const worth of [0,50000,1000000,10000000])for(const cash of [0,100,10000,100000]){
+ const p={offence:i,worth,cash};const fee=court.releaseFee(p),o=court.offence(p),paid=court.payCourtFee(p,fee);
+ assert(fee>=o[1]&&fee<=o[2]);assert(paid<=cash*.25);assert.equal(p.cash,cash-paid);assert.equal(p.courtBalance+paid,fee);
+}
+const auction=Function('s',source('function auctionChance(a)','function startAuction(mode)')+'return auctionChance;');
+const a={id:1,price:100000};const p=cash=>({cash});
+assert.equal(auction({purchaseVisits:{},players:[p(100000),p(100000)]})(a),0);
+assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(49000)]})(a),0);
+assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(62000)]})(a),50);
+assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(75000)]})(a),100);
+assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),{cash:100000,prison:0}]})(a),0);
+const lifestyle=Function('s','portion','assetIncome','assetCost','board',source('function lifestyleCost(','function sidePay(')+'return lifestyleCost;')({},(s,p,id,v)=>v,()=>100000,()=>20000,[{}]);
+for(const income of [0,50000,200000,500000,1000000]){const p={assets:[0]};assert(lifestyle(p,'modest',income)<lifestyle(p,'standard',income));assert(lifestyle(p,'standard',income)<lifestyle(p,'comfortable',income));}
+assert(!/[\u2013\u2014]/.test(html+read('online.js')+read('firebase-online.js')),'No long dashes in live game source');
+console.log('Court penalty cases: 96; auction eligibility cases: 5; lifestyle income cases: 5.');
