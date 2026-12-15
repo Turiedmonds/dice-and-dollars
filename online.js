@@ -190,7 +190,7 @@ export function openOnline(g, mode) {
         : all
           ? host
             ? "You can now start the game."
-            : "Everyone is ready — waiting for the host to start."
+            : "Everyone is ready  -  waiting for the host to start."
           : "Waiting for players to confirm readiness.");
 
     body.replaceChildren(
@@ -314,8 +314,8 @@ export function openOnline(g, mode) {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=064b5");
-          requireValid(api.build === "064b5", "Update the app.");
+          api = await import("./firebase-online.js?v=064b6");
+          requireValid(api.build === "064b6", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, g.readPrefs());
