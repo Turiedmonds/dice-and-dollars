@@ -104,3 +104,8 @@ The committed `.firebaserc` selects `dice-and-dollars`. The committed `firebase.
 ### Checks
 
 `node tests/release-065.test.cjs` verifies structure and value sanity. `node --check online.js`, `node --check firebase-online.js` and `node --check sw.js` check module parsing. A GitHub Actions workflow is committed to run these checks, but it has not yet produced a verified run at the time of writing. The game should still be tested interactively in multiple real browsers before a production release.
+
+
+## Mandatory guidebook maintenance
+
+Every gameplay development must include a review of the in-game How to Play guidebook, Game Rules and read-only Game Settings. When a change affects rules, eligibility, prices, calculations, property types, ownership, controls, strategy, risks or player-facing behaviour, update the affected guide chapters and examples in the same release. Use shared gameplay constants and calculations for numerical rules wherever practical. Explain mechanics in plain language and keep lengthy guidance out of ordinary gameplay screens. The guide must remain accessible before and during play, including another player's turn. Current settings must reflect the active game, not setup defaults. Record guide updates in CHANGELOG.md and verify the guide against the implemented behaviour before marking a release complete. For changes with no guide impact, explicitly record that review. Until the guidebook is implemented, carry affected documentation requirements forward as outstanding work; do not claim the guide is current.
