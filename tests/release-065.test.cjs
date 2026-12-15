@@ -89,7 +89,7 @@ assert(html.includes('online.js?v=064b6'),'HTML loads new protocol');
 assert(read('online.js').includes('firebase-online.js?v=064b6'),'online client loads matching adapter');
 assert(read('firebase-online.js').includes('build = "064b6"'),'adapter build matches');
 assert(read('firestore.rules').includes("'064b6'"),'rules support the new build');
-assert(read('sw.js').includes('064b6-r1'),'offline cache has changed');
+assert(read('sw.js').includes('064b6-r2'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
 console.log('Release v0.65.0-rc.2 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
 
@@ -109,3 +109,6 @@ const lifestyle=Function('s','portion','assetIncome','assetCost','board',source(
 for(const income of [0,50000,200000,500000,1000000]){const p={assets:[0]};assert(lifestyle(p,'modest',income)<lifestyle(p,'standard',income));assert(lifestyle(p,'standard',income)<lifestyle(p,'comfortable',income));}
 assert(!/[\u2013\u2014]/.test(html+read('online.js')+read('firebase-online.js')),'No long dashes in live game source');
 console.log('Court penalty cases: 96; auction eligibility cases: 5; lifestyle income cases: 5.');
+
+assert(html.includes("dd-refresh-room") && html.includes("dd-refresh-local"), "Refresh recovery paths");
+assert(read('online.js').includes('connectButton.click()') && read('online.js').includes('this.reconnect ='), "Automatic room reconnect controls");
