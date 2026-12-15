@@ -85,13 +85,13 @@ assert(!voting.gameOver,'one vote does not finish game');
 assert(vote(voting,voting.players[1]),'second player votes');
 assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
 
-assert(html.includes('online.js?v=064b7'),'HTML loads new protocol');
-assert(read('online.js').includes('firebase-online.js?v=064b7'),'online client loads matching adapter');
-assert(read('firebase-online.js').includes('build = "064b7"'),'adapter build matches');
-assert(read('firestore.rules').includes("'064b7'"),'rules support the new build');
-assert(read('sw.js').includes('064b7-r2'),'offline cache has changed');
+assert(html.includes('online.js?v=064b8'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=064b8'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "064b8"'),'adapter build matches');
+assert(read('firestore.rules').includes("'064b8'"),'rules support the new build');
+assert(read('sw.js').includes('064b8-r2'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
-console.log('Release v0.65.0-rc.3 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
+console.log('Release v0.65.0-rc.4 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
 
 const court=Function('netWorth',source('const offences=','function roll(s,dice)')+'return {offence,releaseFee,payCourtFee};')(p=>p.worth);
 for(let i=0;i<6;i++)for(const worth of [0,50000,1000000,10000000])for(const cash of [0,100,10000,100000]){
