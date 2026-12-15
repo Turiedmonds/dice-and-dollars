@@ -19,7 +19,7 @@ function control(title, fn, disabled = false) {
   b.disabled = disabled;
   return b;
 }
-export function openOnline(g, mode) {
+export function openOnline(g, mode, autoCode = '') {
   const { el, pc, careers, skinTones } = g;
   const dialog = el("dialog"),
     msg = el("p"),
@@ -64,7 +64,7 @@ export function openOnline(g, mode) {
   room.maxLength = 8;
   room.autocapitalize = "characters";
   if (mode === "resume")
-    room.value = localStorage.getItem("dd-last-room") || "";
+    room.value = autoCode || localStorage.getItem("dd-last-room") || "";
   body.append(
     el(
       "h2",
@@ -291,8 +291,7 @@ export function openOnline(g, mode) {
         ),
       );
   }
-  body.append(
-    control(
+  const connectButton = control(
       mode === "host"
         ? "Create room"
         : mode === "join"
@@ -327,8 +326,9 @@ export function openOnline(g, mode) {
             else msg.textContent = errorText(e);
           });
         }),
-    ),
-  );
+    );
+  body.append(connectButton);
+  if(mode === "resume" && autoCode) connectButton.click();
 }
 
 // Only replay controls from the active game surface. No remote HTML, function
@@ -403,6 +403,8 @@ class Session {
       )
         this.showDecision();
     };
+    this.refreshApp = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reload and recover the last server-confirmed state?"))return; sessionStorage.setItem("dd-refresh-room",this.code); location.reload(); }; 
+    this.reconnect = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reconnect to recover the server-confirmed state?"))return; const code=this.code; this.exit(); openOnline(g,"resume",code); };
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
     this.back = async () => {
@@ -447,6 +449,7 @@ class Session {
     this.bar.replaceChildren(
       this.g.el("strong", text),
       control(this.code, () => this.diagnostics()),
+      control("Reconnect", this.reconnect),
       control("Exit", this.exit),
     );
     this.bar.querySelector("button").title = "Room and connection details";
