@@ -1,5 +1,5 @@
 const prefix = "dice-dollars-" + self.registration.scope + "-";
-const cacheName = prefix + "064b8-r5";
+const cacheName = prefix + "064b8-r6";
 const shell = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) =>
   e.waitUntil(
