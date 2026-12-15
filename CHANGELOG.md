@@ -62,3 +62,6 @@ Separate court verdict roll on arrival, first failure counts toward three attemp
 - Added named online character artwork, compact current activity, online saved-game name/year/date, Save and Exit, voluntary finish requiring all active players to agree, financial standings and history.
 - Separated the 064b5 replay protocol from older 064b1-064b4 rooms; retained earlier Firestore build support. Created version-checked Firebase Hosting predeploy that copies the current source files automatically.
 - Source syntax checked. Executed structural regression checks for all 20 careers, fractional equity, deterministic tenders and unanimous finish through V8; individual game-engine equity/contract/voting checks passed. Browser-based multiplayer sessions and large economic simulations not yet performed. **Not deployed.**
+
+## Guidebook update (v0.65.0-rc.4)
+- Added searchable in-game guide, read-only active rules and settings, property types and share investment explanations. Guide maintenance required for future releases. Browser verification pending.
