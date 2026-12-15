@@ -65,3 +65,5 @@ Separate court verdict roll on arrival, first failure counts toward three attemp
 
 ## Guidebook update (v0.65.0-rc.4)
 - Added searchable in-game guide, read-only active rules and settings, property types and share investment explanations. Guide maintenance required for future releases. Browser verification pending.
+
+- Consolidated turn and connection indicators into one activity panel; updated multiplayer guide chapter. Visual testing pending.
