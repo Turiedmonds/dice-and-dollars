@@ -1,0 +1,39 @@
+import { mkdir, rm, copyFile, readFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+
+const root = process.cwd();
+const target = resolve(root, 'hosting-public');
+// These PNGs are exports of icon.svg. Copy them unchanged on every platform.
+const icons = {'apple-touch-icon.png':180,'icon-192.png':192,'icon-512.png':512};
+const files = ['index.html', 'online.js', 'firebase-online.js', 'sw.js', 'icon.svg', 'manifest.webmanifest', ...Object.keys(icons)];
+
+const index = await readFile(resolve(root, 'index.html'), 'utf8');
+const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
+const online = await readFile(resolve(root, 'online.js'), 'utf8');
+// The menu label is cosmetic. Check the actual save and multiplayer identifiers.
+const protocol = '066e2';
+function verify(file, ok) {
+  if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}. Run git pull before deploying.`);
+}
+function importsMatch(source, moduleName) {
+  const imports = [...source.matchAll(/import\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)]
+    .map(match => match[1]).filter(path => path.split('?')[0] === moduleName);
+  return imports.length > 0 && imports.every(path => path === `${moduleName}?v=${protocol}`);
+}
+verify('index.html (save key)', index.includes(`key='dice-dollars-066e1'`));
+verify('index.html (online client)', importsMatch(index, 'online.js'));
+verify('online.js', importsMatch(online, 'firebase-online.js') && online.includes(`api.build === "${protocol}"`));
+verify('firebase-online.js', adapter.includes(`export const build = "${protocol}"`));
+for (const [file, size] of Object.entries(icons)) {
+  const data = await readFile(resolve(root, file));
+  if (data.length < 24 || data.readUInt32BE(0) !== 0x89504e47 ||
+      data.readUInt32BE(16) !== size || data.readUInt32BE(20) !== size) {
+    throw new Error(`Invalid icon: ${file} must be a ${size} by ${size} PNG`);
+  }
+}
+await rm(target, { recursive: true, force: true });
+await mkdir(target, { recursive: true });
+for (const file of files) {
+  await copyFile(resolve(root, file), join(target, file));
+}
+console.log('Hosting bundle prepared from the latest GitHub checkout:', files.join(', '));

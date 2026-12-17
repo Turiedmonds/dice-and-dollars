@@ -1,0 +1,70 @@
+# Dice & Dollars v0.64.0-beta.1
+
+[Private test app](https://dice-dollars-nz-beta.zippycarol1024.chatgpt.site) · [Production](https://turiedmonds.github.io/dice-and-dollars/)
+
+For testing with trusted players only. Production remains v0.63.2. The new site is private to the owner. Test with two of your own devices signed into the site, using a separate browser profile on each. Never share account credentials. The app's Firebase identity is separate from access to the site.
+
+## Activate the beta
+
+1. Open [firestore.rules](firestore.rules) on the firebase-multiplayer branch. Use the copy raw file button.
+2. Open [Firestore Rules for dice-and-dollars](https://console.firebase.google.com/project/dice-and-dollars/firestore/databases/-default-/rules). Check the project and the default database.
+3. Save a copy of the current rules. If they still deny all access, replace the entire editor contents with the file and choose Publish. If there are now rules for other data, stop and reconcile those first. Do not enable test mode or change plans.
+4. On device one choose Host online game, set your player and rules, then Create room. On device two choose Join online game and use the code and a different colour. Both tap Ready. The host taps Start game.
+5. Try a loan or donation before rolling. Confirm only the recipient can accept. Refresh during the offer, use Resume online game, and confirm both balances. Try an auction and a joint purchase. Compare dice, log, ownership and balances on both screens.
+6. Save the code for each room. Resume suggests the last code. Use the same browser, site and profile. Clearing site data, private browsing expiry, changing origins or switching between Safari and an installed PWA may lose the seat. Blind bids also need the original local secret.
+
+No production Firebase write, deployment of rules or live Authentication test is included in the emulator results. If a browser cannot load the SDK or authentication, check network restrictions and API referrer settings before changing any permissions.
+
+## Changes and integrity limits
+
+- The lobby loads on demand. The host sets the existing presets and settings before creating a room. Locked settings, ordered seats, character choices, readiness and removal precede host start. The roster shows registered seats and readiness. It does not prove that a device is still connected.
+- The original inline module runs the game. Local saves still use dice-dollars-alpha-054. Online render and animation never write state. The original local button callbacks run directly. Online controls route through Session.tap. The player badge, dialog cancellation, exit controls, custom selects, input events, render-time mutations, tender result and election sequence have separate handling.
+- The durable record is the immutable initial setup plus one create-only move per revision. A transaction compares actor and revision, appends the move and mirrors it on the room. Each client rebuilds an action using the active dialog or board, control order and validated input values. It runs the existing handlers locally, rejecting disabled controls, extra actions across a decision boundary and mismatched recipients or completion flags. No client-supplied financial snapshot is applied. Replay ignores cosmetic dice randomness. The current speculative view stays hidden until server confirmation. A failed submission restores the previous state and pending decision.
+- Decision IDs come from the room and move number. The sequence records proposer, next participant and each response. A proposal freezes other actions. Replaying the proposal reconstructs its ownership, affordability and terms before acceptance. This covers trades with cards, cash and discounts, donations, private loans, joint purchases and guarantees, buyouts, development, insurance, minor upgrades, partnerships, recovery sales and election votes. Only blind bids are secret. Other game information and proposals can be inspected by members.
+- Blind auctions publish a SHA-256 commitment with a 256-bit local random salt. Each participant reveals only after everyone commits. No unattended fallback or bid substitution. A lost browser or a player refusing to reveal can stall the game.
+- Firestore enforces membership, lobby transitions, actor, revision, immutable moves, bounded fields and the atomic link between the room and move. Listing rooms is denied. Authenticated users knowing the exact code can inspect a lobby to join. Only members can read started games and bounded move pages. No deletes. No admin credentials or paid functions.
+- The rules cannot interpret the serialized control sequence, enforce the economics or independently derive the next actor. A modified active client can submit an invalid command or actor and break replay. The deterministic room and revision seed makes outcomes predictable to someone studying the code. Anonymous clients can consume quota. Do not use this for adversarial competition. Public release needs stronger adjudication and abuse controls.
+- Keep the control ordering and game logic pinned for the life of a room. Change build ID, import versions, cache and corresponding rules together for a new protocol. Retain an old client and compatible rules for unfinished games. The worker caches the local shell in a scope-specific cache. Close all tabs to activate an update. The beta and production have separate origins and saves.
+- The guarantee fix limits support to the scheduled repayment. It no longer covers unrelated negative cash or counts the new guarantee debt as missed on the same payday. Existing overdue balances can still leave cash negative.
+
+## Capacity
+
+[Official Firestore quotas](https://firebase.google.com/docs/firestore/quotas) give 50,000 reads and 20,000 writes per day, 1 GiB stored and 10 GiB outbound per month. Estimates below are planning numbers, not billing measurements. Allow two writes per move, one transaction read, one listener read per connected device and up to three additional rule lookups. At 3.5 moves per player turn over 40 rounds:
+
+| Players | Moves | Writes | Estimated reads |
+| --- | ---: | ---: | ---: |
+| 2 | 280 | 560 | 840–1,680 |
+| 6 | 840 | 1,680 | 5,880–8,400 |
+
+Add lobby, retries, rule evaluation, reconnects and extra decisions. A full reload reads the room and earlier moves in pages of up to 100 plus membership checks. The room stores only the last move, with a 16,000-byte client limit and a 16,000-character rules limit. The in-memory activity list keeps 500 entries and displays 40. Move storage grows linearly, with no automatic deletion. Monitor the Firebase Usage tab and retain unfinished games.
+
+## Test record
+
+The tests use Chromium with separate contexts at 1024×768, 390×844 and 1440×900, Firebase web modules 13.5.0 and the Java Firestore emulator 1.19.8 with mock identities. The tests inject helpers into temporary copies only. No live Firebase project is required.
+
+Run from the repository root with Python Playwright, Chromium and Java installed. Set CHROME to the browser executable if needed. Start the [Firestore emulator](https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar) in a separate terminal.
+
+```sh
+java -jar cloud-firestore-emulator-v1.19.8.jar --host 127.0.0.1 --port 8091 --rules firestore.rules
+```
+
+```sh
+python tests/browser.py
+python tests/access.py
+python tests/races.py
+python tests/decisions.py
+python tests/endurance.py
+python tests/economy.py
+```
+
+- Browser scenarios passed for two, three and six seats. Includes private loan reload, joint purchase refusal and acceptance with guarantees, open and blind auctions with reload, game completion and independent state comparisons. Targeted scenarios inject starting positions.
+- Access and race scenarios passed for blocked reads and writes, invalid code, duplicate seat and colour, host controls, late join, simultaneous identical submissions, rapid double tap, stale revision, injected quota rejection and rollback, disconnection during trade, spectator exit to local, a synthetic legacy save and offline PWA reload.
+- Joint insurance, minor work, buyout, three-player voting with refresh and a forced share purchase passed. Individual card swaps, every career path, multi-owner partnership combinations and all failure timings have not been exhaustively tested.
+- The first two-player 20-round run finished after 132 actions but exceeded the 15-second final reload limit. After batching history and skipping historical board art, another 20-round run finished after 143 moves, passed midgame and final reloads, and matched the other device. This script declines purchases and passes auctions. Game lengths and dice vary.
+- [Strategy results](tests/results.json) cover 40 seeded three-player games at 40 rounds, 4,800 completed turns, 256 purchase loans, 328 minor upgrades, 22 cash builds, one financed build, 40 joint purchases and 83 trades. Strategies run five games each. The harness skips layout, declines optional risks, bypasses auctions on declined purchases and settles court defaults by bankruptcy. It checks balances and ownership. No bankruptcy occurred naturally. Separate fixtures test forced sale, recovery after three missed payments, financed development, negative cash guarantees and joint bankruptcy at six ownership splits.
+- The 316 negative player-balance observations include repeated observations of the same deficit. They are not 316 defaults. There were 32 observations of missed bank payments at payday. The existing engine allows expenses to take cash below zero. Conservative and cash-only runs had no negative observations. Results do not establish strategy balance.
+- [Improvement audit](tests/improvements.csv) covers 43 properties and 1,083 stage and upgrade scenarios. Each quotes an installed cost, verifies the deduction and completion, and compares valuation, income, costs, visitor charge, mortgage capacity and forced resale. Simple payback excludes visitors, financing and tax. Financing estimates assume a 20-year construction loan where applicable. The model has no separate consent invoice. 23 rows have no positive annual net increase at default use. All 43 first stages add slightly more forced resale value than base construction cost. Forced sales require recovery, so this is a balancing concern, not proof of a repeatable profit loop. No automatic economic repricing was applied.
+
+## Rollback
+
+Leave main unchanged. To suspend testing restore the saved deny-all rules and close the beta. This blocks access without deleting rooms. Keep this client available for resuming existing rooms. For a source rollback use a new reverting commit on the development branch against the pre-beta head 92ec1f8. Do not publish the former prototype rules. Physical iPad testing, live anonymous sign-in, deployment of rules and a live multi-device smoke test remain release gates.

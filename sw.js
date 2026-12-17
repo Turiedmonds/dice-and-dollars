@@ -1,1 +1,51 @@
-const CACHE='dice-dollars-061';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dice-dollars-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(async()=>await caches.match(e.request)||(e.request.mode==='navigate'?await caches.match('./index.html'):Response.error())))})
+const prefix = "dice-dollars-" + self.registration.scope + "-";
+const cacheName = prefix + "066e2-r2";
+const shell = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=4", "./apple-touch-icon.png?v=4", "./icon-192.png?v=4", "./icon-512.png?v=4"];
+self.addEventListener("install", (e) =>
+  e.waitUntil(
+    caches
+      .open(cacheName)
+      .then((c) =>
+        c.addAll(shell.map((path) => new Request(path, { cache: "reload" }))),
+      ),
+  ),
+);
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith(prefix) && k !== cacheName)
+            .map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  ),
+);
+self.addEventListener("message", (e) => { if (e.data === "SKIP_WAITING") e.waitUntil(self.skipWaiting()); });
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (
+    e.request.method !== "GET" ||
+    !url.href.startsWith(self.registration.scope)
+  )
+    return;
+  const path =
+    "./" + url.pathname.slice(new URL(self.registration.scope).pathname.length);
+  const key = shell.includes(path) ? path : path + url.search;
+  if (e.request.mode === "navigate" || path === "./index.html" || path === "./") {
+    e.respondWith((async () => {
+      const c = await caches.open(cacheName);
+      try { const response = await fetch(e.request, {cache:"no-store"}); if(response.ok) { await c.put("./index.html", response.clone()); return response; } return response; }
+      catch { return (await c.match("./index.html")) || (await c.match("./")) || Response.error(); }
+    })()); return;
+  }
+  if (!shell.includes(key)) return;
+  e.respondWith(
+    caches
+      .open(cacheName)
+      .then(async (c) => (await c.match(key)) || fetch(e.request)),
+  );
+});

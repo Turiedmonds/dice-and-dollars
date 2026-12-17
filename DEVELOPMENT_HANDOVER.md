@@ -1,0 +1,148 @@
+**Retirement and career opportunities · 17 December 2026**
+
+New rooms use 066e2. Keep the local save key and session storage unchanged. Replay 066e1 rooms with legacyRules to preserve button positions and second-job timing. Deploy hosting and Firestore rules together. Check two devices for partner handoff, reconnect and final victory. Run node tests/retirement.cjs alongside release and economy tests.
+
+Retirement records net worth before market sales. The bank assumes private receivables. Pay secured debt, court balance, remaining bank loans and then private lenders pro rata. Log any shortfall. The seat remains for replay and spectating.
+
+**App artwork · 17 December 2026**
+
+Use icon.svg as the single source for the menu, board and favicon. The hosting script now validates and copies three committed PNGs. For future edits, render the SVG at 2048 px with Inkscape, then downsample to opaque square PNGs at 180 (apple-touch-icon.png), 192 (icon-192.png) and 512 (icon-512.png). Bump asset URLs together in index.html, manifest.webmanifest and sw.js, plus the cache revision in sw.js and the release test. Current cache is 066e1-r4. No new install or build dependency for players or Firebase deployment. Test on a physical iPad after deployment.
+
+**Gameplay theme · 17 December 2026**
+
+The shared palette lives in the inline stylesheet in index.html. The board copies the home logo with separate SVG IDs. The online portrait uses the same stylesheet. Cache 066e1-r3 replaces r2. Display version, rules, saves and room protocol stay unchanged. Desktop and phone layout previews used a compatibility copy in an older Qt web engine. Test the production build on physical devices and with live rooms.
+
+**Menu branding update (17 December 2026):** Red/ivory/silver 3D-style home logo, grouped menu and matching generated home-screen icons. User-facing label Version 0.66 (preview) is cosmetic; protocol remains 066e1. Cache 066e1-r2. Hosting script regenerates apple-touch-icon.png, icon-192.png and icon-512.png. Existing Firebase deployment has not been changed. Test iOS Add to Home Screen, PWA offline menu, local/resume and online host/join/resume before release.
+**Hosting check (17 December 2026)** · Run `node tests/release-065.test.cjs` to exercise the actual hosting preparation script in a temporary directory. The display label can change independently of the 066e1 protocol. The test checks that a stale online import fails before replacing the bundle.
+
+# Dice & Dollars development handover
+
+**Branch policy from Turi** · Continue work on `firebase-multiplayer`. Create a new branch only when Turi explicitly requests one. Keep game versioning and save compatibility separate from branch selection.
+## Economic branch update · 17 December 2026
+
+**Unreleased 0.66.0-econ.1** is integrated into `firebase-multiplayer`. Do not use the legacy deployment instructions below for this version. No Firebase rules or hosting changes have been published. Protocol 066e1 rejects older rooms. Older builds must keep their original URLs and service worker scopes. Use a separate origin for any future playtest.
+
+Run `node tests/release-065.test.cjs` and `node tests/economy.cjs` from the root. The latter uses the inline game module with seeded draws, a minimal DOM for button callbacks and a standalone room guard. It does not run Firestore or a browser. Test two real clients, reconnect, refresh, blind bidding, saved games and the Firestore rules before release.
+
+### Provisional balance
+
+200 trials per strategy, cycling all 20 starting careers across 40 Paydays. Each trial uses the actual Payday roll with a controlled crossing, including pay, living expenses, risk, damage, tax and loan servicing. No promotions, trading, board events, auction luck or landing constraints. The farm scenarios start with one Otago sheep farm share. Ten declined loan applicants retained cash. The median time counts only players who reached $500,000.
+
+| Strategy | Cash by Payday 13 | Qualified for Tauranga finance by 13 | Cash by Payday 40 | Median Payday to $500k | Median final net worth |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Save | 21 | 40 | 186 | 18 | $981,354 |
+| Finance farm share | 13 | 32 | 175 | 19 | $986,259 |
+| Buy farm share outright | 16 | 47 | 182 | 19 | $1,002,082 |
+
+The finance column tests eligibility for a hypothetical first share at list price. No port purchase is executed. A separate dice estimate with 1,000 samples per length gave 2.2, 5.1, 7.8 and 13.4 mean Paydays in 20, 40, 60 and 100 turns before interruptions. A $500,000 share or $150,000 deposit plus serviceability will constrain access in short games. These tests do not establish that majority ownership of a $50m asset is attainable in fixed rounds. Keep the valuations provisional.
+
+
+**Authoritative as of 13 December 2026.** Read this first. Update it and CHANGELOG.md after each significant development round. MULTIPLAYER.md records the original beta.1 implementation and economic audit.
+
+## Release state
+
+| Version | Branch / code commit | Address |
+| --- | --- | --- |
+| Live v0.63.2 | main · 2f917ee | [GitHub Pages](https://turiedmonds.github.io/dice-and-dollars/) |
+| v0.64.0-beta.1 | a7858ce | [Original beta](https://dice-dollars-nz-beta.zippycarol1024.chatgpt.site) |
+| v0.64.0-beta.2 | firebase-multiplayer · 10683ee | [Private beta.2](https://dice-dollars-nz-beta2.zippycarol1024.chatgpt.site) |
+| v0.64.0-beta.3 | firebase-multiplayer · 44c878b | [Private beta.3](https://dice-dollars-nz-beta3.zippycarol1024.chatgpt.site) |
+
+Beta.3 is a **trusted-player test build**. No production merge or release until Turi approves after physical testing. Keep both earlier betas available at their original addresses. Preserve their deployments, player identities, rules and data. Never record real room codes here. Never test against live rooms.
+
+## Beta.3 deployment and implementation
+
+Private deployment appgdep_6b1e769bc8b081919992d5e9c7e85eb9 succeeded. Local play is available. Publishing the combined rules remains with the Firebase owner. Live multiplayer is unverified. No live rooms were used in testing. Keep recovery in the original browser profile at the original URL. Clearing site data can lose a seat. No email linking or cross-device recovery.
+
+- **Court** stops movement at District Court on landing or passing with a summons. The saved hearing requires a new verdict roll. Doubles acquit and move the player. A failed verdict counts as the first of three attempts. Prison rolls and paid release are separate from the verdict. A third failure charges 5% of net worth with a $5,000 minimum. Three doubles still send a player straight to custody.
+- **Civil debt** shows progressive Payday warnings and itemises overdue loans. Players can review assistance, pay arrears, take a reduced plan, sell eligible security or explicitly confirm bankruptcy. Employment changes show the salary impact, return date and overseas restrictions. Returning to the previous job requires confirmation and retains progression.
+- **Inspection and saving** keep optional dismissal separate from required decisions. During other turns the reader includes development costs and financing information. Landscape keeps the dashboard on the left. Delayed online saves allow continued inspection. Protocol 064b3 and cache 064b3-r3 apply to this deployment.
+
+## Architecture
+
+- **index.html** contains the working module, board, UI, styles and economic engine. Search by function name because many older functions occupy one line. The separate app.js, board.js and engine.js are not the live entry point. Keep local multiplayer and existing games. Local save key remains `dice-dollars-alpha-054`. Online save() returns without touching it.
+- **Opportunities** in opportunities, opportunityPanel, careerCheck, ventureCheck, jobAllowed, trainingQuote, canUseLand, canMix, tenderAvailable and developmentQuote. The same venture check now drives availability, checklist, site selection and final purchase. A positive secured balance excludes the site. The actual reported player's mortgage status is unknown. Targets use focusSection, career and property tabs. No economic repricing.
+- **UI** in #dash, fitBoard, personal, inspect and dismiss. Landscape uses an independently scrolling left dashboard and square board. Keep the original artwork and portrait layout. End turn and actor changes respect reduced motion for reminders. Viewer information uses a separate #reader and synchronous snapshot clone, because some quote helpers initialise state. Never globally substitute the viewer for current(s). The reader stays open across revisions and shows a snapshot until reopened. Generic Close, Escape and backdrop dismiss optional dialogs. Mandatory decisions use the confirmed actor and decision chain.
+- **online.js** contains openOnline, lobby guidance and Session. Return to menu retains membership. Leave game lobby relinquishes a position. Readiness is separate from connection status. Counts are roster counts, not heartbeat presence. Session.describe prioritises confirmed actions. A delayed category hint can show financing, tenders, opportunities or review activity. No amounts or bids. Hints expire visually after 30 seconds or a new revision. A hint costs a transaction read, write and listener updates, so avoid a heartbeat.
+- **Replay** in Session.tap, invoke, write, receive, apply, execute and restore. A move captures active-surface control indices and values. On decision handoff, stop the command and rebuild the proposal chain for the recipient. Replay runs the existing engine against the last confirmed base, using a deterministic room/revision seed. During submission restore the confirmed view, permit independent reading, suppress conflicting actions and only show Auto saved ✓ after server confirmation. #signal holds status, room details and Exit. Blind bids commit salted hashes and reveal after all commitments. Never add viewer-specific replay buttons or change action order, RNG or mandatory steps without a new protocol.
+- **firebase-online.js / firestore.rules** use Firebase JS 13.5.0, anonymous Auth and Firestore on the existing free Spark project. No privileged keys or paid services. `tables/{code}` stores build, immutable started roster/settings, actor, revision, latest move and optional activity fields. `moves/{seq}` below it is append-only, atomically linked to the room. Earlier moves load in batches of 100. Combined rules allow 064b1, 064b2 and 064b3. Only the current actor on beta.2 or beta.3 can update activity at the matching revision. Each client rejects a different build. Use the matching client to resume old moves.
+- **sw.js / manifest.webmanifest** use relative paths and scope-specific shell caching. Local play stays offline. Update the cache name for any shell revision. Keep module query versions consistent between index.html, online.js, SDK adapter and tests. Close old tabs to activate an update. Changing the display version alone does not require changing the replay protocol.
+
+## Test environment and evidence
+
+From the repository root use Python with Playwright and Chromium, Node for syntax checks and Java 21. Use the [Firestore emulator 1.19.8](https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar). The browser harness injects mock identities and test hooks into temporary copies only. It loads the actual SDK modules. For the existing workspace use these commands, keeping emulator and tests in the same shell if localhost is isolated.
+
+```sh
+export CHROME=/tmp/chrome SDK_DIR=/tmp
+java -XX:ActiveProcessorCount=2 -jar /tmp/fire.jar --host 127.0.0.1 --port 8091 --rules firestore.rules &
+pid=$!
+trap 'kill "$pid"' EXIT
+until curl -fsS http://127.0.0.1:8091/ >/dev/null; do sleep 1; done
+for t in beta3 lobby browser access races; do python tests/$t.py || exit 1; done
+```
+
+If temporary files have expired, unset SDK_DIR to fetch Firebase modules automatically, use CHROME pointing at a working Chromium binary and download the emulator again. Cached modules are named app, auth and firestore without extensions. tests/lobby.py needs git history for a7858ce. Run only affected suites for small fixes.
+
+Beta.3 passed the five scripts above. tests/beta3.py covers separate verdicts, custody, compulsory release, save and replay, hardship, bankruptcy cancellation, repayment plan, employment confirmations, venture eligibility, six viewport sizes and independent reading during a delayed save. The other scripts covered 2, 3 and 6 players, auctions, approvals, recovery, access and write conflicts, original beta.1 writes and mixed-version refusal. A separate Chromium check passed offline reload, local start and touch dismissal using the deployment files. No endurance or economic simulation rerun.
+
+### Historical beta.2 evidence only
+
+| Executed suite | Evidence |
+| --- | --- |
+| beta2.py | Direct and passing fines, acquittal, custody, Payday, local and online recovery, required acknowledgement, business with and without secured debt, direct action, independent reading, activity, delayed submission, toast expiry. Board sizes 758, 756, 758, 1070, 378 and 380 px square at 1024×768, 768×1024, 1366×768, 1920×1080, 390×844 and 844×390. |
+| lobby.py | Ready/cancel/return/leave, original beta.1 create/start/write against combined rules, beta.2 refusal of an older room. |
+| browser.py | Two, three and six independent contexts, loans, joint approval, guarantees, rejection, turn reminder, open and sealed auctions, recovery and game completion. |
+| access.py and races.py | Permission denials, stale revisions, simultaneous writes, double taps, quota rollback, interrupted trade, invalid code, legacy offline save and spectator exit. |
+| decisions.py | Joint insurance, improvement, buyout, election with reload, forced share sale. |
+| endurance.py | Original script stopped correctly at the new court gate. Added the acknowledgement action. Rerun completed 20 rounds in 134 moves, including midgame and final reloads with matching states. |
+
+No new economic simulations. Prior results in tests/results.json and tests/improvements.csv. Revisit negative cash, forced resale margins, stage payback and strategy balance separately. Preserve household expenses, prices, interest, rents and upgrades until authorised.
+
+## Activation, release and rollback
+
+1. No Firebase admin access was available. Back up the existing [default Firestore rules](https://console.firebase.google.com/project/dice-and-dollars/firestore/databases/-default-/rules) in dice-and-dollars. Compare them with [combined rules](firestore.rules). If they match an earlier game version, paste the complete combined file and select Publish. Preserve any unrelated rules or custom changes. Do not reset the database. If already identical, skip publishing.
+2. Beta.3 is deployed privately with index.html, online.js, firebase-online.js, sw.js, icon.svg and manifest.webmanifest. Check live anonymous sign-in and a new room on two devices using the private link. Check physical touch, browser recovery and cross-browser replay. Leave existing games at their original URLs.
+3. Before approval check the project Auth settings and any API-key HTTP referrer restrictions for turiedmonds.github.io. Test anonymous sign-in, transactions, reconnection and PWA updates on an isolated path on that origin with permission. Anonymous identity, local saves and bid secrets are origin and browser specific. Do not promise migration. Finish games at the original URL in the original browser. Keep all beta links available.
+4. After explicit approval, record the current main SHA. Set displayed version to v0.64.0, bump sw.js cache, keep 064b3 only if replay stays identical, test and merge the reviewed branch. Check the Pages build, local offline reload and new online room. To roll back, revert the release on main with a new cache version. Keep compatible rules and clients for unfinished rooms. Reverting rules to beta.1 alone prevents new beta.2 and beta.3 rooms and breaks hints.
+5. Block unrestricted competitive release. Rules cannot independently validate command contents, random outcomes, finances or the next actor. A modified client can stall a room, predict dice or consume quota. Room members can inspect shared game data. Lost browser identities or unrevealed bid secrets can block progress. Prioritise stronger action validation, protocol-independent command IDs, recovery and abuse controls before public competition. No new sign-in method, paid infrastructure or automatic deletion without approval.
+
+## Next update backlog — user physical gameplay feedback (14 December 2026)
+
+- Share confirmed public event names, decisions and financial outcomes with all players: Government Events, Life Events, regional tax, Opportunity Centre, court outcomes, amounts paid/received. Keep blind bids and other confidential data private; no viewer mutations or interruptions.
+- Use available widescreen horizontal space better: widen dashboard and board where height permits, improve square/name legibility, retain responsive iPad layout.
+- Give latest confirmed public activity a prominent dedicated highlighted container, with player, event, outcome and amount, updating automatically without modal or input interference. Retain history.
+- Redesign read-only property inspection (example Wellington Apartments): reuse normal property visual hierarchy, wider responsive modal, grouped overview/development/improvements and financial information, less vertical scrolling, no mutation controls. Await screenshot for exact visual feedback.
+- Backlog only; do not alter current playable deployment while user tests. Preserve silent autosave, optional backdrop dismissal, independent inspection and existing room compatibility.
+
+### Additional physical testing feedback — property reader and notification lifecycle
+
+- User screenshots of Wellington apartment show narrow tall reader, oversized art, plain text, repeated scrolling, sticky Close plus redundant Done. Use wider responsive layout, compact art, grouped property overview and development comparison (current/projected value, income, expenses, net before tax/debt), finance terms and structured improvements table with installed status, cost, value added, separate income/savings or clearly labelled combined benefit. Retain all underlying figures and read-only safety. One clear close action plus optional backdrop dismissal. Use horizontal space on laptops, responsive stacking on small screens.
+- Separate opportunity eligibility from unread notification state. Clicking a specific notification opens exact relevant page/section, scrolls to and visibly highlights the specific option. After viewing and closing, mark that notification read even if player declines or takes no action. Keep opportunity accessible in normal menus. Persist per-player read state across turns/reconnects without mutating other players' decisions or replay control order; only re-notify on genuinely new opportunity or materially changed eligibility, not every render. Provide dismiss/mark-read option. Mandatory decisions and serious debt warnings remain separate. Backlog only; no live changes requested.
+
+## Release candidate v0.65.0-rc.1 — 14 December 2026
+
+The source of truth for the new multiplayer candidate is branch `firebase-multiplayer`. Version `v0.65.0-rc.1`, protocol `064b5` (previous game rooms use separate `064b4` and older protocols). The old `main` branch is untouched. The new branch contains 20 career progressions, profession costs, bonuses, specialisations, tender competitor logic and bid records, 16 large-enterprise equity investments, local property upgrade categories, voluntary finish voting, online character preview, confirmed game save summary, full game rankings and history. Some financial figures are game-calibrated illustrations, not verified NZ market valuations. Full browser/endurance testing and 5-, 10-, 20- and 30-year economic balance simulations are still needed.
+
+### Windows Firebase deployment after retrieving the branch
+
+Prior local work left `index.html` and `sw.js` staged and a local-only `firebase.json`. Preserve those local changes in a stash, then retrieve the already-committed new files:
+
+```powershell
+cd C:\Users\turi-\dice-and-dollars
+git stash push -u -m "Old local Firebase and release setup"
+git pull --ff-only
+firebase deploy
+```
+
+The committed `.firebaserc` selects `dice-and-dollars`. The committed `firebase.json` runs `node scripts/prepare-hosting.mjs` before deploy, rebuilding `hosting-public` from only six current files. It also deploys `firestore.rules` to permit 064b5. Previous Firebase-rooms retain their older build protocol; new rooms on the Hosting origin cannot take over old beta-browser seats (anonymous identity is origin-specific). Deploying does not transfer or delete older room documents.
+
+**Caution**: `git stash push -u` preserves existing staged and untracked changes in a local stash. Do not run `git stash pop` after deploying unless you intentionally want to reapply old release files. A failed Git pull should be investigated, not resolved by force-pushing.
+
+### Checks
+
+`node tests/release-065.test.cjs` verifies structure and value sanity. `node --check online.js`, `node --check firebase-online.js` and `node --check sw.js` check module parsing. A GitHub Actions workflow is committed to run these checks, but it has not yet produced a verified run at the time of writing. The game should still be tested interactively in multiple real browsers before a production release.
+
+
+## Mandatory guidebook maintenance
+
+Every gameplay development must include a review of the in-game How to Play guidebook, Game Rules and read-only Game Settings. When a change affects rules, eligibility, prices, calculations, property types, ownership, controls, strategy, risks or player-facing behaviour, update the affected guide chapters and examples in the same release. Use shared gameplay constants and calculations for numerical rules wherever practical. Explain mechanics in plain language and keep lengthy guidance out of ordinary gameplay screens. The guide must remain accessible before and during play, including another player's turn. Current settings must reflect the active game, not setup defaults. Record guide updates in CHANGELOG.md and verify the guide against the implemented behaviour before marking a release complete. For changes with no guide impact, explicitly record that review. Until the guidebook is implemented, carry affected documentation requirements forward as outstanding work; do not claim the guide is current.

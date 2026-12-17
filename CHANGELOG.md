@@ -1,4 +1,32 @@
+## Retirement and career opportunities · 17 December 2026
+- Menu → Retire from game permanently leaves the game after confirmation. The last player wins. Joint owners decide on buyout or sale.
+- Careers starting at $70,000 or less can take a second job immediately. Others wait one Payday. Pay rates and commitments are unchanged.
+- Find the business checklist under Finances → Career. Opportunities lists eligible actions only.
+
+## Shared Dice & Dollars icon · 17 December 2026
+- Replaced the figure-eight coin with a gold coin carrying a drawn dollar sign. The menu, board and favicon now use the same SVG. Apple and Android icons are exports from that file.
+- Updated offline cache to 066e1-r4. The hosting script validates and copies PNGs. No gameplay, guide, room or save changes.
+
+## Full game colour update · 17 December 2026
+- Extended red, ivory and silver styling to gameplay, setup, dialogs, the guide and multiplayer. Reused the menu logo on the board. Retained property sets, player colours and status indicators.
+- Updated the shell cache to 066e1-r3. Reviewed the guide and settings. No rule or save format changes.
+
+## Home menu and brand refresh · 17 December 2026
+- Fixed the predeploy check to use internal identifiers independently of the menu label. Tested 066e1-r2 packaging and rejection of mixed client versions. No gameplay or guide changes.
+- Reordered local, online and guide/settings actions without changing their existing IDs or online session functions.
+- Added a red, silver and ivory 3D-style game logo, matching PWA / Apple home-screen icons and a responsive menu.
+- Simplified only the displayed version label to Version 0.66 (preview); retained internal 066e1 room, save and module identities. Updated shell cache to 066e1-r2.
+- Changes limited to presentation and hosting icon generation; deployment and physical device tests outstanding.
+
 # Changelog
+## 0.66.0-econ.1 · 17 December 2026 · integrated into firebase-multiplayer
+
+- Added bulk share sales, secured initial and follow-on purchases, majority-funded expansion, renovations and majority-controlled insurance. Kept starting cash, roll rules and early repayment.
+- Repriced later shares to prevent immediate resale gains after expansion. End operator rights on loss of control. Include tender cash flow and professional costs in forecasts.
+- Updated How to play, Game rules and Game settings. Replaced the stale ten-share limit and added financing, control and tender examples.
+- Separated protocol 066e1, recovery storage, local saves, cache and blind bid secrets. Kept older build identifiers in the proposed Firestore rules. No deployment.
+- Added tests/economy.cjs for transactions, project costs, annual cash flow, tender viability and compatibility.
+
 ## 2026-12-13 — planning baseline
 - Repository created by owner.
 - Recorded design baseline and handoff status.
@@ -10,3 +38,60 @@
 
 ## 0.2
 - Configurable doubles purchases, direct reroll, animated dice and tokens, group colours, compact gameplay header.
+
+## v0.63.2 · 2f917ee
+
+- Aligned mortgage valuation and recovery with minor improvements. This is the live local build.
+
+## 13 December 2026 · v0.64.0-beta.1 · a7858ce
+
+- Introduced anonymous rooms, transactional replay, device-specific approvals, private bid commitments and same-browser recovery.
+- Added emulator tests, economic simulations and a separate private test deployment.
+
+## 13 December 2026 · v0.64.0-beta.2 · 10683ee
+
+- Added mandatory criminal court outcomes, recovery and clear separation from civil debt proceedings.
+- Redesigned landscape play around a full-height square board. Added independent player inspection, visible turn changes, reduced-motion support and a gentle End turn reminder.
+- Moved multiplayer status and diagnostics to the dashboard. Added temporary activity categories and silent saving with a confirmation pill.
+- Clarified lobby readiness, leaving and resuming. Added optional dialog dismissal and retained mandatory decisions.
+- Unified career business eligibility, excluded secured sites, added requirement checks and focused opportunity actions. No economic repricing.
+- Isolated the new replay protocol on a separate site. Added dual-version rules and targeted regression tests. See [DEVELOPMENT_HANDOVER.md](DEVELOPMENT_HANDOVER.md) for release gates.
+
+## 13 December 2026 — Career guidance follow-up (4564db7)
+
+Added explanatory text in index.html careerChoices: investor income/living-cost comparison, remaining Payday commitments, overseas contract terms and specific eligibility restrictions. No economic rules, action buttons or replay control order intentionally changed. Source inspection only; browser and replay regression not executed. Confirmation before committing remains outstanding because an extra action could affect replay compatibility. Not deployed; beta.2 site and main remain unchanged. Bump shell cache before deploying.
+
+## 13 December 2026 — Court explanation follow-up (a83ced2)
+
+Clarified criminal summons fine formula and itemised existing civil debt, missed repayments and reduced plan payments in index.html. No penalty formula or action controls changed. Reported $300k amount not reproduced; actual event and player balance unknown. Source inspection only; browser/replay tests and deployment outstanding. Main unchanged.
+
+## 13 December 2026 — Debt warnings (4f1f3b8)
+
+Payday now displays progressive missed repayment warnings with loan balances and scheduled payments. Bankruptcy confirmation explains permanent elimination and repayment plan alternative. No new action controls or financial calculations. Browser/replay verification and deployment outstanding. Original separate court verdict roll remains unimplemented; recover exact agreed escalation rules before changing replay protocol. Main unchanged.
+
+## 13 December 2026 — Beta.3 implementation
+
+Separate court verdict roll on arrival, first failure counts toward three attempts, existing compulsory release fee and custody economics retained. Investor confirmation added. Protocol 064b3 isolated from 064b1/064b2; combined rules retain earlier builds. Cache and module versions bumped. Source edits committed; no browser regression or live deployment performed. Existing beta origins must remain available. Publish combined rules and deploy separate beta.3 origin before physical testing. Main unchanged.
+
+## 13 December 2026 — v0.64.0-beta.3 deployed privately
+
+- [Play beta.3](https://dice-dollars-nz-beta3.zippycarol1024.chatgpt.site) from firebase-multiplayer commit 44c878b. Main remains v0.63.2. Keep earlier beta sites and rooms intact. v0.64.0 awaits Turi's approval.
+- Required a separate verdict roll at Court, corrected movement and release feedback, added civil assistance and bankruptcy safeguards, and clarified investor, return-to-work and overseas options.
+- Updated optional dialog dismissal, waiting-player development inspection, game exit and status messages. Retained silent saving, same-browser recovery and the left dashboard in landscape. Isolated 064b3 replay and 064b3-r3 shell cache.
+- Passed Chromium and Firestore emulator checks for court, debt, careers, layouts, delayed writes, multiplayer recovery, legacy compatibility, permissions and concurrent writes. Offline local start and touch dismissal passed. No economic simulation rerun.
+- Owner action remains to publish the combined firestore.rules if absent. No live Firebase admin access or live multiplayer verification. See [handover](DEVELOPMENT_HANDOVER.md) for activation instructions.
+
+## 14 December 2026 · v0.65.0-rc.1 · multiplayer protocol 064b5
+
+- Rebalanced all 20 career salary ranges, three training milestones, realistic professional expenses, variable bonuses and career specialisations. Rookie sports stars no longer lose salary automatically; cleaner/retail and other lower-paid careers advance sooner and cheaper. Career costs and income are included in Payday calculations.
+- Changed tenders to scored bids against repeatable competitors, variable staff capacities, bid histories and five-to-ten-year contracts. Tenders supplement existing property income.
+- Added large-enterprise values for 16 sites and fractional equity units purchasable by multiple players. Investor returns, tax and net worth are proportional to purchased units. Minority investors cannot control whole-site development.
+- Added different upgrades for individual apartments, apartment blocks, offices, factories and sheep farms; construction progress and value/income benefits on completion; property preview before purchase.
+- Added named online character artwork, compact current activity, online saved-game name/year/date, Save and Exit, voluntary finish requiring all active players to agree, financial standings and history.
+- Separated the 064b5 replay protocol from older 064b1-064b4 rooms; retained earlier Firestore build support. Created version-checked Firebase Hosting predeploy that copies the current source files automatically.
+- Source syntax checked. Executed structural regression checks for all 20 careers, fractional equity, deterministic tenders and unanimous finish through V8; individual game-engine equity/contract/voting checks passed. Browser-based multiplayer sessions and large economic simulations not yet performed. **Not deployed.**
+
+## Guidebook update (v0.65.0-rc.4)
+- Added searchable in-game guide, read-only active rules and settings, property types and share investment explanations. Guide maintenance required for future releases. Browser verification pending.
+
+- Consolidated turn and connection indicators into one activity panel; updated multiplayer guide chapter. Visual testing pending.

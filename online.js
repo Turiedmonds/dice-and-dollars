@@ -1,0 +1,1031 @@
+const $ = (id) => document.getElementById(id);
+const requireValid = (
+  ok,
+  msg = "Action rejected. The game versions or actions do not match.",
+) => {
+  if (!ok) throw Error(msg);
+};
+function errorText(e) {
+  if (e.code === "permission-denied")
+    return "Access denied. Check the room, original browser identity and Firebase rules. New players cannot join a started game.";
+  if (e.code === "resource-exhausted")
+    return "Firebase quota reached. Leave and resume later.";
+  return e.message || "Connection lost. Resume the room.";
+}
+function control(title, fn, disabled = false) {
+  const b = document.createElement("button");
+  b.textContent = title;
+  b.onclick = fn;
+  b.disabled = disabled;
+  return b;
+}
+export function openOnline(g, mode, autoCode = '') {
+  const { el, pc, careers, skinTones } = g;
+  const dialog = el("dialog"),
+    msg = el("p"),
+    body = el("div"),
+    leave = control("Return to main menu", exit);
+  dialog.id = "onlineRoom";
+  msg.role = "status";
+  dialog.append(body, msg, leave);
+  document.body.append(dialog);
+  let uid,
+    api,
+    code,
+    stop,
+    closed = false,
+    pending = false,
+    game,
+    queue = Promise.resolve();
+  function exit() {
+    closed = true;
+    stop?.();
+    game?.destroy();
+    dialog.close();
+    dialog.remove();
+  }
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    exit();
+  };
+  const outside = e => {
+    const r = dialog.getBoundingClientRect();
+    return e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  let backdrop = false;
+  dialog.onpointerdown = e => { backdrop = outside(e); };
+  dialog.onclick = e => { if (backdrop && outside(e)) exit(); backdrop = false; };
+  dialog.showModal();
+  const name = el("input"),
+    room = el("input");
+  name.placeholder = "Player name";
+  name.maxLength = 32;
+  room.placeholder = "8-character room code";
+  room.maxLength = 8;
+  room.autocapitalize = "characters";
+  if (mode === "resume")
+    room.value = autoCode || localStorage.getItem("dd-e1-last-room") || "";
+  body.append(
+    el(
+      "h2",
+      mode === "host"
+        ? "Host online game"
+        : mode === "join"
+          ? "Join online game"
+          : "Resume online game",
+    ),
+  );
+  if (mode !== "host") body.append(room);
+  if (mode === "resume") {
+    try {
+      const last = JSON.parse(localStorage.getItem("dd-e1-last-game") || "null");
+      if (last && last.code && Array.isArray(last.players)) {
+        const title = last.players.join(" & ") + " · Year " + last.year + (last.finished ? " · Finished" : " · In progress");
+        const b = control("Select saved game: " + title, () => { room.value = last.code; room.focus(); msg.textContent = "Saved room selected. Select Reconnect below."; });
+        b.dataset.continueLast = "1";
+        body.append(b, el("small", "Last confirmed online save · " + new Date(last.date).toLocaleString()));
+      }
+    } catch {}
+  }
+  const fields = {};
+  function field(k, title, options, index = 0) {
+    const sel = (fields[k] = el("select"));
+    sel.setAttribute("aria-label", title);
+    options.forEach((v, i) => {
+      const o = el("option", v);
+      o.value = i;
+      sel.append(o);
+    });
+    sel.value = index;
+    body.append(el("small", title), sel);
+  }
+  if (mode !== "resume") {
+    const portrait = el('div', '', 'online-character-preview');
+    body.append(portrait,name);
+    field(
+      "colour",
+      "Player colour",
+      [
+        "Red",
+        "Blue",
+        "Green",
+        "Purple",
+        "Orange",
+        "Teal",
+        "Black",
+        "White",
+        "Yellow",
+        "Grey",
+      ],
+      mode === "host" ? 0 : 1,
+    );
+    field("gender", "Character", ["Male", "Female"]);
+    field(
+      "skin",
+      "Skin tone",
+      skinTones.map((x) => x[0]),
+      2,
+    );
+    field("career", "Career", careers);
+    const showPortrait=()=>{const p={career:+fields.career.value,colour:+fields.colour.value,gender:+fields.gender.value?"female":"male",skin:+fields.skin.value};const fig=g.figure(p);fig.style.width="100px";fig.style.height="124px";const label=el("div");label.append(el("strong",careers[p.career]),el("p",p.gender==="female"?"Female character":"Male character"));portrait.replaceChildren(fig,label)};
+    Object.values(fields).forEach(select=>select.addEventListener("change",showPortrait));showPortrait();
+    if (mode === "host")
+      body.append(
+        control("Settings and presets", () => $("prefs").showModal()),
+        el("p", "Choose the rules before creating your room."),
+      );
+  } else
+    body.append(
+      el("p", "Use the same device and browser profile you joined with."),
+    );
+  async function run(fn) {
+    if (pending || closed) return;
+    pending = true;
+    body.inert = true;
+    msg.textContent = "Connecting…";
+    try {
+      await fn();
+    } catch (e) {
+      msg.textContent = errorText(e);
+    } finally {
+      pending = false;
+      body.inert = false;
+    }
+  }
+  function received(r) {
+    if (closed) return;
+    if (!r) {
+      msg.textContent = "Reconnecting…";
+      game?.offline();
+      return;
+    }
+    if (!r.members.includes(uid)) {
+      stop?.();
+      msg.textContent =
+        "No player found for this browser. Use the original browser or join an open lobby.";
+      return;
+    }
+    localStorage.setItem("dd-e1-last-room", code);
+    if (r.status !== "lobby") {
+      dialog.close();
+      if (!game) game = new Session(g, uid, code, api, exit);
+      queue = queue
+        .then(() => !closed && game.receive(r))
+        .catch((e) => {
+          console.error(e);
+          game.fail(e);
+        });
+      return;
+    }
+    const host = r.host === uid,
+      ready = r.ready.includes(uid);
+    const all = r.members.length >= 2 && r.members.length === r.ready.length;
+    msg.textContent =
+      r.members.length +
+      " of 6 players connected. " +
+      (ready ? "You are ready. " : "") +
+      (r.members.length < 2
+        ? "Waiting for other players to join."
+        : all
+          ? host
+            ? "You can now start the game."
+            : "Everyone is ready  -  waiting for the host to start."
+          : "Waiting for players to confirm readiness.");
+
+    body.replaceChildren(
+      el("small", "SHARE THIS ROOM CODE"),
+      el("h2", code),
+      control("Copy code", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          msg.textContent = "Code copied";
+        } catch {
+          msg.textContent = "Select and copy the code above.";
+        }
+      }),
+    );
+    const x = r.settings;
+    body.append(
+      el(
+        "p",
+        (x.winMode === "rounds"
+          ? x.winRounds + " rounds"
+          : x.winMode === "classic"
+            ? "Last solvent player"
+            : "Financial freedom") +
+          " · " +
+          (x.careerMode ? "Career pay" : "Equal pay"),
+      ),
+      el(
+        "small",
+        "On doubles · " +
+          (Object.keys(x)
+            .filter((k) => k.endsWith("OnDoubles") && x[k])
+            .map(
+              (k) =>
+                ({
+                  buy: "Buy property",
+                  rent: "Pay rent and visitor charges",
+                  life: "Life Events",
+                  gov: "Government Events",
+                  opp: "Opportunities",
+                  tax: "Regional tax",
+                  council: "Council Office benefits",
+                })[k.replace("OnDoubles", "")],
+            )
+            .join(", ") || "No extra actions"),
+      ),
+    );
+    const act = (op, target) => run(() => api.lobby(code, op, null, target));
+    for (const id of r.members) {
+      const p = r.profiles[id],
+        row = el("div", "", "member");
+      row.append(
+        g.figure(p),
+        el(
+          "span",
+          p.name +
+            (id === uid ? " (you)" : "") +
+            (id === r.host ? " · Host" : "") +
+            " · " +
+            careers[p.career] +
+            (r.ready.includes(id) ? " ✓ Ready" : " · Waiting"),
+        ),
+      );
+      if (host && id !== uid)
+        row.append(control("Remove", () => act("remove", id)));
+      body.append(row);
+    }
+    body.append(
+      el(
+        "p",
+        "The count includes players who have returned to the menu. Return to main menu keeps your place. Use Resume online game on this browser with your code." +
+          (!host ? " Leave game lobby gives up your place." : ""),
+      ),
+    );
+    body.append(
+      control(ready ? "Cancel ready status" : "I'm ready to play", () =>
+        act("ready"),
+      ),
+    );
+    if (host)
+      body.append(
+        control(
+          "Start game",
+          () => act("start"),
+          r.members.length < 2 || r.ready.length !== r.members.length,
+        ),
+      );
+    else
+      body.append(
+        control("Leave game lobby", () =>
+          run(async () => {
+            if (!confirm("Leave this lobby and give up your place?")) {
+              received(r);
+              return;
+            }
+            await api.lobby(code, "remove", null, uid);
+            exit();
+          }),
+        ),
+      );
+  }
+  const connectButton = control(
+      mode === "host"
+        ? "Create room"
+        : mode === "join"
+          ? "Join room"
+          : "Reconnect",
+      () =>
+        run(async () => {
+          const profile = {
+            name: name.value.trim(),
+            ...Object.fromEntries(
+              Object.entries(fields).map(([k, v]) => [k, +v.value]),
+            ),
+          };
+          profile.gender = profile.gender ? "female" : "male";
+          if (mode !== "resume") requireValid(profile.name, "Enter your name.");
+          code = room.value.trim().toUpperCase();
+          if (mode !== "host")
+            requireValid(
+              /^[A-HJ-NP-Z2-9]{8}$/.test(code),
+              "Invalid room code.",
+            );
+          api = await import("./firebase-online.js?v=066e2");
+          requireValid(api.build === "066e2", "Update the app.");
+          uid = await api.identity();
+          if (closed) return;
+          if (mode === "host") code = await api.create(profile, g.readPrefs());
+          if (mode === "join") await api.lobby(code, "join", profile);
+          if (closed) return;
+          stop?.();
+          stop = api.listen(code, received, (e) => {
+            if (game) game.fail(e);
+            else msg.textContent = errorText(e);
+          });
+        }),
+    );
+  body.append(connectButton);
+  if(mode === "resume" && autoCode) connectButton.click();
+}
+
+// Only replay controls from the active game surface. No remote HTML, function
+// names or account balances are accepted. A handoff always ends a command.
+const detail = () => $("detail");
+const root = () => (detail().open ? detail() : $("game"));
+const buttons = () =>
+  [...root().querySelectorAll("button,.playerbadge")].filter(
+    (b) => b.gameAction && !b.closest(".custom-select,.netline,[hidden]"),
+  );
+const fields = () => [...root().querySelectorAll("select,input")];
+const value = (f) => (f.type === "checkbox" ? f.checked : f.value);
+function applyFields(values) {
+  requireValid(Array.isArray(values) && values.length <= 300);
+  for (let i = 0; i < values.length; i++) {
+    const f = fields()[i],
+      v = values[i];
+    requireValid(f);
+    if (value(f) === v) continue;
+    requireValid(!f.disabled);
+    if (f.type === "checkbox") {
+      requireValid(typeof v === "boolean");
+      f.checked = v;
+    } else {
+      requireValid(typeof v === "string" && v.length <= 48);
+      if (f.tagName === "SELECT")
+        requireValid([...f.options].some((o) => o.value === v && !o.disabled));
+      else requireValid(/^[0-9$,.% \syear]*$/.test(v));
+      f.value = v;
+    }
+    f.dispatchEvent(new Event("input"));
+    f.dispatchEvent(new Event("change"));
+  }
+  requireValid(fields().length === values.length);
+}
+const hex = (b) =>
+  Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join(
+    "",
+  );
+const digest = async (x) =>
+  hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
+class Session {
+  constructor(g, uid, code, api, exit) {
+    Object.assign(this, {
+      g,
+      uid,
+      code,
+      api,
+      exit,
+      rev: 0,
+      chain: [],
+      path: [],
+      actor: 0,
+    });
+    this.bar = g.el("div", "", "netline");
+    $("signal").replaceChildren(this.bar);
+    this.bar.role = "status";
+    document.body.classList.add("remote");
+    // Engine dialogs are rebuilt during replay. Keep them outside the top layer
+    // until the confirmed actor is known and any reader has been dismissed.
+    detail().showModal = () => {
+      if (this.updating || this.writing || this.preview || $("reader").open)
+        detail().setAttribute("open", "");
+      else HTMLDialogElement.prototype.showModal.call(detail());
+    };
+    $("reader").onclose = () => {
+      if (
+        !this.dead &&
+        !this.updating &&
+        !this.writing &&
+        (this.mine || this.s.gameOver)
+      )
+        this.showDecision();
+    };
+    this.refreshApp = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reload and recover the last server-confirmed state?"))return; sessionStorage.setItem("dd-e1-refresh-room",this.code); location.reload(); };
+    this.reconnect = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reconnect to recover the server-confirmed state?"))return; const code=this.code; this.exit(); openOnline(g,"resume",code); };
+    this.lost = () => this.offline();
+    window.addEventListener("offline", this.lost);
+    this.back = async () => {
+      this.status("Reconnecting…");
+      try {
+        const fresh = await this.api.refresh(this.code);
+        if (!this.dead && !this.failed && fresh.rev === this.rev) {
+          this.disconnected = false;
+          this.display();
+        }
+      } catch (e) {
+        if (!this.dead) this.status(errorText(e));
+      }
+    };
+    window.addEventListener("online", this.back);
+    g.connect(this);
+  }
+  destroy() {
+    this.dead = true;
+    window.removeEventListener("offline", this.lost);
+    window.removeEventListener("online", this.back);
+    delete detail().showModal;
+    $("reader").onclose = null;
+    $("reader").close();
+    clearTimeout(this.timer);
+    clearTimeout(this.expiry);
+    clearTimeout(this.pillTimer);
+    $("saved").hidden = true;
+    document.body.classList.remove("watching");
+    $("shortcuts").replaceChildren();
+    detail().close();
+    detail().replaceChildren();
+
+    this.bar.remove();
+    for (const child of $("game").children) child.inert = false;
+    document.body.classList.remove("moving-player");
+    document.body.classList.remove("remote", "saving");
+    this.g.disconnect();
+  }
+  status(text) {
+    if (this.dead) return;
+    this.bar.replaceChildren(
+      ...(/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? [this.g.el("strong", text)] : []),
+      control(this.code, () => this.diagnostics()),
+      control("Reconnect", this.reconnect),
+      control("Exit", this.exit),
+    );
+    this.bar.querySelector("button").title = "Room and connection details";
+    this.bar.classList.toggle("yours", this.mine && !this.disconnected);
+    this.bar.querySelector("button").textContent =
+      (this.failed ? "Disconnected" : this.disconnected || /reconnect/i.test(text) ? "Reconnecting" : "Connected");
+    if (this.lastActor !== this.actor) {
+      this.lastActor = this.actor;
+      this.bar.classList.remove("turnStart");
+      void this.bar.offsetWidth;
+      this.bar.classList.add("turnStart");
+    }
+  }
+  diagnostics() {
+    const d = $("reader");
+    d.replaceChildren(
+      this.g.el("h2", "Room " + this.code),
+      this.g.el("p", this.disconnected ? "Reconnecting" : "Connected"),
+      this.g.el("p", "Saved actions · " + this.rev),
+      this.g.el(
+        "p",
+        "Exit keeps your place. Resume on this browser using this code.",
+      ),
+      control("Close", () => d.close()),
+    );
+    if (!d.open) d.showModal();
+  }
+  offline() {
+    this.disconnected = true;
+    this.status("Connection lost · reconnecting");
+  }
+  lock(text) {
+    this.updating = true;
+    if (!this.writing) this.status(text);
+  }
+  unlock() {
+    this.updating = false;
+  }
+  fail(e) {
+    if (this.dead) return;
+    this.failed = true;
+    this.unlock();
+    detail().close();
+    this.status(errorText(e));
+    this.bar.append(control("Return to menu to reconnect", this.exit));
+  }
+  get mine() {
+    return this.r?.members[this.actor] === this.uid;
+  }
+  get s() {
+    return this.g.state;
+  }
+  hint(kind) {
+    if (
+      !this.mine ||
+      this.writing ||
+      this.chain.length ||
+      this.g.requiredDecision() ||
+      this.s.auction
+    )
+      return;
+    clearTimeout(this.timer);
+    const rev = this.rev;
+    if (kind === "idle" && !this.announced) return;
+    this.timer = setTimeout(
+      () => {
+        if (this.dead || !this.allowed() || rev !== this.rev) return;
+        this.announced = kind !== "idle";
+        this.api.activity(this.code, rev, kind).catch(() => {});
+      },
+      kind === "idle" ? 100 : 1200,
+    );
+  }
+  describe() {
+    if (this.disconnected) return "Reconnecting…";
+    const s = this.s,
+      p = s.players[this.actor],
+      name = p.name;
+    if (s.gameOver) return "Game finished";
+    if (this.animating) return name + " is rolling the dice";
+    if (this.chain.length)
+      return this.mine
+        ? "Waiting for your decision · " + this.subject
+        : "Waiting for " + name + " · " + this.subject;
+    const task = p.courtTrial ? "rolling for a court verdict"
+      : s.releaseNotice ? "reviewing prison release"
+      : s.hearing
+      ? "attending a court hearing"
+      : s.payday
+        ? "reviewing Payday"
+        : s.visitorNotice
+          ? "reviewing a visitor charge"
+          : s.prizeNotice
+            ? "collecting a prize"
+            : s.auction
+              ? s.auction.reveal
+                ? "revealing a sealed bid"
+                : "considering an auction bid"
+              : s.event
+                ? "resolving a " +
+                  ({
+                    government: "Government Event",
+                    life: "Life Event",
+                    opportunity: "business opportunity",
+                  }[s.event.kind] || "card")
+                : s.phase === "tax"
+                  ? "reviewing regional tax"
+                  : this.g.requiredDecision()
+                    ? "resolving overdue debt"
+                    : null;
+    if (task)
+      return this.mine ? "Your decision · " + task : name + " is " + task;
+    const r = this.r;
+    clearTimeout(this.expiry);
+    if (!this.mine && r.hintRev === this.rev && r.hint !== "idle") {
+      const left = Math.min(30000, r.hintAt.toMillis() + 30000 - Date.now());
+      if (left > 0) {
+        this.expiry = setTimeout(() => {
+          if (!this.dead && !this.updating && !this.failed)
+            this.status(this.describe());
+        }, left + 50);
+        return (
+          name +
+          " is " +
+          {
+            property: "reviewing a property",
+            financing: "considering financing options",
+            career: "reviewing career choices",
+            trade: "considering a trade",
+            opportunity: "reviewing business opportunities",
+            portfolio: "reviewing properties",
+            tender: "considering a tender",
+          }[r.hint]
+        );
+      }
+    }
+    if (s.phase === "end")
+      return this.mine
+        ? "Your turn · End turn"
+        : "Waiting for " + name + " to end their turn";
+    if (s.phase === "purchase")
+      return this.mine
+        ? "Your turn · Review " + this.g.board[s.pending].name
+        : name + " is reviewing a property purchase";
+    return this.mine
+      ? "Your turn · " + (s.doubles ? "Roll again" : "Roll the dice")
+      : name + " to roll the dice";
+  }
+  showDecision() {
+    const d = detail();
+    if (!d.open || d.matches(":modal") || $("reader").open) return;
+    d.removeAttribute("open");
+    d.showModal();
+  }
+  display() {
+    if (this.dead) return;
+    const d = detail(),
+      watch = !this.mine || this.writing || this.updating || this.awaiting;
+    if (d.open) this.subject = d.querySelector("h2")?.textContent || "Approval";
+    if (watch && !this.s.gameOver) d.close();
+    else this.showDecision();
+    this.status(this.describe());
+    const viewer = this.r.members.indexOf(this.uid);
+    this.g.personal(viewer, watch || viewer !== this.s.turn);
+    for (const b of document.querySelectorAll(
+      ".center .actions button,.center .dice",
+    ))
+      b.inert = watch;
+    if (watch) {
+      document.querySelector(".center .instruction").textContent =
+        this.describe();
+      const o = this.s.hearing;
+      if (o) $("shortcuts").append(this.g.el("small", o));
+    }
+  }
+  saved() {
+    const pill = $("saved");
+    clearTimeout(this.pillTimer);
+    pill.hidden = false;
+    this.pillTimer = setTimeout(() => (pill.hidden = true), 3000);
+  }
+  random() {
+    let x = this.seed | 0;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    this.seed = x;
+    return (x >>> 0) / 4294967296;
+  }
+  resetSeed() {
+    this.seed =
+      Array.from(this.code + ":" + this.rev).reduce(
+        (a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619),
+        2166136261,
+      ) || 1;
+  }
+  rendered() {
+    this.didRender = true;
+  }
+  handoff(i) {
+    requireValid(this.r.members[i]);
+    this.to = i;
+  }
+  async receive(r) {
+    if (this.dead || this.failed) return;
+    if (this.writing) {
+      if (!this.queued || this.queued.rev <= r.rev) this.queued = r;
+      return;
+    }
+    const live = !!this.r,
+      changed = r.rev > this.rev;
+    if (live && r.rev === this.rev) {
+      this.r = r;
+      if (!this.awaiting) this.status(this.describe());
+      return;
+    }
+    this.disconnected = false;
+    if (!this.r) {
+      this.r = r;
+      this.updating = true;
+      this.g.start(r);
+      this.resetSeed();
+      this.g.render();
+      this.base = structuredClone(this.s);
+    }
+    if (r.rev < this.rev) return;
+    if (r.rev > this.rev) {
+      this.lock("Updating game…");
+      const single = this.rev + 1 === r.rev;
+      while (this.rev + 1 < r.rev) {
+        this.lock("Restoring move " + (this.rev + 1) + " of " + r.rev + "…");
+        const chunk = await this.api.history(this.code, this.rev, r.rev);
+        requireValid(chunk.length);
+        this.replaying = true;
+        for (const m of chunk) {
+          if (this.dead) return;
+          await this.apply(m);
+        }
+        this.replaying = false;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      if (this.dead) return;
+      await this.apply(r.last, live && single);
+      if (this.dead) return;
+    }
+    requireValid(
+      r.actor === r.members[this.actor] &&
+        !!this.s.gameOver === (r.status === "finished"),
+    );
+    this.r = r;
+    this.awaiting = false;
+    this.confirmed = structuredClone(this.s);
+    try {
+      const lead = this.s.players[this.actor];
+      const saved = {
+        code: this.code,
+        revision: this.rev,
+        actor: lead?.name || "",
+        year: Math.max(1, (lead?.laps || 0) + 1),
+        players: this.s.players.map((p) => p.name),
+        date: new Date().toISOString(),
+        finished: !!this.s.gameOver,
+      };
+      localStorage.setItem("dd-e1-last-game", JSON.stringify(saved));
+    } catch (e) { console.warn("Game summary could not be saved locally", e); }
+    if (changed && live && r.last.by === this.uid) this.saved();
+    this.unlock();
+    this.display();
+  }
+  async restore() {
+    detail().close();
+    detail().replaceChildren();
+    this.g.state = structuredClone(this.base);
+    this.g.render();
+    this.path = [];
+    const confirmed = this.rev;
+    for (const item of this.chain) {
+      this.rev = item.rev;
+      await this.execute(item.cmd);
+    }
+    this.rev = confirmed;
+  }
+  async apply(m, live = false) {
+    requireValid(
+      m &&
+        m.rev === this.rev + 1 &&
+        m.by === this.r.members[this.actor] &&
+        !this.base.gameOver,
+    );
+    const cmd = JSON.parse(m.command);
+    await this.restore();
+    if (
+      live &&
+      this.s.settings.animations &&
+      Array.isArray(cmd) &&
+      cmd.length === 1 &&
+      buttons()[cmd[0]?.[0]]?.gameAction === this.g.animateRoll &&
+      this.s.phase === "roll"
+    ) {
+      this.animating = true;
+      this.resetSeed();
+      const dice = [
+        1 + Math.floor(this.random() * 6),
+        1 + Math.floor(this.random() * 6),
+      ];
+      this.unlock();
+      this.status(this.describe());
+      this.updating = true;
+      try {
+        await this.g.showRoll(
+          dice,
+          this.s.players[this.s.turn].pos,
+          () => !this.dead,
+        );
+      } finally {
+        this.animating = false;
+        document.body.classList.remove("moving-player");
+      }
+      if (this.dead) return;
+      this.lock("Updating game…");
+    }
+    const result = await this.execute(cmd);
+    requireValid(
+      result &&
+        this.r.members[result.actor] === m.next &&
+        !!this.s.gameOver === m.finished,
+    );
+    this.actor = result.actor;
+    if (result.pending) this.chain.push({ rev: this.rev, cmd });
+    else {
+      this.chain = [];
+      detail().close();
+      detail().replaceChildren();
+      this.g.render();
+      this.base = structuredClone(this.s);
+    }
+    this.rev = m.rev;
+    this.path = [];
+  }
+  async execute(cmd) {
+    this.resetSeed();
+    if (this.s.auction?.mode === "blind") return this.sealed(cmd);
+    requireValid(Array.isArray(cmd) && cmd.length > 0 && cmd.length <= 64);
+    let result;
+    for (const step of cmd) {
+      requireValid(!result && Array.isArray(step) && step.length === 2);
+      applyFields(step[1]);
+      const b = buttons()[step[0]];
+      requireValid(Number.isInteger(step[0]) && b && !b.disabled);
+      result = this.invoke(b);
+    }
+    return result;
+  }
+  invoke(b) {
+    this.didRender = false;
+    this.to = null;
+    const modal = detail().open;
+    if (b.gameAction === this.g.animateRoll) this.g.roll();
+    else b.gameAction();
+    if (this.to !== null) return { actor: this.to, pending: true };
+    if (this.didRender || (this.chain.length && modal && !detail().open))
+      return { actor: this.s.auction?.bidder ?? this.s.turn };
+  }
+  async tap(b) {
+    if (!this.allowed()) {
+      if (!this.r || !this.s || this.dead || this.failed) return;
+      if (b.dataset.space !== undefined)
+        return this.g.inspect("Property", +b.dataset.space);
+      const type = b.classList.contains("playerbadge")
+        ? "Players"
+        : b.textContent.split(" ")[0];
+      if (["Players", "Finances", "Properties", "Activity"].includes(type))
+        this.g.inspect(type);
+      return;
+    }
+    try {
+      const i = buttons().indexOf(b);
+      if (i < 0 || b.disabled) return;
+      if (!this.path.length) this.resetSeed();
+      if (this.path.length >= 64) {
+        await this.restore();
+        this.display();
+        this.status("Panel reset after 64 steps. Please retry.");
+        return;
+      }
+      this.path.push([i, fields().map(value)]);
+      this.preview = true;
+      let result;
+      try {
+        result = this.invoke(b);
+      } finally {
+        this.preview = false;
+      }
+      if (result) await this.write(this.path);
+      else {
+        const label = b.textContent;
+        const title = detail().querySelector("h2")?.textContent || "";
+        if (!detail().open && !this.chain.length) this.path = [];
+        this.hint(
+          !detail().open
+            ? "idle"
+            : /Commercial tenders/.test(detail().textContent) &&
+                /Management|tender/i.test(label)
+              ? "tender"
+              : /Career|employment/.test(label)
+                ? "career"
+                : /loan|financ/i.test(title + label)
+                  ? "financing"
+                  : /opportunit/i.test(title)
+                    ? "opportunity"
+                    : /Trade|Partnership/.test(title)
+                      ? "trade"
+                      : title === "Properties"
+                        ? "portfolio"
+                        : this.g.board.some((a) => a.name === title)
+                          ? "property"
+                          : "idle",
+        );
+        this.display();
+      }
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+  allowed() {
+    return (
+      !this.dead &&
+      !this.failed &&
+      !this.writing &&
+      !this.updating &&
+      !this.awaiting &&
+      !this.animating &&
+      this.mine &&
+      !this.s.gameOver &&
+      !this.disconnected &&
+      navigator.onLine
+    );
+  }
+  async write(cmd) {
+    this.writing = true;
+    clearTimeout(this.timer);
+    this.announced = false;
+    try {
+      await this.restore();
+      const result = await this.execute(cmd);
+      requireValid(result);
+      const finished = !!this.s.gameOver;
+      await this.restore();
+      this.awaiting = true;
+      this.display();
+      await this.api.submit(
+        this.code,
+        this.rev,
+        JSON.stringify(cmd),
+        this.r.members[result.actor],
+        finished,
+      );
+      if (this.dead) return;
+      // Only a server snapshot can expose a successful move.
+    } catch (e) {
+      if (this.dead) return;
+      this.awaiting = false;
+      await this.restore();
+      this.unlock();
+      this.writing = false;
+      this.display();
+      this.status(
+        "Action rejected · " +
+          errorText(e) +
+          " Review and retry, or exit and resume.",
+      );
+    } finally {
+      this.writing = false;
+      if (this.queued && !this.dead) {
+        const r = this.queued;
+        this.queued = null;
+        await this.receive(r);
+      }
+    }
+  }
+  blind() {
+    const q = this.s.auction,
+      { el, board, money, formattedNumber, readNumber } = this.g,
+      d = detail();
+    const p = this.s.players[q.bidder],
+      min = this.g.auctionMinimum(q, q.bidder);
+    d.replaceChildren(
+      el("h2", "Blind auction · " + board[q.id].name),
+      el("p", p.name + " · Minimum " + money(min) + " · Cash " + money(p.cash)),
+    );
+    const error = el("p");
+    const send = async (amount) => {
+      if (!this.allowed() || this.sealing) return;
+      this.sealing = true;
+      try {
+        const key = "dd-e1-seal:" + this.code + ":" + q.bidder + ":";
+        let cmd;
+        if (q.reveal) {
+          const hash = q.seals[q.bidder],
+            secret = localStorage.getItem(key + hash);
+          requireValid(secret, "Return to the browser that placed this bid.");
+          cmd = { reveal: secret };
+        } else {
+          requireValid(
+            Number.isSafeInteger(amount) &&
+              (amount === 0 || (amount >= min && amount <= p.cash)),
+            "Check bid amount.",
+          );
+          const secret = JSON.stringify([
+            amount,
+            hex(crypto.getRandomValues(new Uint8Array(32))),
+          ]);
+          const seal = await digest(secret);
+          localStorage.setItem(key + seal, secret);
+          cmd = { seal };
+        }
+        if (!this.dead) await this.write(cmd);
+      } catch (e) {
+        error.textContent = errorText(e);
+      } finally {
+        this.sealing = false;
+      }
+    };
+    if (q.reveal)
+      d.append(
+        el(
+          "p",
+          "All bids locked. Reveal your saved bid to settle the auction.",
+        ),
+        control("Reveal bid", () => send()),
+      );
+    else {
+      const input = el("input");
+      formattedNumber(input, min);
+      d.append(
+        el(
+          "p",
+          "Keep this browser available to reveal your bid after everyone locks in.",
+        ),
+        input,
+        control("Lock bid", () => send(readNumber(input))),
+        control("Pass", () => send(0)),
+      );
+    }
+    d.append(error);
+    if (!d.open) d.showModal();
+  }
+  async sealed(cmd) {
+    const q = this.s.auction,
+      i = q.bidder;
+    requireValid(cmd && Object.keys(cmd).length === 1);
+    if (!q.reveal) {
+      requireValid(
+        typeof cmd.seal === "string" && /^[0-9a-f]{64}$/.test(cmd.seal),
+      );
+      (q.seals ??= {})[i] = cmd.seal;
+      if (q.active.every((j) => q.seals[j])) q.reveal = true;
+    } else {
+      requireValid(
+        typeof cmd.reveal === "string" &&
+          (await digest(cmd.reveal)) === q.seals[i],
+      );
+      const [amount] = JSON.parse(cmd.reveal);
+      requireValid(
+        Number.isSafeInteger(amount) &&
+          (amount === 0 ||
+            (amount >= this.g.auctionMinimum(q, i) &&
+              amount <= this.s.players[i].cash)),
+      );
+      q.bids[i] = amount;
+      if (q.active.every((j) => j in q.bids)) {
+        detail().close();
+        this.g.finishAuction();
+        return { actor: this.s.turn };
+      }
+    }
+    q.bidder = q.active.find((j) => (q.reveal ? !(j in q.bids) : !q.seals[j]));
+    return { actor: q.bidder };
+  }
+}
