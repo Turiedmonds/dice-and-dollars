@@ -1,3 +1,9 @@
+## Home menu and brand refresh · 17 December 2026
+- Reordered local, online and guide/settings actions without changing their existing IDs or online session functions.
+- Added a red, silver and ivory 3D-style game logo, matching PWA / Apple home-screen icons and a responsive menu.
+- Simplified only the displayed version label to Version 0.66 (preview); retained internal 066e1 room, save and module identities. Updated shell cache to 066e1-r2.
+- Changes limited to presentation and hosting icon generation; deployment and physical device tests outstanding.
+
 # Changelog
 ## 0.66.0-econ.1 · 17 December 2026 · integrated into firebase-multiplayer
 

@@ -1,3 +1,5 @@
+**Menu branding update (17 December 2026):** Red/ivory/silver 3D-style home logo, grouped menu and matching generated home-screen icons. User-facing label Version 0.66 (preview) is cosmetic; protocol remains 066e1. Cache 066e1-r2. Hosting script regenerates apple-touch-icon.png, icon-192.png and icon-512.png. Existing Firebase deployment has not been changed. Test iOS Add to Home Screen, PWA offline menu, local/resume and online host/join/resume before release.
+
 # Dice & Dollars development handover
 
 **Branch policy from Turi** · Continue work on `firebase-multiplayer`. Create a new branch only when Turi explicitly requests one. Keep game versioning and save compatibility separate from branch selection.
