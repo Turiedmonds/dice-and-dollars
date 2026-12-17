@@ -11,6 +11,10 @@ const index = await readFile(resolve(root, 'index.html'), 'utf8');
 const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
 const online = await readFile(resolve(root, 'online.js'), 'utf8');
 // The menu label is cosmetic. Check the actual save and multiplayer identifiers.
+// Fail before deployment if the inline game script cannot parse.
+for (const match of index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
+  try { new Function(match[1]); } catch (error) { throw new Error('Game script syntax error: '+error.message); }
+}
 const protocol = '066e2';
 const clientRevision = '066e2-live1';
 function verify(file, ok) {
