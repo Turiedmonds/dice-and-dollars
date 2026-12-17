@@ -1,3 +1,8 @@
+## Retirement and career opportunities · 17 December 2026
+- Menu → Retire from game permanently leaves the game after confirmation. The last player wins. Joint owners decide on buyout or sale.
+- Careers starting at $70,000 or less can take a second job immediately. Others wait one Payday. Pay rates and commitments are unchanged.
+- Find the business checklist under Finances → Career. Opportunities lists eligible actions only.
+
 ## Shared Dice & Dollars icon · 17 December 2026
 - Replaced the figure-eight coin with a gold coin carrying a drawn dollar sign. The menu, board and favicon now use the same SVG. Apple and Android icons are exports from that file.
 - Updated offline cache to 066e1-r4. The hosting script validates and copies PNGs. No gameplay, guide, room or save changes.

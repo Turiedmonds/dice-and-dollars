@@ -312,8 +312,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e1");
-          requireValid(api.build === "066e1", "Update the app.");
+          api = await import("./firebase-online.js?v=066e2");
+          requireValid(api.build === "066e2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, g.readPrefs());

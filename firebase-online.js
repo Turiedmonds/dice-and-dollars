@@ -47,7 +47,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066e1";
+export const build = "066e2";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -55,7 +55,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build)
+  if (r.build !== build && r.build !== '066e1')
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );

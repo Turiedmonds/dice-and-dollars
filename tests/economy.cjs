@@ -147,11 +147,12 @@ function run(){
 // Exercise the actual room guard without importing the remote Firebase SDK.
 const read=path=>require('node:fs').readFileSync(path,'utf8');
 const adapter=read('firebase-online.js');
-const check=Function('const build="066e1";'+adapter.slice(adapter.indexOf('function check(r)'),adapter.indexOf('export async function create('))+'return check')();
+const check=Function('const build="066e2";'+adapter.slice(adapter.indexOf('function check(r)'),adapter.indexOf('export async function create('))+'return check')();
 assert.throws(()=>check({build:'064b8'}),/different version/);
+assert.equal(check({build:'066e2'}).build,'066e2');
 assert.equal(check({build:'066e1'}).build,'066e1');
 assert(!source.includes('dice-dollars-alpha-054'));
 assert(source.includes("key='dice-dollars-066e1'"));
 assert(!/dd-(last-|refresh-|seal:|prefs|read-ops)/.test(source+read('online.js')));
-assert(read('firestore.rules').includes("'064b8','066e1'"));
+assert(read('firestore.rules').includes("'064b8','066e1','066e2'"));
 console.log('Room guard and local save namespaces passed.');

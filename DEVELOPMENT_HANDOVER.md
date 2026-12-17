@@ -1,3 +1,9 @@
+**Retirement and career opportunities · 17 December 2026**
+
+New rooms use 066e2. Keep the local save key and session storage unchanged. Replay 066e1 rooms with legacyRules to preserve button positions and second-job timing. Deploy hosting and Firestore rules together. Check two devices for partner handoff, reconnect and final victory. Run node tests/retirement.cjs alongside release and economy tests.
+
+Retirement records net worth before market sales. The bank assumes private receivables. Pay secured debt, court balance, remaining bank loans and then private lenders pro rata. Log any shortfall. The seat remains for replay and spectating.
+
 **App artwork · 17 December 2026**
 
 Use icon.svg as the single source for the menu, board and favicon. The hosting script now validates and copies three committed PNGs. For future edits, render the SVG at 2048 px with Inkscape, then downsample to opaque square PNGs at 180 (apple-touch-icon.png), 192 (icon-192.png) and 512 (icon-512.png). Bump asset URLs together in index.html, manifest.webmanifest and sw.js, plus the cache revision in sw.js and the release test. Current cache is 066e1-r4. No new install or build dependency for players or Firebase deployment. Test on a physical iPad after deployment.

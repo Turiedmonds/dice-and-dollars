@@ -11,7 +11,7 @@ const index = await readFile(resolve(root, 'index.html'), 'utf8');
 const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
 const online = await readFile(resolve(root, 'online.js'), 'utf8');
 // The menu label is cosmetic. Check the actual save and multiplayer identifiers.
-const protocol = '066e1';
+const protocol = '066e2';
 function verify(file, ok) {
   if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}. Run git pull before deploying.`);
 }
@@ -20,7 +20,7 @@ function importsMatch(source, moduleName) {
     .map(match => match[1]).filter(path => path.split('?')[0] === moduleName);
   return imports.length > 0 && imports.every(path => path === `${moduleName}?v=${protocol}`);
 }
-verify('index.html (save key)', index.includes(`key='dice-dollars-${protocol}'`));
+verify('index.html (save key)', index.includes(`key='dice-dollars-066e1'`));
 verify('index.html (online client)', importsMatch(index, 'online.js'));
 verify('online.js', importsMatch(online, 'firebase-online.js') && online.includes(`api.build === "${protocol}"`));
 verify('firebase-online.js', adapter.includes(`export const build = "${protocol}"`));
