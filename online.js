@@ -421,12 +421,12 @@ class Session {
     };
     window.addEventListener("online", this.back);
     g.connect(this);
-    this.follow = true;
+    this.follow = false;
     this.liveDialog = document.createElement("dialog");
     this.liveDialog.id="liveSpectator";
     document.body.append(this.liveDialog);
     this.liveDialog.addEventListener("cancel",e=>{e.preventDefault();this.toggleFollow(false)});
-    this.stopView=api.listenView(code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message});
+    this.stopView=api.listenView?.(code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message});
     this.viewObserver=new MutationObserver(()=>this.scheduleView());
     for(const id of ["detail","reader"])this.viewObserver.observe($(id),{subtree:true,childList:true,characterData:true,attributes:true});
     this.viewInput=()=>this.scheduleView();
@@ -508,7 +508,7 @@ class Session {
     const view=JSON.stringify(rows.slice(0,180));
     if(view.length>38000||this.lastView===this.rev+":"+view)return;
     this.viewBusy=true;const rev=this.rev;
-    try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(!this.dead&&this.mine&&this.rev===rev&&this.lastView===rev+":"+view)this.scheduleView()}
+    try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false}
   }
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
@@ -517,9 +517,9 @@ class Session {
     if(!Array.isArray(rows)||!rows.length){if(d.open)d.close();return}
     if(this.shownView===v.rev+":"+v.view&&d.open)return;
     this.shownView=v.rev+":"+v.view;
-    d.replaceChildren(this.g.el("small","Watching "+this.r.profiles[v.by].name+" · live view"),control("Independent view",()=>this.toggleFollow(false)));
+    d.replaceChildren(this.g.el("small","Watching "+(this.r.profiles?.[v.by]?.name||"current player")+" · live view"),control("Independent view",()=>this.toggleFollow(false)));
     for(const row of rows.slice(0,180)){if(!Array.isArray(row)||typeof row[1]!=="string")continue;const tag=["h1","h2","h3","h4","p","small","strong","li","dt","dd"].includes(row[0])?row[0]:"p";const e=this.g.el(tag,row[1]);if(row[0]==="button")e.style.cssText="border:1px solid currentColor;padding:8px;border-radius:8px;opacity:.75";d.append(e)}
-    if(!d.open){$("reader").close();d.showModal()}
+    if(!d.open){if(document.querySelector("dialog[open]"))return;d.show()}
   }
   diagnostics() {
     const d = $("reader");
