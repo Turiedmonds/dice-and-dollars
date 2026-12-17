@@ -89,8 +89,29 @@ assert(html.includes('online.js?v=066e1'),'HTML loads new protocol');
 assert(read('online.js').includes('firebase-online.js?v=066e1'),'online client loads matching adapter');
 assert(read('firebase-online.js').includes('build = "066e1"'),'adapter build matches');
 assert(read('firestore.rules').includes("'066e1'"),'rules support the new build');
-assert(read('sw.js').includes('066e1-r1'),'offline cache has changed');
-assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
+assert(read('sw.js').includes('066e1-r2'),'offline cache has changed');
+// Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
+const path = require('node:path');
+const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dd-hosting-'));
+const prepare = () => require('node:child_process').spawnSync(process.execPath,
+  [path.resolve('scripts/prepare-hosting.mjs')], {cwd:temp, encoding:'utf8'});
+try {
+  for (const file of ['index.html','online.js','firebase-online.js','sw.js','manifest.webmanifest','icon.svg'])
+    fs.copyFileSync(file, path.join(temp,file));
+  const result = prepare();
+  assert.equal(result.status, 0, result.stderr);
+  const bundle = path.join(temp,'hosting-public');
+  assert.equal(read(path.join(bundle,'index.html')),html);
+  for (const icon of ['apple-touch-icon.png','icon-192.png','icon-512.png'])
+    assert(fs.statSync(path.join(bundle,icon)).size > 0);
+  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066e1','online.js?v=stale'));
+  const mixed = prepare();
+  assert.notEqual(mixed.status, 0);
+  assert.match(mixed.stderr,/Version mismatch in index/);
+  assert.equal(read(path.join(bundle,'index.html')),html);
+} finally {
+  fs.rmSync(temp,{recursive:true,force:true});
+}
 console.log('Release v0.66.0-econ.1 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
 
 const court=Function('netWorth',source('const offences=','function roll(s,dice)')+'return {offence,releaseFee,payCourtFee};')(p=>p.worth);

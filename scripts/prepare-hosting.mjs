@@ -8,10 +8,20 @@ const files = ['index.html', 'online.js', 'firebase-online.js', 'sw.js', 'icon.s
 const index = await readFile(resolve(root, 'index.html'), 'utf8');
 const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
 const online = await readFile(resolve(root, 'online.js'), 'utf8');
-if (!index.includes('v0.66.0-econ.1') || !index.includes('online.js?v=066e1') ||
-    !adapter.includes('build = "066e1"') || !online.includes('firebase-online.js?v=066e1')) {
-  throw new Error('Version mismatch: refusing to deploy mixed or stale game files');
+// The menu label is cosmetic. Check the actual save and multiplayer identifiers.
+const protocol = '066e1';
+function verify(file, ok) {
+  if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}. Run git pull before deploying.`);
 }
+function importsMatch(source, moduleName) {
+  const imports = [...source.matchAll(/import\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)]
+    .map(match => match[1]).filter(path => path.split('?')[0] === moduleName);
+  return imports.length > 0 && imports.every(path => path === `${moduleName}?v=${protocol}`);
+}
+verify('index.html (save key)', index.includes(`key='dice-dollars-${protocol}'`));
+verify('index.html (online client)', importsMatch(index, 'online.js'));
+verify('online.js', importsMatch(online, 'firebase-online.js') && online.includes(`api.build === "${protocol}"`));
+verify('firebase-online.js', adapter.includes(`export const build = "${protocol}"`));
 await rm(target, { recursive: true, force: true });
 await mkdir(target, { recursive: true });
 for (const file of files) {

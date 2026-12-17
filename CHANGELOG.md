@@ -1,4 +1,5 @@
 ## Home menu and brand refresh · 17 December 2026
+- Fixed the predeploy check to use internal identifiers independently of the menu label. Tested 066e1-r2 packaging and rejection of mixed client versions. No gameplay or guide changes.
 - Reordered local, online and guide/settings actions without changing their existing IDs or online session functions.
 - Added a red, silver and ivory 3D-style game logo, matching PWA / Apple home-screen icons and a responsive menu.
 - Simplified only the displayed version label to Version 0.66 (preview); retained internal 066e1 room, save and module identities. Updated shell cache to 066e1-r2.

@@ -1,4 +1,5 @@
 **Menu branding update (17 December 2026):** Red/ivory/silver 3D-style home logo, grouped menu and matching generated home-screen icons. User-facing label Version 0.66 (preview) is cosmetic; protocol remains 066e1. Cache 066e1-r2. Hosting script regenerates apple-touch-icon.png, icon-192.png and icon-512.png. Existing Firebase deployment has not been changed. Test iOS Add to Home Screen, PWA offline menu, local/resume and online host/join/resume before release.
+**Hosting check (17 December 2026)** · Run `node tests/release-065.test.cjs` to exercise the actual hosting preparation script in a temporary directory. The display label can change independently of the 066e1 protocol. The test checks that a stale online import fails before replacing the bundle.
 
 # Dice & Dollars development handover
 
