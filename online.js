@@ -312,7 +312,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e2");
+          api = await import("./firebase-online.js?v=066e2-live1");
           requireValid(api.build === "066e2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -410,9 +410,10 @@ class Session {
       this.status("Reconnecting…");
       try {
         const fresh = await this.api.refresh(this.code);
-        if (!this.dead && !this.failed && fresh.rev === this.rev) {
+        if (!this.dead && !this.failed) {
           this.disconnected = false;
-          this.display();
+          if(fresh.rev===this.rev&&!this.awaiting)this.display();
+          else this.status("Synchronising game…");
         }
       } catch (e) {
         if (!this.dead) this.status(errorText(e));
@@ -420,9 +421,24 @@ class Session {
     };
     window.addEventListener("online", this.back);
     g.connect(this);
+    this.follow = true;
+    this.liveDialog = document.createElement("dialog");
+    this.liveDialog.id="liveSpectator";
+    document.body.append(this.liveDialog);
+    this.liveDialog.addEventListener("cancel",e=>{e.preventDefault();this.toggleFollow(false)});
+    this.stopView=api.listenView(code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message});
+    this.viewObserver=new MutationObserver(()=>this.scheduleView());
+    for(const id of ["detail","reader"])this.viewObserver.observe($(id),{subtree:true,childList:true,characterData:true,attributes:true});
+    this.viewInput=()=>this.scheduleView();
+    document.addEventListener("input",this.viewInput);
+    document.addEventListener("change",this.viewInput);
+    this.wake=()=>{if(!document.hidden&&!this.dead){this.back();this.scheduleView()}};
+    document.addEventListener("visibilitychange",this.wake);
+    window.addEventListener("pageshow",this.wake);
   }
   destroy() {
     this.dead = true;
+    this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -448,6 +464,7 @@ class Session {
     this.bar.replaceChildren(
       ...(/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? [this.g.el("strong", text)] : []),
       control(this.code, () => this.diagnostics()),
+      control(this.follow?"Independent view":"Watch current player",()=>this.toggleFollow(!this.follow)),
       control("Reconnect", this.reconnect),
       control("Exit", this.exit),
     );
@@ -462,12 +479,55 @@ class Session {
       this.bar.classList.add("turnStart");
     }
   }
+  toggleFollow(on) {
+    this.follow=on;
+    if(!on)this.liveDialog.close();
+    else { $("reader").close();this.showLiveView(); }
+    if(this.r)this.status(this.describe());
+  }
+  scheduleView() {
+    if(this.dead||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
+    clearTimeout(this.viewTimer);
+    this.viewTimer=setTimeout(()=>this.publishView(),180);
+  }
+  async publishView() {
+    if(this.dead||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.viewBusy)return;
+    const d=$("reader").open?$("reader"):detail();
+    // Never publish sealed bids or private draft input.
+    const privateView=this.s.auction?.mode==="blind"||/blind auction|sealed bid|private loan|private finance|donation/i.test(d.querySelector("h2")?.textContent||"");
+    const rows=[];
+    if(d.open&&!privateView){
+      const walk=n=>{
+        if(n.nodeType===3){if(n.textContent.trim())rows.push(["text",n.textContent.trim().slice(0,2000)]);return}
+        if(n.nodeType!==1||n.hidden||n.getAttribute("aria-hidden")==="true"||["SCRIPT","STYLE","SVG"].includes(n.tagName))return;
+        if(n.matches("input,select,textarea")){rows.push(["selection",n.type==="checkbox"?(n.checked?"Selected":"Not selected"):n.tagName==="SELECT"?n.selectedOptions[0]?.textContent||"":n.type==="password"?"":String(n.value).slice(0,100)]);return}
+        if(n.matches("h1,h2,h3,h4,p,button,label,small,strong,summary,li,dt,dd")){if(!n.querySelector("input,select,textarea")){rows.push([n.tagName.toLowerCase(),n.innerText.slice(0,2000)]);return}}
+        for(const c of n.childNodes)walk(c);
+      };walk(d);
+    }
+    const view=JSON.stringify(rows.slice(0,180));
+    if(view.length>38000||this.lastView===this.rev+":"+view)return;
+    this.viewBusy=true;const rev=this.rev;
+    try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(!this.dead&&this.mine&&this.rev===rev&&this.lastView===rev+":"+view)this.scheduleView()}
+  }
+  showLiveView() {
+    const d=this.liveDialog,v=this.liveView;
+    if(!d||this.dead||!this.follow||!this.r||this.mine||!v||v.rev!==this.rev||v.by!==this.r.actor||this.s.auction?.mode==="blind"){if(d?.open)d.close();return}
+    let rows;try{rows=JSON.parse(v.view)}catch{return}
+    if(!Array.isArray(rows)||!rows.length){if(d.open)d.close();return}
+    if(this.shownView===v.rev+":"+v.view&&d.open)return;
+    this.shownView=v.rev+":"+v.view;
+    d.replaceChildren(this.g.el("small","Watching "+this.r.profiles[v.by].name+" · live view"),control("Independent view",()=>this.toggleFollow(false)));
+    for(const row of rows.slice(0,180)){if(!Array.isArray(row)||typeof row[1]!=="string")continue;const tag=["h1","h2","h3","h4","p","small","strong","li","dt","dd"].includes(row[0])?row[0]:"p";const e=this.g.el(tag,row[1]);if(row[0]==="button")e.style.cssText="border:1px solid currentColor;padding:8px;border-radius:8px;opacity:.75";d.append(e)}
+    if(!d.open){$("reader").close();d.showModal()}
+  }
   diagnostics() {
     const d = $("reader");
     d.replaceChildren(
       this.g.el("h2", "Room " + this.code),
       this.g.el("p", this.disconnected ? "Reconnecting" : "Connected"),
       this.g.el("p", "Saved actions · " + this.rev),
+      this.g.el("p",this.viewError?"Live view: "+this.viewError:"Live view available"),
       this.g.el(
         "p",
         "Exit keeps your place. Resume on this browser using this code.",
@@ -611,6 +671,7 @@ class Session {
     if (watch && !this.s.gameOver) d.close();
     else this.showDecision();
     this.status(this.describe());
+    this.scheduleView();this.showLiveView();
     const viewer = this.r.members.indexOf(this.uid);
     this.g.personal(viewer, watch || viewer !== this.s.turn);
     for (const b of document.querySelectorAll(
@@ -662,7 +723,10 @@ class Session {
       changed = r.rev > this.rev;
     if (live && r.rev === this.rev) {
       this.r = r;
-      if (!this.awaiting) this.status(this.describe());
+      const wasOffline = this.disconnected;
+      this.disconnected = false;
+      if (!this.awaiting) { if(wasOffline)this.display(); else this.status(this.describe()); }
+      this.showLiveView();
       return;
     }
     this.disconnected = false;
@@ -717,6 +781,7 @@ class Session {
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
     this.display();
+    this.scheduleView();this.showLiveView();
   }
   async restore() {
     detail().close();
@@ -907,7 +972,9 @@ class Session {
         finished,
       );
       if (this.dead) return;
-      // Only a server snapshot can expose a successful move.
+      // Only server-confirmed data can expose a successful move.
+      clearTimeout(this.confirmTimer);
+      this.confirmTimer=setTimeout(()=>{if(!this.dead&&this.awaiting)this.back()},2500);
     } catch (e) {
       if (this.dead) return;
       this.awaiting = false;
