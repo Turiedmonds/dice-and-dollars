@@ -1,3 +1,7 @@
+## Shared Dice & Dollars icon · 17 December 2026
+- Replaced the figure-eight coin with a gold coin carrying a drawn dollar sign. The menu, board and favicon now use the same SVG. Apple and Android icons are exports from that file.
+- Updated offline cache to 066e1-r4. The hosting script validates and copies PNGs. No gameplay, guide, room or save changes.
+
 ## Full game colour update · 17 December 2026
 - Extended red, ivory and silver styling to gameplay, setup, dialogs, the guide and multiplayer. Reused the menu logo on the board. Retained property sets, player colours and status indicators.
 - Updated the shell cache to 066e1-r3. Reviewed the guide and settings. No rule or save format changes.

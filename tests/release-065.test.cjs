@@ -93,21 +93,28 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-dd') && html.includes('id="ddred"') && !html.includes('ivboard'), 'Board uses the menu artwork');
-assert(read('sw.js').includes('066e1-r3'),'offline cache has changed');
+assert(read('sw.js').includes('066e1-r4'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
+const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
+assert(html.includes('class="brand"><img src="'+logo+'"') && html.includes('href="'+logo+'"'));
+const touch = html.match(/rel="apple-touch-icon"[^>]*href="([^"]+)"/)[1];
+for (const file of [touch,...manifest.icons.map(icon=>icon.src)]) {
+  assert(read('sw.js').includes('./'+file),file+' missing from offline cache');
+  assert(fs.existsSync(file.split('?')[0]));
+}
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dd-hosting-'));
 const prepare = () => require('node:child_process').spawnSync(process.execPath,
   [path.resolve('scripts/prepare-hosting.mjs')], {cwd:temp, encoding:'utf8'});
 try {
-  for (const file of ['index.html','online.js','firebase-online.js','sw.js','manifest.webmanifest','icon.svg'])
+  for (const file of ['index.html','online.js','firebase-online.js','sw.js','manifest.webmanifest','icon.svg','apple-touch-icon.png','icon-192.png','icon-512.png'])
     fs.copyFileSync(file, path.join(temp,file));
   const result = prepare();
   assert.equal(result.status, 0, result.stderr);
   const bundle = path.join(temp,'hosting-public');
   assert.equal(read(path.join(bundle,'index.html')),html);
   for (const icon of ['apple-touch-icon.png','icon-192.png','icon-512.png'])
-    assert(fs.statSync(path.join(bundle,icon)).size > 0);
+    assert.deepEqual(fs.readFileSync(path.join(bundle,icon)),fs.readFileSync(icon));
   fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066e1','online.js?v=stale'));
   const mixed = prepare();
   assert.notEqual(mixed.status, 0);

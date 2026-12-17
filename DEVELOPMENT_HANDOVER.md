@@ -1,3 +1,7 @@
+**App artwork · 17 December 2026**
+
+Use icon.svg as the single source for the menu, board and favicon. The hosting script now validates and copies three committed PNGs. For future edits, render the SVG at 2048 px with Inkscape, then downsample to opaque square PNGs at 180 (apple-touch-icon.png), 192 (icon-192.png) and 512 (icon-512.png). Bump asset URLs together in index.html, manifest.webmanifest and sw.js, plus the cache revision in sw.js and the release test. Current cache is 066e1-r4. No new install or build dependency for players or Firebase deployment. Test on a physical iPad after deployment.
+
 **Gameplay theme · 17 December 2026**
 
 The shared palette lives in the inline stylesheet in index.html. The board copies the home logo with separate SVG IDs. The online portrait uses the same stylesheet. Cache 066e1-r3 replaces r2. Display version, rules, saves and room protocol stay unchanged. Desktop and phone layout previews used a compatibility copy in an older Qt web engine. Test the production build on physical devices and with live rooms.
