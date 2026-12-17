@@ -12,13 +12,14 @@ const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
 const online = await readFile(resolve(root, 'online.js'), 'utf8');
 // The menu label is cosmetic. Check the actual save and multiplayer identifiers.
 const protocol = '066e2';
+const clientRevision = '066e2-live1';
 function verify(file, ok) {
   if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}. Run git pull before deploying.`);
 }
 function importsMatch(source, moduleName) {
   const imports = [...source.matchAll(/import\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)]
     .map(match => match[1]).filter(path => path.split('?')[0] === moduleName);
-  return imports.length > 0 && imports.every(path => path === `${moduleName}?v=${protocol}`);
+  return imports.length > 0 && imports.every(path => path === `${moduleName}?v=${clientRevision}`);
 }
 verify('index.html (save key)', index.includes(`key='dice-dollars-066e1'`));
 verify('index.html (online client)', importsMatch(index, 'online.js'));
