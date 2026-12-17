@@ -1,7 +1,9 @@
 # Dice & Dollars development handover
+
+**Branch policy from Turi** · Continue work on `firebase-multiplayer`. Create a new branch only when Turi explicitly requests one. Keep game versioning and save compatibility separate from branch selection.
 ## Economic branch update · 17 December 2026
 
-**Unreleased 0.66.0-econ.1** lives on economic-rebalance. Do not use the legacy deployment instructions below for this version. No Firebase rules or hosting changes have been published. Protocol 066e1 rejects older rooms. Older builds must keep their original URLs and service worker scopes. Use a separate origin for any future playtest.
+**Unreleased 0.66.0-econ.1** is integrated into `firebase-multiplayer`. Do not use the legacy deployment instructions below for this version. No Firebase rules or hosting changes have been published. Protocol 066e1 rejects older rooms. Older builds must keep their original URLs and service worker scopes. Use a separate origin for any future playtest.
 
 Run `node tests/release-065.test.cjs` and `node tests/economy.cjs` from the root. The latter uses the inline game module with seeded draws, a minimal DOM for button callbacks and a standalone room guard. It does not run Firestore or a browser. Test two real clients, reconnect, refresh, blind bidding, saved games and the Firestore rules before release.
 

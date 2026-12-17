@@ -1,5 +1,5 @@
 # Changelog
-## 0.66.0-econ.1 · 17 December 2026 · economic-rebalance only
+## 0.66.0-econ.1 · 17 December 2026 · integrated into firebase-multiplayer
 
 - Added bulk share sales, secured initial and follow-on purchases, majority-funded expansion, renovations and majority-controlled insurance. Kept starting cash, roll rules and early repayment.
 - Repriced later shares to prevent immediate resale gains after expansion. End operator rights on loss of control. Include tender cash flow and professional costs in forecasts.
