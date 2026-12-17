@@ -69,6 +69,15 @@ service cloud.firestore {
    }
    allow update: if request.auth!=null && (activity() || (fresh().updated==request.time &&
     (old().status=='lobby' ? (uid() in old().members ? manage() : join()) : advance())));
+   match /live/{id} {
+    function parent(){return get(/databases/$(db)/documents/tables/$(code)).data;}
+    allow get: if request.auth!=null && uid() in parent().members;
+    allow create, update: if request.auth!=null && id=='view' && parent().status=='playing'
+      && uid()==parent().actor && request.resource.data.keys().hasOnly(['rev','by','view','updated'])
+      && request.resource.data.by==uid() && request.resource.data.rev==parent().rev
+      && request.resource.data.updated==request.time && request.resource.data.view is string
+      && request.resource.data.view.size()<=40000;
+   }
    match /moves/{seq} {
     function parent(){return get(/databases/$(db)/documents/tables/$(code)).data;}
     function linked(){
