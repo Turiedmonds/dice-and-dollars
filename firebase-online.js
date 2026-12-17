@@ -17,6 +17,7 @@ import {
   runTransaction,
   onSnapshot,
   serverTimestamp,
+  setDoc,
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyBybgoUN6ozLS0R7aGqFjChUvX5-XN2JwA",
@@ -186,3 +187,7 @@ export async function activity(code, rev, hint) {
       tx.update(ref, { hint, hintRev: rev, hintAt: serverTimestamp() });
   });
 }
+
+// Ephemeral spectator view; never part of a confirmed move.
+export function publishView(code, rev, view) { return setDoc(doc(room(code),"live","view"), {rev, by:auth.currentUser.uid, view, updated:serverTimestamp()}); }
+export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error); }
