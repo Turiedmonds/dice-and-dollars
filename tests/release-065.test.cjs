@@ -68,7 +68,7 @@ assert.equal(equity.portion(state,shareholders[0],44,55250),55250,'one ticket ea
 assert.equal(equity.portion(state,shareholders[1],44,55250),110500,'two tickets earn two dividends');
 assert.equal(Object.keys(equity.ownership(state,44)).length,2,'each shareholder appears in ownership');
 
-const tender = Function('board','const stage=()=>0;'+source('function tenderCapacity(s,a)','function tenderAvailable(p,a)')+
+const tender = Function('board','const institutionalValue=a=>('+JSON.stringify(assets)+')[a.id]||0;const stage=()=>0;'+source('function tenderCapacity(s,a)','function tenderAvailable(p,a)')+
   'return {tenderBudget,tenderBid,tenderCompetitor,tenderCapacity,tenderDuration};')(board);
 for (const a of board.filter(a=>[5,22,26,39,44,52,58].includes(a.id))) {
   const p={laps:3,assets:[]};
@@ -85,13 +85,13 @@ assert(!voting.gameOver,'one vote does not finish game');
 assert(vote(voting,voting.players[1]),'second player votes');
 assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
 
-assert(html.includes('online.js?v=064b8'),'HTML loads new protocol');
-assert(read('online.js').includes('firebase-online.js?v=064b8'),'online client loads matching adapter');
-assert(read('firebase-online.js').includes('build = "064b8"'),'adapter build matches');
-assert(read('firestore.rules').includes("'064b8'"),'rules support the new build');
-assert(read('sw.js').includes('064b8-r9'),'offline cache has changed');
+assert(html.includes('online.js?v=066e1'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=066e1'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "066e1"'),'adapter build matches');
+assert(read('firestore.rules').includes("'066e1'"),'rules support the new build');
+assert(read('sw.js').includes('066e1-r1'),'offline cache has changed');
 assert(read('scripts/prepare-hosting.mjs').includes('Hosting bundle prepared'),'deployment copies current sources');
-console.log('Release v0.65.0-rc.4 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
+console.log('Release v0.66.0-econ.1 structural tests passed: career paths 20/20, enterprise shares '+Object.keys(assets).length+', tender competitiveness, unanimous finish, version alignment.');
 
 const court=Function('netWorth',source('const offences=','function roll(s,dice)')+'return {offence,releaseFee,payCourtFee};')(p=>p.worth);
 for(let i=0;i<6;i++)for(const worth of [0,50000,1000000,10000000])for(const cash of [0,100,10000,100000]){
@@ -110,7 +110,7 @@ for(const income of [0,50000,200000,500000,1000000]){const p={assets:[0]};assert
 assert(!/[\u2013\u2014]/.test(html+read('online.js')+read('firebase-online.js')),'No long dashes in live game source');
 console.log('Court penalty cases: 96; auction eligibility cases: 5; lifestyle income cases: 5.');
 
-assert(html.includes("dd-refresh-room") && html.includes("dd-refresh-local"), "Refresh recovery paths");
+assert(html.includes("dd-e1-refresh-room") && html.includes("dd-e1-refresh-local"), "Refresh recovery paths");
 assert(read('online.js').includes('connectButton.click()') && read('online.js').includes('this.reconnect ='), "Automatic room reconnect controls");
 
 assert(html.includes('function openReference(') && html.includes('function propertyType(') && html.includes('const guideChapters='), 'Guidebook and property classifications present');

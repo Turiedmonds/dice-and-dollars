@@ -1,4 +1,12 @@
 # Changelog
+## 0.66.0-econ.1 · 17 December 2026 · economic-rebalance only
+
+- Added bulk share sales, secured initial and follow-on purchases, majority-funded expansion, renovations and majority-controlled insurance. Kept starting cash, roll rules and early repayment.
+- Repriced later shares to prevent immediate resale gains after expansion. End operator rights on loss of control. Include tender cash flow and professional costs in forecasts.
+- Updated How to play, Game rules and Game settings. Replaced the stale ten-share limit and added financing, control and tender examples.
+- Separated protocol 066e1, recovery storage, local saves, cache and blind bid secrets. Kept older build identifiers in the proposed Firestore rules. No deployment.
+- Added tests/economy.cjs for transactions, project costs, annual cash flow, tender viability and compatibility.
+
 ## 2026-12-13 — planning baseline
 - Repository created by owner.
 - Recorded design baseline and handoff status.

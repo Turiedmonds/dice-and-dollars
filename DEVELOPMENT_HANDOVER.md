@@ -1,4 +1,22 @@
 # Dice & Dollars development handover
+## Economic branch update · 17 December 2026
+
+**Unreleased 0.66.0-econ.1** lives on economic-rebalance. Do not use the legacy deployment instructions below for this version. No Firebase rules or hosting changes have been published. Protocol 066e1 rejects older rooms. Older builds must keep their original URLs and service worker scopes. Use a separate origin for any future playtest.
+
+Run `node tests/release-065.test.cjs` and `node tests/economy.cjs` from the root. The latter uses the inline game module with seeded draws, a minimal DOM for button callbacks and a standalone room guard. It does not run Firestore or a browser. Test two real clients, reconnect, refresh, blind bidding, saved games and the Firestore rules before release.
+
+### Provisional balance
+
+200 trials per strategy, cycling all 20 starting careers across 40 Paydays. Each trial uses the actual Payday roll with a controlled crossing, including pay, living expenses, risk, damage, tax and loan servicing. No promotions, trading, board events, auction luck or landing constraints. The farm scenarios start with one Otago sheep farm share. Ten declined loan applicants retained cash. The median time counts only players who reached $500,000.
+
+| Strategy | Cash by Payday 13 | Qualified for Tauranga finance by 13 | Cash by Payday 40 | Median Payday to $500k | Median final net worth |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Save | 21 | 40 | 186 | 18 | $981,354 |
+| Finance farm share | 13 | 32 | 175 | 19 | $986,259 |
+| Buy farm share outright | 16 | 47 | 182 | 19 | $1,002,082 |
+
+The finance column tests eligibility for a hypothetical first share at list price. No port purchase is executed. A separate dice estimate with 1,000 samples per length gave 2.2, 5.1, 7.8 and 13.4 mean Paydays in 20, 40, 60 and 100 turns before interruptions. A $500,000 share or $150,000 deposit plus serviceability will constrain access in short games. These tests do not establish that majority ownership of a $50m asset is attainable in fixed rounds. Keep the valuations provisional.
+
 
 **Authoritative as of 13 December 2026.** Read this first. Update it and CHANGELOG.md after each significant development round. MULTIPLAYER.md records the original beta.1 implementation and economic audit.
 

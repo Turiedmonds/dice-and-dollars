@@ -64,7 +64,7 @@ export function openOnline(g, mode, autoCode = '') {
   room.maxLength = 8;
   room.autocapitalize = "characters";
   if (mode === "resume")
-    room.value = autoCode || localStorage.getItem("dd-last-room") || "";
+    room.value = autoCode || localStorage.getItem("dd-e1-last-room") || "";
   body.append(
     el(
       "h2",
@@ -78,7 +78,7 @@ export function openOnline(g, mode, autoCode = '') {
   if (mode !== "host") body.append(room);
   if (mode === "resume") {
     try {
-      const last = JSON.parse(localStorage.getItem("dd-last-game") || "null");
+      const last = JSON.parse(localStorage.getItem("dd-e1-last-game") || "null");
       if (last && last.code && Array.isArray(last.players)) {
         const title = last.players.join(" & ") + " · Year " + last.year + (last.finished ? " · Finished" : " · In progress");
         const b = control("Select saved game: " + title, () => { room.value = last.code; room.focus(); msg.textContent = "Saved room selected. Select Reconnect below."; });
@@ -166,7 +166,7 @@ export function openOnline(g, mode, autoCode = '') {
         "No player found for this browser. Use the original browser or join an open lobby.";
       return;
     }
-    localStorage.setItem("dd-last-room", code);
+    localStorage.setItem("dd-e1-last-room", code);
     if (r.status !== "lobby") {
       dialog.close();
       if (!game) game = new Session(g, uid, code, api, exit);
@@ -313,8 +313,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=064b8");
-          requireValid(api.build === "064b8", "Update the app.");
+          api = await import("./firebase-online.js?v=066e1");
+          requireValid(api.build === "066e1", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, g.readPrefs());
@@ -403,7 +403,7 @@ class Session {
       )
         this.showDecision();
     };
-    this.refreshApp = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reload and recover the last server-confirmed state?"))return; sessionStorage.setItem("dd-refresh-room",this.code); location.reload(); }; 
+    this.refreshApp = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reload and recover the last server-confirmed state?"))return; sessionStorage.setItem("dd-e1-refresh-room",this.code); location.reload(); };
     this.reconnect = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reconnect to recover the server-confirmed state?"))return; const code=this.code; this.exit(); openOnline(g,"resume",code); };
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
@@ -713,7 +713,7 @@ class Session {
         date: new Date().toISOString(),
         finished: !!this.s.gameOver,
       };
-      localStorage.setItem("dd-last-game", JSON.stringify(saved));
+      localStorage.setItem("dd-e1-last-game", JSON.stringify(saved));
     } catch (e) { console.warn("Game summary could not be saved locally", e); }
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
@@ -945,7 +945,7 @@ class Session {
       if (!this.allowed() || this.sealing) return;
       this.sealing = true;
       try {
-        const key = "dd-seal:" + this.code + ":" + q.bidder + ":";
+        const key = "dd-e1-seal:" + this.code + ":" + q.bidder + ":";
         let cmd;
         if (q.reveal) {
           const hash = q.seals[q.bidder],
