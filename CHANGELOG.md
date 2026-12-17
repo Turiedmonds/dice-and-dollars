@@ -1,3 +1,7 @@
+## Full game colour update · 17 December 2026
+- Extended red, ivory and silver styling to gameplay, setup, dialogs, the guide and multiplayer. Reused the menu logo on the board. Retained property sets, player colours and status indicators.
+- Updated the shell cache to 066e1-r3. Reviewed the guide and settings. No rule or save format changes.
+
 ## Home menu and brand refresh · 17 December 2026
 - Fixed the predeploy check to use internal identifiers independently of the menu label. Tested 066e1-r2 packaging and rejection of mixed client versions. No gameplay or guide changes.
 - Reordered local, online and guide/settings actions without changing their existing IDs or online session functions.

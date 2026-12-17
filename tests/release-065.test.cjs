@@ -89,7 +89,11 @@ assert(html.includes('online.js?v=066e1'),'HTML loads new protocol');
 assert(read('online.js').includes('firebase-online.js?v=066e1'),'online client loads matching adapter');
 assert(read('firebase-online.js').includes('build = "066e1"'),'adapter build matches');
 assert(read('firestore.rules').includes("'066e1'"),'rules support the new build');
-assert(read('sw.js').includes('066e1-r2'),'offline cache has changed');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
+assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
+assert(html.includes('board-dd') && html.includes('id="ddred"') && !html.includes('ivboard'), 'Board uses the menu artwork');
+assert(read('sw.js').includes('066e1-r3'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dd-hosting-'));

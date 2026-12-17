@@ -101,7 +101,6 @@ export function openOnline(g, mode, autoCode = '') {
   }
   if (mode !== "resume") {
     const portrait = el('div', '', 'online-character-preview');
-    portrait.style.cssText='display:flex;align-items:center;gap:18px;background:#eef3eb;border:1px solid #9ab3a0;border-radius:16px;padding:14px;margin:12px 0;color:#203c30';
     body.append(portrait,name);
     field(
       "colour",
