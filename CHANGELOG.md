@@ -1,3 +1,10 @@
+## Multiplayer recovery and spectator updates · 19 December 2026
+
+- Apply server-confirmed recovery snapshots through the normal room receive queue; check delayed lobby starts and waiting sessions periodically. Reject stale revisions.
+- Default to live following. Remove the separate blocking spectator summary dialog. Mirror public decision-card structure with disabled buttons and no editable input values; retain independent inspection and hide private decisions. Recent confirmed activity shows up to three log entries.
+- Keep room protocol 066e2 and save format unchanged. Module query live2; shell cache 066e2-r9. Structured spectator payloads require updated clients for live viewing. No gameplay action ordering intentionally changed.
+- Source changes only: run syntax, release and multiplayer replay tests, then test two physical devices (start, doubles, handoff, decision outcomes, private bids, reconnect) before deploying. Live deployment not performed.
+
 ## Retirement and career opportunities · 17 December 2026
 - Menu → Retire from game permanently leaves the game after confirmation. The last player wins. Joint owners decide on buyout or sale.
 - Careers starting at $70,000 or less can take a second job immediately. Others wait one Payday. Pay rates and commitments are unchanged.
