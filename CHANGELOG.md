@@ -1,3 +1,8 @@
+## Local spectator cards · 19 December 2026
+
+- Render pending property purchases locally using the existing property detail renderer and cloned purchase controls. Capture locally replayed public required-decision dialogs before closing the engine surface. Spectator copies are inert and separate from replay controls; auctions are excluded. Remote structured views remain a fallback. No rule or room protocol changes.
+- Module query live3; cache 066e2-r10. Verify property cards, reader dismissal, turn transitions, event outcomes and private decisions on two devices. Source changes not yet browser-tested or deployed.
+
 ## Multiplayer recovery and spectator updates · 19 December 2026
 
 - Apply server-confirmed recovery snapshots through the normal room receive queue; check delayed lobby starts and waiting sessions periodically. Reject stale revisions.
