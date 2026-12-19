@@ -151,7 +151,7 @@ export async function submit(code, rev, command, next, finished) {
     ref = room(code);
   if (new TextEncoder().encode(command).length > 16000)
     throw Error("Action too long. Reopen the panel and retry.");
-  await runTransaction(db, async (tx) => {
+  return runTransaction(db, async (tx) => {
     const r = check((await tx.get(ref)).data());
     if (r.status !== "playing" || r.actor !== uid || r.rev !== rev)
       throw Error("Game state updated. Review before retrying.");
@@ -164,6 +164,7 @@ export async function submit(code, rev, command, next, finished) {
       status: finished ? "finished" : "playing",
       updated: serverTimestamp(),
     });
+    return {...r,rev:rev+1,actor:next,last:move,status:finished?'finished':'playing'};
   });
 }
 export async function refresh(code) {
