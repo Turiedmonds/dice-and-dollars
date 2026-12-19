@@ -316,7 +316,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e2-live3");
+          api = await import("./firebase-online.js?v=066e2-live4");
           requireValid(api.build === "066e2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -389,6 +389,7 @@ class Session {
       code,
       api,
       exit,
+      receiveRoom,
       rev: 0,
       chain: [],
       path: [],
@@ -435,7 +436,7 @@ class Session {
     window.addEventListener("online", this.back);
     g.connect(this);
     this.follow = true;
-    this.recoveryTimer = setInterval(() => { if (!document.hidden && navigator.onLine && (this.awaiting || this.disconnected || !this.mine)) this.back(); }, 4000);
+    this.recoveryTimer = setInterval(() => { if (!document.hidden && navigator.onLine && (this.awaiting || this.disconnected || !this.mine)) this.back(); }, 2000);
     this.liveDialog = document.createElement("dialog");
     this.liveDialog.id="liveSpectator";
     document.body.append(this.liveDialog);
@@ -530,13 +531,13 @@ class Session {
   }
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
-    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.writing||this.s.auction){if(d?.open)d.close();return}
+    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.writing||this.s.auction||this.s.phase==="purchase"||!this.g.requiredDecision()){if(d?.open)d.close();return}
     if($("reader").open||detail().open){if(d.open)d.close();return}
     const valid=v&&v.rev===this.rev&&v.by===this.r.actor;
-    if(!valid||this.s.phase==="purchase"){
+    if(!valid||this.localCard?.rev===this.rev){
       const key="local:"+this.rev;
       if(d.open&&this.shownView===key)return;
-      const local=this.localCard?.rev===this.rev?this.localCard.card:this.g.spectatorProperty?.();
+      const local=this.localCard?.rev===this.rev?this.localCard.card:null;
       if(local){
         const copy=local.cloneNode(true);
         for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
@@ -544,7 +545,7 @@ class Session {
         copy.removeAttribute("id");copy.removeAttribute("open");
         const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
         d.replaceChildren(this.g.el("small",(this.s.players[this.actor]?.name||"Current player")+" · Live view"),body);
-        d.style.borderTop=local.style.borderTop;this.shownView=key;if(!d.open)d.show();return;
+        d.style.borderTop=local.style.borderTop;this.shownView=key;if(!d.open)d.showModal();return;
       }
       if(!valid){if(d.open)d.close();return}
     }
@@ -568,7 +569,7 @@ class Session {
     const nodes=rows.map(row=>build(row)).filter(Boolean);
     if(!nodes.length){if(d.open)d.close();return}
     d.replaceChildren(this.g.el("small",(this.r.profiles?.[v.by]?.name||"Current player")+" · Live view"),...nodes);
-    if(!d.open){if(document.querySelector("dialog[open]"))return;d.show()}
+    if(!d.open){if(document.querySelector("dialog[open]"))return;d.showModal()}
 
   }
   diagnostics() {
@@ -723,6 +724,7 @@ class Session {
       d.close();
     }
     else this.showDecision();
+    if(this.mine&&!watch&&this.liveDialog.open)this.liveDialog.close();
     this.status(this.describe());
     this.scheduleView();this.showLiveView();
     const viewer = this.r.members.indexOf(this.uid);
@@ -731,9 +733,8 @@ class Session {
       ".center .actions button,.center .dice",
     ))
       b.inert = watch;
+    document.querySelector(".center .instruction").textContent = this.describe();
     if (watch) {
-      document.querySelector(".center .instruction").textContent =
-        this.describe();
       const o = this.s.hearing;
       if (o) $("shortcuts").append(this.g.el("small", o));
     }
@@ -1018,7 +1019,7 @@ class Session {
       await this.restore();
       this.awaiting = true;
       this.display();
-      await this.api.submit(
+      const committed = await this.api.submit(
         this.code,
         this.rev,
         JSON.stringify(cmd),
@@ -1026,6 +1027,7 @@ class Session {
         finished,
       );
       if (this.dead) return;
+      if (committed && (!this.queued || committed.rev > this.queued.rev)) this.queued = committed;
       // Only server-confirmed data can expose a successful move.
       clearTimeout(this.confirmTimer);
       this.confirmTimer=setTimeout(()=>{if(!this.dead&&this.awaiting)this.back()},2500);
@@ -1046,7 +1048,7 @@ class Session {
       if (this.queued && !this.dead) {
         const r = this.queued;
         this.queued = null;
-        await this.receive(r);
+        this.receiveRoom(r);
       }
     }
   }
