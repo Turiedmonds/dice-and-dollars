@@ -1,3 +1,6 @@
+## 0.66.18 · Desktop board width
+The inline index.html fitBoard() uses boardDimensions() to measure the actual layout column. A wide, fine-pointer/hover screen (at least 1000 CSS px and 3:2 viewport ratio, horizontal orientation) uses independent width and height, while the existing square board is retained on other screens. The board-size variable remains the smaller axis for typography and pieces; board-width and board-height control its dimensions. The sidebar is clamped to 250–420 CSS px on wide displays. Do not change tileCell, spaceAhead or any route order to alter appearance. Protocol/client remain 066e8/066e8-live2; cache 066e8-r3.
+
 ## 0.66.17 · Presentation fix
 Keep main only. Scoreboard is the first control in #dash, separate from the growing activity panel, with dedicated #scoreboardDialog. CPU viewing must not depend on economic rule flags or human spectator mode; presentation uses actual purchaseActions and cloned state. Never add spectator controls to replay input selectors, or display blind bids. Wait for local outcome before scheduling subsequent CPU action. Earlier rooms keep their economy and original ordering. Room protocol remains 066e8; updated client and cache revisions are 066e8-live2 and 066e8-r2.
 

@@ -1,3 +1,6 @@
+## 0.66.18
+Allow a rectangular board on wide mouse/trackpad desktop screens to use horizontal space without increasing the height beyond the viewport. Preserve square touch-first layouts and all route coordinates.
+
 ## 0.66.17
 CPU viewing is a device preference, independent of rules15 and human follow. Keep the original purchase action order when reusing purchaseActions for spectator viewing. Display actual outcomes without allowing spectators to act. Scoreboard is always first in the dashboard and has a dedicated dialog; retain auction privacy. No protocol change.
 

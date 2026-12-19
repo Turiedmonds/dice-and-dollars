@@ -1,3 +1,6 @@
+## 0.66.18 verification
+Added a regression exercising the actual fitBoard handler for a 1300×900 board column (wide), resize to 960×540, tablet mode (square) and phone mode (square). Verified the responsive media condition and CSS variable wiring. All 8 test suites passed, 0 failed; hosting preparation passed. Browser screenshot and actual iPad/laptop review remain unverified because the local Chromium browser executable is absent.
+
 ## 0.66.17 verification
 Results: 8 test suites passed, zero failed; hosting preparation and JavaScript syntax checks passed. Added direct regression checks for CPU purchase preview and read-only controls, Watch CPU Moves off, outcome completion, scoreboard opening and unchanged state for builds 066e6, 066e7 and 066e8. Mixed replay also verifies state equivalence and silent historical restore. Actual browser visual testing is still unavailable (Chromium executable is absent); physical device and live Firebase testing remain outstanding.
 

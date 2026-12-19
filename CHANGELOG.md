@@ -1,3 +1,6 @@
+## 0.66.18
+- Wide desktop/laptop screens now use the full measured board column width and height rather than forcing a square. Keep the existing square board on narrow and touch-first displays. Slightly larger, more readable tile labels and a compact dashboard width on wide screens. Presentation only; no movement or save/protocol changes. Cache 066e8-r3.
+
 ## 0.66.17
 - Move Scoreboard to the first gameplay control, with its own read-only dialog; available before and during CPU turns (rankings still hidden in auctions).
 - CPU viewing works independently of room economic rules and the human Follow player toggle. Purchase previews use the same game action buttons, made read-only; actual cash outcomes are shown and local CPU waits for the result before advancing.
