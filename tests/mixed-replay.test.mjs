@@ -40,15 +40,23 @@ const storage={getItem(){return null},setItem(){}}
 function client(code,count,autoEnd,turns,build){
  const elements={}
  const get=id=>elements[id]??=new Element()
- get('game').append(...['board','route','gamebar','assets','stats','portfolio'].map(get))
+ get('game').append(...['board','route','gamebar','assets','stats','portfolio','cpuPace','watchCpu'].map(get))
  const doc={createElementNS:(_,t)=>new Element(t),getElementById:get,body:new Element(),createElement:t=>new Element(t),querySelectorAll:()=>[],querySelector:()=>new Element(),addEventListener(){}}
  const run=script=>Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy',script)(doc,new Element(),storage,storage,{},Observer,Observer,chooseCpuAction)
- const motion={frames:0,interrupt:false}
- doc.tick=()=>{
+ const motion={frames:0,interrupt:false,delays:[]}
+ doc.tick=ms=>{
+  motion.delays.push(ms)
+  if(motion.cycle){
+   const i=motion.frames%4
+   const panel=get(i%2?'cpuPaceSettings':'cpuPace')
+   const choices=panel.children[1].children
+   assert.deepEqual(choices.map(b=>b.textContent),['Slow','Normal','Fast','Hyper'])
+   choices[i].onclick()
+  }
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async()=>document.tick()')+';return onlineAPI')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return onlineAPI')
  const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -102,11 +110,17 @@ async function game(code,count,autoEnd,turns,build="066e6"){
   if(watch&&!resumed&&b.motion.frames){
    assert.equal(b.motion.frames,1)
    b.toggle()
+   b.motion.cycle=true
    resumed=true
   }
   assert.deepEqual(t.s,b.g.state)
  }
- if(watch)assert(b.motion.frames>10)
+ if(watch){
+  assert(b.motion.frames>10)
+  assert.equal(b.motion.delays[0],110)
+  const timings=[[175,450,1100],[135,240,750],[110,120,400],[45,140]]
+  for(let i=2;i<b.motion.frames;i++)assert(timings[(i-1)%4].includes(b.motion.delays[i]))
+ }
  assert.equal(a.motion.frames,0)
  const c=create()
  for(const m of history)await c.session.apply(m)

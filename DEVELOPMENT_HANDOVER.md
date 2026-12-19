@@ -1,3 +1,7 @@
+## 0.66.12 · Local CPU speed preference
+
+CPU speed uses plain buttons outside the list of replay actions. Keep this preference per device. No Firebase rules or room version change. Mixed replay tests exercise both sets of buttons while comparing confirmed states.
+
 ## 0.66.11 · Board and online help
 
 Use displaySteps for all board coordinates, trackIndex for asset to route step and spaceAt for the inverse. Local saves and new 066e6 rooms follow the displayed route. Preserve legacy 066e3 through 066e5 room movement during replay. Publish rules with Hosting. Test labels and hover help on desktop and tap ? on touch devices. Check nudging at roll and end phases. Automated layout, reminders and replay checks use simulated clients. Live verification remains pending.

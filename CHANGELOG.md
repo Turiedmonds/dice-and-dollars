@@ -1,3 +1,7 @@
+## 0.66.12 · CPU speed
+
+Added Slow, Normal, Fast and Hyper to Settings and Game activity. Fast keeps the previous normal CPU pace. The choice is saved per device and applies during a roll. Updated the guide and active settings. Human movement and online room rules are unchanged.
+
 ## 0.66.11 · Regional layout and multiplayer controls
 
 Kept the four corners fixed. Upper North is at the top, Lower North on the right, Lower South at the bottom and Upper South on the left. Updated the guide and rules. All local games and new 066e6 rooms use the new path. Old online games retain their historical landing order.
