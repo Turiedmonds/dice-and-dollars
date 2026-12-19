@@ -1,3 +1,9 @@
+## 0.66.20
+- Rebalance accidental repairs: 5% minor (1% of full value, $3k cap), 2.5% moderate (3%, $10k cap), 0.5% major (5%, $20k cap); 92% no incident. $25k maximum annual out-of-pocket repair cost per player. Shared properties use one deterministic incident per financial year; owners pay their share.
+- Insurance premium 0.1% of full property value, capped at $600; excess 0.5%, capped at $1k. Shareholders pay their portion.
+- Repair report at the top of Payday shows the property, reason, charge, insurance, cap relief and actual deduction. Older rooms show recoverable historic charge lines. Repairs remain a payment to simulated services outside the player economy, not council revenue.
+- New online room build 066e9 and client 066e9-live1, cache 066e9-r1. Existing online rooms retain original repair economics; future Paydays in resumed local saves use the new limits without changing settled history.
+
 ## 0.66.19
 - Use the same display name for all 26 renamed businesses on board tiles, property details, purchase/share/loan screens, auctions, developments, finances, property inspections, CPU/public cards and activity history. Include location and business descriptions in financing and property views.
 - Retain canonical board names in saved game state, historical logs, asset type checks and artwork selection. Convert old text at display time only. No gameplay or protocol change; client 066e8-live3, cache 066e8-r4.

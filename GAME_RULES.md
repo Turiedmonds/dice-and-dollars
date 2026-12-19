@@ -1,3 +1,6 @@
+## 0.66.20 · Unexpected repairs
+At Payday each property has a 5% chance of minor damage (1% of current full value, capped $3,000), 2.5% moderate (3%, $10,000), 0.5% major (5%, $20,000), and 92% no damage. Shared holdings use the same damage event and are charged by ownership. The total actually deducted from each player is capped at $25,000 per financial year, after insurance; the remaining amount is treated as simulated repair relief. Full-property insurance costs 0.1% of value a year up to $600; covered incidents have an excess of 0.5% up to $1,000. Cover begins on the next Payday. Operating expenses, fines and rates are separate. Repair payments leave the player economy and do not fund councils, prizes or other players. The Payday repair report explains each incident. New online rooms and future Paydays of local games use these rules; earlier online rooms retain their original 8%/15% formula.
+
 ## 0.66.19
 Commercial properties use their named businesses across purchase, finance, auction, ownership and activity screens. The location and business description remain available. Property ownership, prices, income and upgrade rules are unchanged.
 

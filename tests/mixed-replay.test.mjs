@@ -64,7 +64,7 @@ function client(code,count,autoEnd,turns,build){
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -108,7 +108,7 @@ async function game(code,count,autoEnd,turns,build="066e6"){
   assert(m.next)
   history.push(m)
   await t.apply(m)
-  await b.session.apply(m,watch||['NEWGAME2','NEWGAME4'].includes(code))
+  await b.session.apply(m,watch||['NEWGAME2','NEWGAME4','NEWGAME6'].includes(code))
   if(watch&&!resumed&&b.motion.frames){
    assert.equal(b.motion.frames,1)
    b.toggle()
@@ -141,6 +141,8 @@ await game('NEWGAME2',4,false,10,'066e7')
 await game('NEWGAME3',0,true,10,'066e7')
 await game('NEWGAME4',4,false,10,'066e8')
 await game('NEWGAME5',0,true,10,'066e8')
+await game('NEWGAME6',4,false,15,'066e9')
+await game('NEWGAME7',0,true,10,'066e9')
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
 
 // Local turns should pause on a human bid, cancel on exit, and restart from save.
@@ -282,4 +284,28 @@ for(const build of ['066e6','066e7','066e8']){
   get('reader').close()
  }
  assert.equal(renamed,26)
+}
+
+// Exercise the actual Payday roll (new and old builds) and the visible repair
+// report. The old online room must never acquire the new replay state field.
+for(const build of ['066e8','066e9']){
+ const {g,get,session}=client('REPAIR23',0,false,10,build)
+ const s=g.state,p=s.players[0]
+ s.turn=0;s.phase='roll';p.pos=29;p.cash=2000000;p.assets=[34,54]
+ s.owners={34:0,54:0};session.random=()=>.077
+ g.render();g.roll([1,2])
+ const payday=g.state.payday
+ assert(payday&&payday.damage>0)
+ const report=get('detail').children.find(x=>x.className==='repair-notice')
+ assert(report,'Repair report visible')
+ if(build==='066e9'){
+  assert.equal(payday.damage,25000)
+  assert.equal(payday.damageDetails.length,2)
+  assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
+  assert.equal(report.children.filter(x=>x.className==='repair-event').length,2)
+ }else{
+  assert(payday.damage>25000)
+  assert(!('damageDetails' in payday))
+  assert(!g.state.rules20)
+ }
 }

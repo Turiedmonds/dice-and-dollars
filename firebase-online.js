@@ -48,7 +48,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066e8";
+export const build = "066e9";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -56,7 +56,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
+  if (r.build !== build && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );
@@ -114,7 +114,7 @@ export async function lobby(code, op, profile, target) {
         : [...r.ready, uid];
     else if (op === "start") {
       patch.status = "playing";
-      if(["066e7","066e8"].includes(r.build)){
+      if(["066e7","066e8","066e9"].includes(r.build)){
         if(typeof profile!=="string"||profile.length>4000)throw Error("Invalid opening setup");
         patch.setup=profile;
       }

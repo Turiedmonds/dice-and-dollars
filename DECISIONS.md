@@ -1,3 +1,6 @@
+## 0.66.20
+Keep the 8% total incident chance but vary severity; use agreed 5/2.5/0.5% draws, full property/enterprise costs capped $3k/$10k/$20k, $25k annual out-of-pocket per player. Reduce full-property premiums to 0.1%/$600 and excess to 0.5%/$1k. One stored draw per property and financial year, not per shareholder. Do not generate a second random draw for narrative. Excess and annual-limit relief are displayed as separate simulated contributions. Do not redirect private repair expenses into the regional tax system. No new economic player business income is created. Protect old multiplayer playback via rules20/066e9.
+
 ## 0.66.19
 The fictional business title is presentation only. Preserve canonical names and asset IDs used by previous saved games, economics, classification and deterministic replay. One display helper now serves the board and dialogs; existing logs render new titles without rewriting history.
 

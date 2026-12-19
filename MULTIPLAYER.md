@@ -1,3 +1,6 @@
+## 0.66.20
+New room build 066e9, old 066e3–066e8 remain compatible. New rules20 changes damageLedger values from numeric bills to incident objects or zero, and adds damageDetails to the new Payday state only. Generate one seeded draw per property/lap; no unsynchronized presentation draws. Retain canonical numeric legacy state and legacy insurance formula in older rooms. Repair notice is a visual section of existing Payday with no additional replay controls. View-only CPU board render runs on a snapshot so looking at a turn cannot initialize canonical state. Firestore rules add 066e9 to the existing build allowlists; no other access changes. Deploy both Hosting and rules.
+
 ## 0.66.19
 Presentation-only business name consistency. Room protocol stays 066e8. Legacy board names remain in canonical replay state; new clients translate saved log and older spectator text at display time. Use propertyName() in online purchase status, auction headers and spectator property matching. Clients must continue to submit the same ordered action indices and field values.
 
