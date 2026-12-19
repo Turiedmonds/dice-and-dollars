@@ -33,7 +33,10 @@ dialog img,dialog svg{max-width:100%}
 #dash .netline button,#shortcuts button{padding:6px 9px;font-size:12px;margin:0}
 body.remote #game{padding-top:0}#shortcuts,.mine{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center}.mine{font-size:13px;flex-basis:100%;background:var(--ivory);color:var(--ink);border-radius:10px;padding:6px}.mine svg{height:32px;width:30px}
 body.watching :is(#stats,#portfolio,#gamebar){display:none!important}
-body.watching .center .actions,body.watching .end-reminder{display:none}
+body.watching .center .actions:not(.purchase-actions),body.watching .end-reminder{display:none}
+body.watching .center .purchase-actions{pointer-events:none}
+#liveSpectator{position:fixed;inset:0;margin:auto;width:min(520px,92vw);max-height:85dvh;overflow:auto;z-index:1000}
+#liveSpectator::backdrop{background:rgba(0,0,0,.25)}
 body.watching .dice{opacity:.7;pointer-events:none}
 #saved{position:fixed;z-index:999;right:12px;bottom:12px;pointer-events:none;background:var(--wine);color:white;padding:7px 12px;border-radius:24px;font-size:13px}
 #reader{max-height:82dvh;max-width:min(94vw,520px);overflow:auto}#reader>button:first-child{float:right;position:sticky;top:0}
@@ -762,25 +765,7 @@ function inspect(kind,id){
 
 function randomDraw(){return net?net.random():Math.random()}
 function handoff(index){net?.handoff(index)}
-// Build a local read-only copy using the same property renderer and purchase controls.
-function spectatorProperty(){
- const d=$('detail'),a=board[s.pending];
- if(s.phase!=='purchase'||!a||s.auction||d.open)return null;
- const original=s,oldStyle=d.getAttribute('style'),oldChildren=[...d.childNodes];
- try{
-  s=structuredClone(original);
-  detail(a);
-  const copy=d.cloneNode(true);
-  const actions=document.querySelector('.center .purchase-actions');
-  if(actions)copy.append(actions.cloneNode(true));
-  return copy;
- }finally{
-  d.close();d.replaceChildren(...oldChildren);
-  if(oldStyle===null)d.removeAttribute('style');else d.setAttribute('style',oldStyle);
-  s=original;
- }
-}
-const onlineAPI={spectatorProperty,
+const onlineAPI={
  el,figure,pc,careers,skinTones,readPrefs,money,formattedNumber,readNumber,auctionMinimum,finishAuction,board,
  inspect,personal,requiredDecision,get state(){return s},
  set state(value){s=value},
@@ -803,13 +788,13 @@ for(const [op,title,icon,hint] of [['host','Host online game','♟','Create an o
  b.addEventListener('click',async()=>{
   if(opening)return;
   opening=true;b.disabled=true;
-  try{(await import('./online.js?v=066e2-live3')).openOnline(onlineAPI,op)}
+  try{(await import('./online.js?v=066e2-live4')).openOnline(onlineAPI,op)}
   catch(e){alert('Online play unavailable. Check your connection. '+e.message)}
   finally{opening=false;b.disabled=false}
  });
  document.querySelector('#online-menu-buttons').append(b);
 }
-const refreshRoom=sessionStorage.getItem('dd-e1-refresh-room');if(refreshRoom){sessionStorage.removeItem('dd-e1-refresh-room');import('./online.js?v=066e2-live3').then(m=>m.openOnline(onlineAPI,'resume',refreshRoom)).catch(e=>alert('Reconnect from the main menu: '+e.message))}else if(sessionStorage.getItem('dd-e1-refresh-local')){sessionStorage.removeItem('dd-e1-refresh-local');const saved=localStorage.getItem(key);if(saved){s=JSON.parse(saved);render()}}
+const refreshRoom=sessionStorage.getItem('dd-e1-refresh-room');if(refreshRoom){sessionStorage.removeItem('dd-e1-refresh-room');import('./online.js?v=066e2-live4').then(m=>m.openOnline(onlineAPI,'resume',refreshRoom)).catch(e=>alert('Reconnect from the main menu: '+e.message))}else if(sessionStorage.getItem('dd-e1-refresh-local')){sessionStorage.removeItem('dd-e1-refresh-local');const saved=localStorage.getItem(key);if(saved){s=JSON.parse(saved);render()}}
 async function checkGameUpdate(){if(!('serviceWorker' in navigator)){location.reload();return}try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();if(reg.installing)await new Promise(resolve=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(['installed','activated','redundant'].includes(w.state))resolve()});setTimeout(resolve,8000)});if(reg.waiting){const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));reg.waiting.postMessage('SKIP_WAITING');await Promise.race([changed,new Promise(resolve=>setTimeout(resolve,4000))])}location.reload()}catch(e){console.warn(e);location.reload()}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(console.warn);const offer=()=>{if(!reg.waiting||!navigator.serviceWorker.controller||document.getElementById('game-update'))return;const b=document.createElement('button');b.id='game-update';b.textContent='Update available · Reload';b.style.cssText='position:fixed;bottom:12px;right:12px;z-index:1000';b.onclick=()=>{if(document.body.classList.contains('playing')&&!confirm('Reload the game now? Wait until your current action is saved.'))return;checkGameUpdate()};document.body.append(b)};offer();reg.addEventListener('updatefound',()=>{reg.installing?.addEventListener('statechange',offer)})}).catch(console.warn);
 </script></html>
