@@ -1,3 +1,7 @@
+## 0.66.14 · Board route and update refresh
+
+Board cells and regional labels now follow the active room route, including legacy rooms. Added regional vector scenery and collapsed device-local CPU controls behind CPU settings. Updated the guide. Cache revision 066e6-r3; room protocol unchanged. Added perimeter adjacency regression checks. Full Node suite, physical gameplay and Firebase deployment remain to be verified.
+
 ## 0.66.12 · CPU speed
 
 Added Slow, Normal, Fast and Hyper to Settings and Game activity. Fast keeps the previous normal CPU pace. The choice is saved per device and applies during a roll. Updated the guide and active settings. Human movement and online room rules are unchanged.
