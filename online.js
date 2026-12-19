@@ -316,7 +316,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e2-live1");
+          api = await import("./firebase-online.js?v=066e2-live2");
           requireValid(api.build === "066e2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -510,17 +510,19 @@ class Session {
     const d=detail();
     // Never publish sealed bids or private draft input.
     const privateView=this.s.auction?.mode==="blind"||/blind auction|sealed bid|private loan|private finance|donation/i.test(d.querySelector("h2")?.textContent||"");
-    const rows=[];
-    if(d.open&&!privateView){
-      const walk=n=>{
-        if(n.nodeType===3){if(n.textContent.trim())rows.push(["text",n.textContent.trim().slice(0,2000)]);return}
-        if(n.nodeType!==1||n.hidden||n.getAttribute("aria-hidden")==="true"||["SCRIPT","STYLE","SVG"].includes(n.tagName))return;
-        if(n.matches("input,select,textarea")){rows.push(["selection",n.type==="checkbox"?(n.checked?"Selected":"Not selected"):n.tagName==="SELECT"?n.selectedOptions[0]?.textContent||"":n.type==="password"?"":String(n.value).slice(0,100)]);return}
-        if(n.matches("h1,h2,h3,h4,p,button,label,small,strong,summary,li,dt,dd")){if(!n.querySelector("input,select,textarea")){rows.push([n.tagName.toLowerCase(),n.innerText.slice(0,2000)]);return}}
-        for(const c of n.childNodes)walk(c);
-      };walk(d);
-    }
-    const view=JSON.stringify(rows.slice(0,180));
+    // Share only public decision content, never editable input values or executable markup.
+    const tags = new Set(["DIV","SECTION","ARTICLE","HEADER","FOOTER","H1","H2","H3","H4","P","SMALL","STRONG","B","EM","SPAN","UL","OL","LI","DL","DT","DD","TABLE","TBODY","THEAD","TR","TD","TH","BUTTON","LABEL","SUMMARY","DETAILS","IMG"]);
+    let count=0;
+    const walk=n=>{
+      if(++count>600)return null;
+      if(n.nodeType===3)return ["text",n.textContent.slice(0,2000)];
+      if(n.nodeType!==1||n.hidden||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
+      if(n.tagName==="IMG")return null;
+      const children=[...n.childNodes].map(walk).filter(Boolean);
+      return ["node",n.tagName.toLowerCase(),String(n.className||"").slice(0,200),children];
+    };
+    const rows=d.open&&!privateView?[...d.childNodes].map(walk).filter(Boolean):[];
+    const view=JSON.stringify(rows);
     if(view.length>38000||this.lastView===this.rev+":"+view)return;
     this.viewBusy=true;const rev=this.rev;
     try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
@@ -532,9 +534,23 @@ class Session {
     if(!Array.isArray(rows)||!rows.length){if(d.open)d.close();return}
     if(this.shownView===v.rev+":"+v.view&&d.open)return;
     this.shownView=v.rev+":"+v.view;
-    d.replaceChildren(this.g.el("small","Watching "+(this.r.profiles?.[v.by]?.name||"current player")+" · live view"),control("Independent view",()=>this.toggleFollow(false)));
-    for(const row of rows.slice(0,180)){if(!Array.isArray(row)||typeof row[1]!=="string")continue;const tag=["h1","h2","h3","h4","p","small","strong","li","dt","dd"].includes(row[0])?row[0]:"p";const e=this.g.el(tag,row[1]);if(row[0]==="button")e.style.cssText="border:1px solid currentColor;padding:8px;border-radius:8px;opacity:.75";d.append(e)}
+    const tags=new Set(["div","section","article","header","footer","h1","h2","h3","h4","p","small","strong","b","em","span","ul","ol","li","dl","dt","dd","table","tbody","thead","tr","td","th","button","label","summary","details"]);
+    let count=0;
+    const build=(row,depth=0)=>{
+      if(!Array.isArray(row)||++count>600||depth>30)return null;
+      if(row[0]==="text"&&typeof row[1]==="string")return document.createTextNode(row[1].slice(0,2000));
+      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3]))return null;
+      const e=document.createElement(row[1]);
+      if(typeof row[2]==="string")e.className=row[2].replace(/[^a-zA-Z0-9_ -]/g,"").slice(0,200);
+      if(e.tagName==="BUTTON")e.disabled=true;
+      for(const child of row[3]){const n=build(child,depth+1);if(n)e.append(n)}
+      return e;
+    };
+    const nodes=rows.map(row=>build(row)).filter(Boolean);
+    if(!nodes.length){if(d.open)d.close();return}
+    d.replaceChildren(this.g.el("small",(this.r.profiles?.[v.by]?.name||"Current player")+" · Live view"),...nodes);
     if(!d.open){if(document.querySelector("dialog[open]"))return;d.show()}
+
   }
   diagnostics() {
     const d = $("reader");
