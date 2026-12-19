@@ -177,6 +177,7 @@ export function openOnline(g, mode, autoCode = '') {
     if (r.status !== "lobby") {
       dialog.close();
       if (!game) game = new Session(g, uid, code, api, exit, received);
+      game.latestSeen = Math.max(game.latestSeen || 0, r.rev);
       queue = queue
         .then(() => !closed && game.receive(r))
         .catch((e) => {
@@ -329,8 +330,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e4-live1");
-          requireValid(api.build === "066e4", "Update the app.");
+          api = await import("./firebase-online.js?v=066e5-live1");
+          requireValid(api.build === "066e5", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -905,7 +906,8 @@ class Session {
       if (this.dead) return;
       this.lock("Updating game…");
     }
-    const result = await this.execute(cmd);
+    const result = await this.execute(cmd,live);
+    if(this.dead)return;
     requireValid(
       result &&
         this.r.members[result.actor] === m.next &&
@@ -923,9 +925,9 @@ class Session {
     this.rev = m.rev;
     this.path = [];
   }
-  async execute(cmd) {
+  async execute(cmd,live=false) {
     this.resetSeed();
-    if (this.s.auction?.mode === "blind") return this.afterComputers(await this.sealed(cmd));
+    if (this.s.auction?.mode === "blind") return this.afterComputers(await this.sealed(cmd),live);
     requireValid(Array.isArray(cmd) && cmd.length > 0 && cmd.length <= 64);
     let result;
     for (const step of cmd) {
@@ -935,11 +937,11 @@ class Session {
       requireValid(Number.isInteger(step[0]) && b && !b.disabled);
       result = this.invoke(b);
     }
-    return this.afterComputers(result);
+    return this.afterComputers(result,live);
   }
   // Replay the entire automatic sequence within the originating revision.
   // No extra client writes, clocks or random seeds. Stop at every human bid.
-  async afterComputers(result) {
+  async afterComputers(result,live) {
     if (!result || result.pending || !this.r.settings.cpuCount) return result;
     const {chooseCpuAction}=await import("./cpu-player.mjs?v=1");
     let steps=0;
@@ -952,7 +954,18 @@ class Session {
         const reveal=JSON.stringify([amount,"cpu",q.id,q.bidder]);
         result=await this.sealed(q.reveal?{reveal}:{seal:await digest(reveal)});
       }else{
-        this.g.cpuStep(chooseCpuAction);
+        // Animate only confirmed live rolls. Simulations, reconnects and
+        // history restoration must never wait on a viewer's preference.
+        const current=()=>!this.dead && !(this.latestSeen>this.rev+1);
+        let dice;
+        if(live && current() && this.g.canWatchCpu()){
+          this.showingCpu=true;
+          this.liveDialog?.close();
+          try{dice=await this.g.playCpuRoll(current)}
+          finally{this.showingCpu=false}
+          if(this.dead)return;
+        }
+        this.g.cpuStep(chooseCpuAction,dice);
       }
       result={actor:this.s.auction?.bidder??this.s.turn};
     }

@@ -18,6 +18,7 @@ class Element {
   this.textContent=''
   this.value=''
  }
+ getBoundingClientRect(){return {}}
  setAttribute(){} addEventListener(){} removeAttribute(){} closest(){return null}
  append(...items){this.children.push(...items)}
  prepend(...items){this.children.unshift(...items)}
@@ -36,17 +37,22 @@ class Element {
 }
 class Observer{observe(){}}
 const storage={getItem(){return null},setItem(){}}
-function client(code,count,autoEnd,turns){
+function client(code,count,autoEnd,turns,build){
  const elements={}
  const get=id=>elements[id]??=new Element()
  get('game').append(...['board','route','gamebar','assets','stats','portfolio'].map(get))
  const doc={createElementNS:(_,t)=>new Element(t),getElementById:get,body:new Element(),createElement:t=>new Element(t),querySelectorAll:()=>[],querySelector:()=>new Element(),addEventListener(){}}
  const run=script=>Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy',script)(doc,new Element(),storage,storage,{},Observer,Observer,chooseCpuAction)
- const g=run(source+';return onlineAPI')
+ const motion={frames:0,interrupt:false}
+ doc.tick=()=>{
+  motion.frames++
+  if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
+ }
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async()=>document.tick()')+';return onlineAPI')
  const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
+ const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
  g.start(r)
@@ -72,11 +78,15 @@ function client(code,count,autoEnd,turns){
    session.invoke(b)
   }
  }
- return {session,g,move}
+ return {session,g,move,motion,toggle:()=>get('watchCpu').onclick()}
 }
-async function game(code,count,autoEnd,turns){
- const create=()=>client(code,count,autoEnd,turns)
+async function game(code,count,autoEnd,turns,build="066e5"){
+ const create=()=>client(code,count,autoEnd,turns,build)
  const a=create(),b=create(),history=[]
+ // One viewer interrupts the first CPU roll, then opts back in.
+ const watch=code==='DDDDDD29'
+ if(watch)b.motion.interrupt=true
+ let resumed=false
  assert.equal(new Set(a.g.state.players.map(p=>p.colour)).size,count+2)
  while(!a.g.state.gameOver){
   assert(history.length<turns*25)
@@ -88,16 +98,24 @@ async function game(code,count,autoEnd,turns){
   assert(m.next)
   history.push(m)
   await t.apply(m)
-  await b.session.apply(m)
+  await b.session.apply(m,watch)
+  if(watch&&!resumed&&b.motion.frames){
+   assert.equal(b.motion.frames,1)
+   b.toggle()
+   resumed=true
+  }
   assert.deepEqual(t.s,b.g.state)
  }
+ if(watch)assert(b.motion.frames>10)
+ assert.equal(a.motion.frames,0)
  const c=create()
  for(const m of history)await c.session.apply(m)
  assert.deepEqual(c.g.state,a.g.state)
+ assert.equal(c.motion.frames,0)
  assert(a.g.state.players.every(p=>p.turns>=turns&&Number.isFinite(p.cash)))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
-await game('ABCDEF23',4,false,10)
+await game('ABCDEF23',4,false,10,'066e4')
 await game('DDDDDD29',2,true,10)
 await game('HUMAN222',0,false,5)
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
@@ -133,4 +151,18 @@ for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===
   assert(!queued&&!get('detail').inert)
   get('detail').close()
  }
+}
+
+// Test the actual roll handler at the four restored corners in new rooms.
+for(const [from,to] of [[12,45],[27,0],[42,15],[57,30]]){
+ const {session,g}=client('CORNER23',1,false,10,'066e5')
+ const p=g.state.players[0]
+ p.pos=from
+ if(to===45)p.summons=true
+ const dice=[0,.2]
+ session.random=()=>dice.shift()??.5
+ g.roll()
+ assert.equal(p.pos,to)
+ assert.equal(p.laps,to===0?1:0)
+ if(to===45)assert(p.courtTrial)
 }

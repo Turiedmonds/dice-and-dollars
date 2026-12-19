@@ -1,3 +1,9 @@
+## Board positions
+
+Use Watch CPU moves in Settings or the activity panel during play. On shows the computer rolling and moving square by square. Off skips the animation. This choice stays on your device and does not change other players’ settings. Reconnecting skips earlier animations.
+
+Start at Payday (bottom right). Move left to Council Office, up to Opportunity Centre and right to District Court, then down to Payday. The inside border names the region on each edge. In new games, Upper North Island is at the top, Lower North Island on the right, Upper South Island at the bottom and Lower South Island on the left. Earlier saves keep the original sequence of landings.
+
 ## Computer players · 0.66.9
 
 In Host online game, set Computer players before creating the room. Choose zero to four. Each person uses the same room code on their own device. Only people press ready. At least two people must join. Six seats total. For example, two people can play with two computers and leave two seats empty. The computer count stays fixed when you resume.

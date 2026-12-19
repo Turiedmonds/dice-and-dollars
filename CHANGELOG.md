@@ -1,3 +1,9 @@
+## 0.66.10 · Board layout
+
+Added Watch CPU moves to settings and the in-game activity panel. It defaults to on and remembers each device’s choice. Turning it off skips the rest of the current animation.
+
+Restored the four original corner positions. Regional labels now have dedicated inner tracks. Updated Getting started and Game rules. New games use the regional route. Existing games retain their original movement order and settings.
+
 ## 0.66.9 · Computer players
 
 - Choose up to four computer seats when hosting online. At least two people must join and press ready. Local games can have one person and up to five computers.

@@ -1,3 +1,9 @@
+## 0.66.10 · Fixed board corners
+
+Keep Watch CPU moves device-local. The activity button is outside the replay inputs. Only confirmed live CPU rolls animate online. Preview, history and reconnect must stay instant. Mixed replay tests check toggling during playback without changing the outcome.
+
+Keep space IDs stable. Use trackIndex to translate between IDs and steps on the route. Never add dice to an asset ID directly. New local games and 066e5 rooms use regionalRoute. Existing saves and 066e3/066e4 rooms keep their previous step order with the original corners. Deploy Firestore rules with Hosting. Layout, roll and replay tests cover both routes. Device visual review pending.
+
 ## Computer players · 0.66.9
 
 New 066e4 rooms store cpuCount in immutable settings. Firestore members, ready and actor contain authenticated people only. Keep 066e3 replay support. Deploy rules before or with Hosting. The hosting script includes cpu-player.mjs and the service worker caches revision 066e4-r1.
