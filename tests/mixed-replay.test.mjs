@@ -88,7 +88,7 @@ function client(code,count,autoEnd,turns,build){
    session.invoke(b)
   }
  }
- return {session,g,move,motion,toggle:()=>get('watchCpu').onclick()}
+ return {session,g,get,move,motion,toggle:()=>get('watchCpu').onclick()}
 }
 async function game(code,count,autoEnd,turns,build="066e6"){
  const create=()=>client(code,count,autoEnd,turns,build)
@@ -149,7 +149,7 @@ for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===
  const doc={getElementById:get,body:new Element(),createElementNS:(_,t)=>new Element(t),createElement:t=>new Element(t),querySelectorAll:()=>[],querySelector:()=>new Element(),addEventListener(){}}
  let queued,save
  const store={getItem:k=>k==='dice-dollars-066e1'?save:null,setItem:(k,v)=>{if(k==='dice-dollars-066e1')save=v}}
- const script=source.replace("await import('./cpu-player.mjs?v=1')","{chooseCpuAction:policy}")
+ const script=source.replace("await import('./cpu-player.mjs?v=1')","{chooseCpuAction:policy}").replace("const wait=ms=>new Promise(r=>setTimeout(r,ms))","const wait=async ms=>{}")
  const g=Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy','setTimeout','clearTimeout',script+';return onlineAPI')(doc,new Element(),store,storage,{},Observer,Observer,chooseCpuAction,fn=>queued=fn,()=>queued=null)
  const make=()=>g.start({members:['a'],profiles:{a:{name:'A',colour:0,career:0}},settings:{cpuCount:1,autoEnd:false,animations:false}})
  make()
@@ -188,4 +188,32 @@ for(const [from,to] of [[12,45],[27,0],[57,15],[42,30]]){
  assert.equal(p.pos,to)
  assert.equal(p.laps,to===0?1:0)
  if(to===45)assert(p.courtTrial)
+}
+
+// Both presentation features work on old rules as well as new rooms.
+for(const build of ['066e6','066e7','066e8']){
+ const {g,get,toggle}=client('VIEWTEST',1,false,10,build)
+ g.state.turn=2;g.state.phase='purchase';g.state.pending=1
+ g.state.players[2].cash=0
+ g.render()
+ const before=structuredClone(g.state)
+ const preview=await g.watchCpuDecision(()=>true,chooseCpuAction)
+ assert.equal(preview.kind,'purchase')
+ assert.equal(get('cpuSpectator').hidden,false)
+ assert(get('cpuSpectator').children.filter(x=>['cpu-context','cpu-preview-options purchase-actions'].includes(x.className)).every(x=>x.inert))
+ assert(get('cpuSpectator').querySelectorAll('button').every(x=>x.disabled))
+ assert.deepEqual(g.state,before)
+ g.cpuStep(chooseCpuAction)
+ await g.showCpuOutcome(g.state.players[2],0,before.log[0],preview)
+ assert.equal(get('cpuSpectator').hidden,true)
+ g.state.phase='roll'
+ const snapshot=structuredClone(g.state)
+ get('scoreboardButton').onclick()
+ assert.equal(get('scoreboardDialog').open,true)
+ assert(get('scoreboardDialog').children.some(x=>x.className==='scoreboard-row'))
+ assert.deepEqual(g.state,snapshot)
+ get('scoreboardDialog').close()
+ toggle()
+ g.state.phase='purchase';g.state.pending=1
+ assert.equal(await g.watchCpuDecision(()=>true,chooseCpuAction),undefined)
 }

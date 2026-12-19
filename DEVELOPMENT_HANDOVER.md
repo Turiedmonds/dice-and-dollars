@@ -1,3 +1,6 @@
+## 0.66.17 · Presentation fix
+Keep main only. Scoreboard is the first control in #dash, separate from the growing activity panel, with dedicated #scoreboardDialog. CPU viewing must not depend on economic rule flags or human spectator mode; presentation uses actual purchaseActions and cloned state. Never add spectator controls to replay input selectors, or display blind bids. Wait for local outcome before scheduling subsequent CPU action. Earlier rooms keep their economy and original ordering. Room protocol remains 066e8; updated client and cache revisions are 066e8-live2 and 066e8-r2.
+
 ## 0.66.16 · Main branch release
 Continue on main only. Live implementation is the inline module in index.html. New games use rules16/online build 066e8 (client 066e8-live1, cache 066e8-r1). Keep 066e3–066e7 replay compatible, and leave existing save keys and asset IDs unchanged. Old games keep their previous funding algorithm. The presentation-only CPU spectator uses a cloned state and the actual property renderer or a copy of the event card; never add its buttons to replay controls or disclose sealed bids. CPU pace and Watch CPU Moves are device preferences. Scoreboard reads confirmed state online, does not change win rules and hides ranks during auctions. See TESTING.md for verification limits. Deploy Hosting and Firestore rules together.
 

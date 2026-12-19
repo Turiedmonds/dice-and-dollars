@@ -1,3 +1,6 @@
+## 0.66.17
+Room build stays 066e8. CPU presentation applies to older supported room builds without altering their economics and can be toggled independently of human spectator following. Reconnection and history replay still skip viewing delays. Scoreboard uses confirmed game state; all spectator controls remain outside replay command inputs.
+
 ## 0.66.16 protocol
 New rooms use 066e8 and the same immutable opening setup as 066e7. Older room builds remain accepted and retain their original tax formulas. Property-based tax allocation is deterministic using the current owned value, portion and tax distribution counter, with exact integer allocation. Spectator cards, CPU speed, Watch CPU Moves, and the scoreboard are presentation only; do not serialize these as moves. History and reconnection replay without CPU decision delays. Nudge recipients see a centred eight-second notice. Deploy Firestore rules with Hosting.
 

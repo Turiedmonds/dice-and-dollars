@@ -1,3 +1,6 @@
+## 0.66.17
+CPU viewing is a device preference, independent of rules15 and human follow. Keep the original purchase action order when reusing purchaseActions for spectator viewing. Display actual outcomes without allowing spectators to act. Scoreboard is always first in the dashboard and has a dedicated dialog; retain auction privacy. No protocol change.
+
 ## 0.66.16 decisions
 Use owned property value, including fractional interests, to distribute 60% of the national infrastructure portion; use a deterministic round-robin for the balance. This prevents regions without investors from receiving no national funding. No new random calls or changes to project costs, prizes or the underinvestment penalty. Preserve older replay economics behind rules16. The scoreboard is a net-worth indicator, not a new victory condition. Centre incoming nudges without blocking the board. Retain cash-only CPU strategy and existing shared-ownership rules; improve presentation and explain available shares.
 

@@ -355,7 +355,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e8-live1");
+          api = await import("./firebase-online.js?v=066e8-live2");
           requireValid(api.build === "066e8", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -1084,7 +1084,7 @@ class Session {
         // history restoration must never wait on a viewer's preference.
         const current=()=>!this.dead && !(this.latestSeen>this.rev+1);
         let dice;
-        const preview=live && current() && this.follow!==false?await this.g.watchCpuDecision(current,chooseCpuAction):null;
+        const preview=live && current()?await this.g.watchCpuDecision(current,chooseCpuAction):null;
         if(this.dead)return;
         if(live && current() && this.g.canWatchCpu()){
           this.showingCpu=true;
@@ -1095,7 +1095,7 @@ class Session {
         }
         const p=this.s.players[result.actor],before=p.cash,prior=this.s.log[0];
         this.g.cpuStep(chooseCpuAction,dice);
-        if(live && current() && this.follow!==false)await this.g.showCpuOutcome(p,before,prior,preview);
+        if(live && current())await this.g.showCpuOutcome(p,before,prior,preview);
         else if(preview)this.g.clearCpuSpectator(preview.token);
         if(this.dead)return;
       }

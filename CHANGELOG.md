@@ -1,3 +1,8 @@
+## 0.66.17
+- Move Scoreboard to the first gameplay control, with its own read-only dialog; available before and during CPU turns (rankings still hidden in auctions).
+- CPU viewing works independently of room economic rules and the human Follow player toggle. Purchase previews use the same game action buttons, made read-only; actual cash outcomes are shown and local CPU waits for the result before advancing.
+- Presentation-only update. Keep build 066e8, bump client revision to 066e8-live2 and cache to 066e8-r2.
+
 ## 0.66.16
 - Incoming online nudges display in the centre for eight seconds. The sender's confirmation and existing cooldown remain.
 - Watch CPU Moves now displays centred read-only property details, actual event cards, public auction and improvement options, selected outcomes and cash changes. Viewing and pace stay device-local; sealed bids remain private.

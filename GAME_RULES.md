@@ -1,3 +1,6 @@
+## 0.66.17
+Scoreboard is at the top of the gameplay controls. Watch CPU Moves in CPU Settings controls CPU viewing in new and saved games, independent of Follow player (human turns). The same purchase options appear read-only, and the computer automatically shows its result before proceeding. CPU strategy and all financial and room rules are unchanged.
+
 ## 0.66.16
 - Watch CPU Moves shows a read-only view of the computer's property, event and other public decision options, followed by its decision and cash change. Turn it off in CPU Settings for quicker play. Slow, Normal, Fast and Hyper control viewing pace.
 - Scoreboard ranks players by net worth (assets and cash less debts); ties share a rank. This does not replace the chosen game-ending condition. Rankings are hidden during auctions to protect bidding privacy.

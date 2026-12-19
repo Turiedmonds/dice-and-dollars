@@ -1,3 +1,6 @@
+## 0.66.17 verification
+Results: 8 test suites passed, zero failed; hosting preparation and JavaScript syntax checks passed. Added direct regression checks for CPU purchase preview and read-only controls, Watch CPU Moves off, outcome completion, scoreboard opening and unchanged state for builds 066e6, 066e7 and 066e8. Mixed replay also verifies state equivalence and silent historical restore. Actual browser visual testing is still unavailable (Chromium executable is absent); physical device and live Firebase testing remain outstanding.
+
 ## 0.66.16 verification
 Run `node --test tests/*.test.mjs tests/release-065.test.cjs` and `node scripts/prepare-hosting.mjs`. Result: 8 test suites passed, 0 failed; hosting preparation and JavaScript syntax checks passed. New tests cover weighted regional funding including fractional ownership, exact rounding, no holdings, rotation, old economics, underinvestment and scoreboard ties; mixed replay runs 066e8 and 066e7 plus older builds, with live CPU viewers and history reconstruction. The separate legacy economy harness fails at the old “Accept loan and buy” UI label on both the unchanged 0.66.15 baseline and the new source; its initial asset, renovation, tender and loan-amortisation checks pass. Browser visuals, actual Firebase deployment, and testing on iPad/Windows remain unverified.
 
