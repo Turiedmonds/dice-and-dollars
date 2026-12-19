@@ -1,3 +1,6 @@
+## 0.66.19
+Commercial properties use their named businesses across purchase, finance, auction, ownership and activity screens. The location and business description remain available. Property ownership, prices, income and upgrade rules are unchanged.
+
 ## 0.66.17
 Scoreboard is at the top of the gameplay controls. Watch CPU Moves in CPU Settings controls CPU viewing in new and saved games, independent of Follow player (human turns). The same purchase options appear read-only, and the computer automatically shows its result before proceeding. CPU strategy and all financial and room rules are unchanged.
 

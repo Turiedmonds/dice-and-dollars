@@ -1,3 +1,6 @@
+## 0.66.19
+The fictional business title is presentation only. Preserve canonical names and asset IDs used by previous saved games, economics, classification and deterministic replay. One display helper now serves the board and dialogs; existing logs render new titles without rewriting history.
+
 ## 0.66.18
 Allow a rectangular board on wide mouse/trackpad desktop screens to use horizontal space without increasing the height beyond the viewport. Preserve square touch-first layouts and all route coordinates.
 

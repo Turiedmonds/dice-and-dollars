@@ -16,7 +16,7 @@ for (const match of index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
   try { new Function(match[1]); } catch (error) { throw new Error('Game script syntax error: '+error.message); }
 }
 const protocol = '066e8';
-const clientRevision = '066e8-live2';
+const clientRevision = '066e8-live3';
 function verify(file, ok) {
   if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}, client revision ${clientRevision}. Run git pull before deploying.`);
 }

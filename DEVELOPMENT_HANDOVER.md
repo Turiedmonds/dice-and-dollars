@@ -1,3 +1,6 @@
+## 0.66.19 · Consistent property names
+The existing businessNames map is keyed by immutable ID. Use propertyName(a) for any display title and propertyLabel(a) for a name plus business/location description. Preserve a.name in classification (factory, holiday accommodation, office, etc.), artwork selection and replay-stored log/state strings. Use displayPropertyText() at render time for saved log messages, historical expense breakdowns and incoming spectator text. Do not replace asset names or IDs in the actual board schema or mutate a snapshot for presentation. Keep room protocol 066e8; online module revision 066e8-live3, cache 066e8-r4.
+
 ## 0.66.18 · Desktop board width
 The inline index.html fitBoard() uses boardDimensions() to measure the actual layout column. A wide, fine-pointer/hover screen (at least 1000 CSS px and 3:2 viewport ratio, horizontal orientation) uses independent width and height, while the existing square board is retained on other screens. The board-size variable remains the smaller axis for typography and pieces; board-width and board-height control its dimensions. The sidebar is clamped to 250–420 CSS px on wide displays. Do not change tileCell, spaceAhead or any route order to alter appearance. Protocol/client remain 066e8/066e8-live2; cache 066e8-r3.
 

@@ -1,3 +1,6 @@
+## 0.66.19 verification
+Results: 8 suites passed, 0 failed; hosting preparation and JavaScript syntax checks passed. Expanded the mixed-replay DOM harness to open all 60 spaces and verify the visible title. For the 26 renamed businesses, checks cover buying outright or acquiring shares, purchase loan, open and blind auctions, activity history and independent property inspection. Canonical board schema, business name table and stored Payday expense naming are unchanged from 0.66.18. Test historical name rendering without rewriting state or existing business descriptions. Browser/device visual validation remains outstanding.
+
 ## 0.66.18 verification
 Added a regression exercising the actual fitBoard handler for a 1300×900 board column (wide), resize to 960×540, tablet mode (square) and phone mode (square). Verified the responsive media condition and CSS variable wiring. All 8 test suites passed, 0 failed; hosting preparation passed. Browser screenshot and actual iPad/laptop review remain unverified because the local Chromium browser executable is absent.
 

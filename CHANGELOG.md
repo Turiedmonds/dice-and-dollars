@@ -1,3 +1,7 @@
+## 0.66.19
+- Use the same display name for all 26 renamed businesses on board tiles, property details, purchase/share/loan screens, auctions, developments, finances, property inspections, CPU/public cards and activity history. Include location and business descriptions in financing and property views.
+- Retain canonical board names in saved game state, historical logs, asset type checks and artwork selection. Convert old text at display time only. No gameplay or protocol change; client 066e8-live3, cache 066e8-r4.
+
 ## 0.66.18
 - Wide desktop/laptop screens now use the full measured board column width and height rather than forcing a square. Keep the existing square board on narrow and touch-first displays. Slightly larger, more readable tile labels and a compact dashboard width on wide screens. Presentation only; no movement or save/protocol changes. Cache 066e8-r3.
 

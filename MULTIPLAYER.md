@@ -1,3 +1,6 @@
+## 0.66.19
+Presentation-only business name consistency. Room protocol stays 066e8. Legacy board names remain in canonical replay state; new clients translate saved log and older spectator text at display time. Use propertyName() in online purchase status, auction headers and spectator property matching. Clients must continue to submit the same ordered action indices and field values.
+
 ## 0.66.17
 Room build stays 066e8. CPU presentation applies to older supported room builds without altering their economics and can be toggled independently of human spectator following. Reconnection and history replay still skip viewing delays. Scoreboard uses confirmed game state; all spectator controls remain outside replay command inputs.
 

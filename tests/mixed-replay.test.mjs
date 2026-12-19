@@ -217,3 +217,69 @@ for(const build of ['066e6','066e7','066e8']){
  g.state.phase='purchase';g.state.pending=1
  assert.equal(await g.watchCpuDecision(()=>true,chooseCpuAction),undefined)
 }
+
+
+// All 60 spaces retain their canonical ID and use the display title in property
+// details. Every renamed commercial asset uses the same title in the actual
+// loan and outright purchase action, and historical activity is rendered
+// without changing the saved text or the replay state.
+{
+ const {g,get,session}=client('NAMETEST',0,false,10,'066e8')
+ session.uid='A'
+ session.replaying=false
+ const base=structuredClone(g.state)
+ const textOf=node=>[node.textContent,...node.children.map(c=>c instanceof Element?textOf(c):String(c))].join(' ')
+ let renamed=0
+ for(const a of g.board){
+  const canonical=a.name,title=g.propertyName(a)
+  g.state=structuredClone(base)
+  g.state.phase='roll';g.state.turn=0;g.render()
+  const tile=get('board').querySelectorAll('button').find(b=>Number(b.dataset.space)===a.id)
+  assert(tile,'Missing tile '+a.id)
+  tile.gameAction()
+  assert.equal(get('detail').children.find(x=>x.tagName==='H2').textContent,title,canonical)
+  get('detail').close()
+  assert.equal(a.name,canonical)
+  if(title===canonical)continue
+  renamed++
+  assert.equal(g.displayPropertyText('A declined '+canonical),'A declined '+title)
+  assert.equal(g.displayPropertyText(g.propertyLabel(a)),g.propertyLabel(a),'Keep business description intact')
+  g.state.phase='purchase';g.state.pending=a.id;g.state.players[0].pos=a.id;g.state.players[0].cash=10000000
+  g.state.log.unshift('A is considering '+canonical)
+  g.render()
+  assert(textOf(get('log')).includes(title))
+  assert.equal(g.state.log[0],'A is considering '+canonical)
+  assert.equal(get('location').textContent,title)
+  const loan=get('board').querySelectorAll('button').find(b=>b.textContent==='Buy with loan')
+  assert(loan,canonical);loan.gameAction()
+  assert(textOf(get('detail')).includes(title),'Loan screen '+canonical)
+  assert(!get('detail').children.some(x=>x.textContent===canonical),'Old loan title '+canonical)
+  get('detail').close()
+  g.render()
+  const buy=get('board').querySelectorAll('button').find(b=>['Buy outright','Invest in business'].includes(b.textContent))
+  assert(buy,canonical);buy.gameAction()
+  if(get('detail').open){
+   assert(textOf(get('detail')).includes(title),'Purchase screen '+canonical)
+   assert(!get('detail').children.some(x=>x.textContent===canonical),'Old purchase title '+canonical)
+   get('detail').close()
+  }else{
+   assert(textOf(get('log')).includes(title),'Purchase outcome '+canonical)
+   assert(g.state.log.some(line=>line.includes(canonical)),'Canonical log retained '+canonical)
+  }
+  assert.equal(a.name,canonical)
+  // Both auction modes and independent property inspection use the same title.
+  for(const mode of ['open','blind']){
+   g.state=structuredClone(base);g.state.turn=0;g.state.phase='auction'
+   g.state.pending=a.id;g.state.auction={mode,id:a.id,bidder:0,active:[0,1],reserve:Math.floor(a.price/2),bids:{},winner:null,high:0}
+   g.render()
+   assert(textOf(get('detail')).includes(title),mode+' auction '+canonical)
+   assert(!get('detail').children.some(x=>x.textContent===canonical))
+   get('detail').close()
+  }
+  g.state=structuredClone(base);g.state.phase='roll'
+  g.inspect('Property',a.id)
+  assert(textOf(get('reader')).includes(title),'Independent property view '+canonical)
+  get('reader').close()
+ }
+ assert.equal(renamed,26)
+}

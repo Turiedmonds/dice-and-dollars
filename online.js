@@ -355,7 +355,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e8-live2");
+          api = await import("./firebase-online.js?v=066e8-live3");
           requireValid(api.build === "066e8", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -698,7 +698,7 @@ class Session {
     let count=0;
     const build=(row,depth=0)=>{
       if(!Array.isArray(row)||++count>600||depth>30)return null;
-      if(row[0]==="text"&&typeof row[1]==="string")return document.createTextNode(row[1].slice(0,2000));
+      if(row[0]==="text"&&typeof row[1]==="string")return document.createTextNode(this.g.displayPropertyText(row[1].slice(0,2000)));
       if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3]))return null;
       const e=document.createElement(row[1]);
       if(typeof row[2]==="string")e.className=row[2].replace(/[^a-zA-Z0-9_ -]/g,"").slice(0,200);
@@ -842,7 +842,7 @@ class Session {
         : "Waiting for " + name + " to end their turn";
     if (s.phase === "purchase")
       return this.mine
-        ? "Your turn · Review " + this.g.board[s.pending].name
+        ? "Your turn · Review " + this.g.propertyName(this.g.board[s.pending])
         : name + " is reviewing a property purchase";
     return this.mine
       ? "Your turn · " + (s.doubles ? "Roll again" : "Roll the dice")
@@ -1165,7 +1165,7 @@ class Session {
                       ? "trade"
                       : title === "Properties"
                         ? "portfolio"
-                        : this.g.board.some((a) => a.name === title)
+                        : this.g.board.some((a) => this.g.propertyName(a) === title || a.name === title)
                           ? "property"
                           : "idle",
         );
@@ -1241,7 +1241,8 @@ class Session {
     const p = this.s.players[q.bidder],
       min = this.g.auctionMinimum(q, q.bidder);
     d.replaceChildren(
-      el("h2", "Blind auction · " + board[q.id].name),
+      el("h2", "Blind auction · " + this.g.propertyName(board[q.id])),
+      el("p", this.g.propertyLabel(board[q.id])),
       el("p", p.name + " · Minimum " + money(min) + " · Cash " + money(p.cash)),
     );
     const error = el("p");
