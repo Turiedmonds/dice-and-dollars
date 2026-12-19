@@ -48,7 +48,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066e2";
+export const build = "066e3";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -192,3 +192,6 @@ export async function activity(code, rev, hint) {
 // Ephemeral spectator view; never part of a confirmed move.
 export function publishView(code, rev, view) { return setDoc(doc(room(code),"live","view"), {rev, by:auth.currentUser.uid, view, updated:serverTimestamp()}); }
 export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error); }
+
+export function nudge(code,rev,to){return setDoc(doc(room(code),"live","nudge"),{rev,by:auth.currentUser.uid,to,updated:serverTimestamp()});}
+export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}
