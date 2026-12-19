@@ -132,6 +132,10 @@ export function openOnline(g, mode, autoCode = '') {
     field("career", "Career", careers);
     const showPortrait=()=>{const p={career:+fields.career.value,colour:+fields.colour.value,gender:+fields.gender.value?"female":"male",skin:+fields.skin.value};const fig=g.figure(p);fig.style.width="100px";fig.style.height="124px";const label=el("div");label.append(el("strong",careers[p.career]),el("p",p.gender==="female"?"Female character":"Male character"));portrait.replaceChildren(fig,label)};
     Object.values(fields).forEach(select=>select.addEventListener("change",showPortrait));showPortrait();
+    if (mode === "host") {
+      field("cpuCount","Computer players",["None","1","2","3","4"])
+      body.append(el("small","Six seats total. Leave at least two seats for people. Computers play automatically after everyone joins.")) 
+    }
     if (mode === "host")
       body.append(
         control("Settings and presets", () => $("prefs").showModal()),
@@ -185,8 +189,8 @@ export function openOnline(g, mode, autoCode = '') {
       ready = r.ready.includes(uid);
     const all = r.members.length >= 2 && r.members.length === r.ready.length;
     msg.textContent =
-      r.members.length +
-      " of 6 players connected. " +
+      r.members.length + " of " + (6-(r.settings.cpuCount||0)) +
+      " human seats filled. " +
       (ready ? "You are ready. " : "") +
       (r.members.length < 2
         ? "Waiting for other players to join."
@@ -241,6 +245,12 @@ export function openOnline(g, mode, autoCode = '') {
             .join(", ") || "No extra actions"),
       ),
     );
+    const bots=g.cpuProfiles(r.members.map(id=>r.profiles[id]),x.cpuCount||0);
+    for(const p of bots){
+      const row=el("div","","member");
+      row.append(g.figure(p),el("span",p.name+" · "+careers[p.career]+" · Automatic"));
+      body.append(row);
+    }
     const act = (op, target) => run(() => api.lobby(code, op, null, target));
     for (const id of r.members) {
       const p = r.profiles[id],
@@ -309,6 +319,8 @@ export function openOnline(g, mode, autoCode = '') {
               Object.entries(fields).map(([k, v]) => [k, +v.value]),
             ),
           };
+          const cpuCount=profile.cpuCount||0;
+          delete profile.cpuCount;
           profile.gender = profile.gender ? "female" : "male";
           if (mode !== "resume") requireValid(profile.name, "Enter your name.");
           code = room.value.trim().toUpperCase();
@@ -317,11 +329,11 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e3-live1");
-          requireValid(api.build === "066e3", "Update the app.");
+          api = await import("./firebase-online.js?v=066e4-live1");
+          requireValid(api.build === "066e4", "Update the app.");
           uid = await api.identity();
           if (closed) return;
-          if (mode === "host") code = await api.create(profile, g.readPrefs());
+          if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
           if (mode === "join") await api.lobby(code, "join", profile);
           if (closed) return;
           stop?.();
@@ -913,7 +925,7 @@ class Session {
   }
   async execute(cmd) {
     this.resetSeed();
-    if (this.s.auction?.mode === "blind") return this.sealed(cmd);
+    if (this.s.auction?.mode === "blind") return this.afterComputers(await this.sealed(cmd));
     requireValid(Array.isArray(cmd) && cmd.length > 0 && cmd.length <= 64);
     let result;
     for (const step of cmd) {
@@ -923,7 +935,29 @@ class Session {
       requireValid(Number.isInteger(step[0]) && b && !b.disabled);
       result = this.invoke(b);
     }
-    return result;
+    return this.afterComputers(result);
+  }
+  // Replay the entire automatic sequence within the originating revision.
+  // No extra client writes, clocks or random seeds. Stop at every human bid.
+  async afterComputers(result) {
+    if (!result || result.pending || !this.r.settings.cpuCount) return result;
+    const {chooseCpuAction}=await import("./cpu-player.mjs?v=1");
+    let steps=0;
+    while (!this.s.gameOver && this.s.players[result.actor]?.cpu) {
+      requireValid(++steps<=256,"Computer turn exceeded its action limit.");
+      const q=this.s.auction;
+      if(q?.mode==="blind"){
+        // Use only the posted reserve and the CPU's own finances in both phases.
+        const amount=this.g.cpuBid(chooseCpuAction)??0;
+        const reveal=JSON.stringify([amount,"cpu",q.id,q.bidder]);
+        result=await this.sealed(q.reveal?{reveal}:{seal:await digest(reveal)});
+      }else{
+        this.g.cpuStep(chooseCpuAction);
+      }
+      result={actor:this.s.auction?.bidder??this.s.turn};
+    }
+    // Finished games still need a real room member as the receipt owner.
+    return {actor:this.s.gameOver?this.actor:this.s.auction?.bidder??this.s.turn};
   }
   invoke(b) {
     this.didRender = false;

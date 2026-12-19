@@ -48,7 +48,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066e3";
+export const build = "066e4";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -56,7 +56,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build)
+  if (r.build !== build && r.build !== "066e3")
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );
@@ -64,6 +64,9 @@ function check(r) {
 }
 export async function create(profile, settings) {
   const uid = await identity();
+  const cpuCount=settings.cpuCount??0;
+  if(!Number.isInteger(cpuCount)||cpuCount<0||cpuCount>4)throw Error("Invalid computer count");
+  settings={...settings,cpuCount};
   const code = Array.from(
     crypto.getRandomValues(new Uint8Array(8)),
     (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32],
@@ -95,7 +98,7 @@ export async function lobby(code, op, profile, target) {
     if (r.status !== "lobby") throw Error("Game already started");
     const patch = { updated: serverTimestamp() };
     if (op === "join") {
-      if (r.members.length >= 6) throw Error("Room full");
+      if (r.members.length + (r.settings.cpuCount||0) >= 6) throw Error("Room full");
       if (Object.values(r.profiles).some((p) => p.colour === profile.colour))
         throw Error("Colour taken. Choose another colour.");
       patch.members = [...r.members, uid];

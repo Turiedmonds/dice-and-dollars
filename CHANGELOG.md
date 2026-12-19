@@ -1,3 +1,10 @@
+## 0.66.9 · Computer players
+
+- Choose up to four computer seats when hosting online. At least two people must join and press ready. Local games can have one person and up to five computers.
+- CPU turns, auctions, upgrades, event responses and court decisions run automatically. The activity panel can expand recent CPU moves.
+- Updated Getting started, Game rules and active Game settings. The room count is fixed at creation. New rooms use 066e4, and existing 066e3 rooms keep their human seats.
+- Deploy Firestore rules and Hosting together. Simulated replay and save tests passed. Live Firebase and device tests remain outstanding.
+
 ## 066e3 — financial and multiplayer update
 
 - Fixed turns/laps, optional auto-end, regional income-tax funding and announcements, player finance inspection, expense breakdown, spectator decisions and nudges.

@@ -1,0 +1,136 @@
+// Exercise the shipped game engine and Session replay with a small DOM stand-in.
+// Run from the repository root with node --test tests/mixed-replay.test.mjs
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {chooseCpuAction} from '../cpu-player.mjs'
+const read=file=>readFileSync(file,'utf8')
+const source=read('index.html').split('<script type="module">')[1].split('</script>')[0]
+const online=read('online.js').replace('export function openOnline','function openOnline')
+ .replace('await import("./cpu-player.mjs?v=1")','{chooseCpuAction:policy}')
+class Element {
+ constructor(tag='div'){
+  this.tagName=tag.toUpperCase()
+  this.children=[]
+  this.dataset={}
+  this.style={setProperty(){}}
+  this.classList={add(){},remove(){},toggle(){},contains:()=>false}
+  this.innerHTML=''
+  this.textContent=''
+  this.value=''
+ }
+ setAttribute(){} addEventListener(){} removeAttribute(){} closest(){return null}
+ append(...items){this.children.push(...items)}
+ prepend(...items){this.children.unshift(...items)}
+ replaceChildren(...items){this.children=items}
+ insertBefore(item){this.children.unshift(item)}
+ close(){this.open=false}
+ showModal(){this.open=true}
+ querySelectorAll(selector){
+  const all=this.children.flatMap(e=>e instanceof Element?[e,...e.querySelectorAll('*')]:[])
+  if(selector==='*')return all
+  if(selector==='select,input')return all.filter(b=>['SELECT','INPUT'].includes(b.tagName))
+  if(selector.startsWith('button'))return all.filter(b=>b.tagName==='BUTTON'&&(!selector.includes('data-cpu-choice')||b.dataset.cpuChoice&&!b.disabled))
+  return []
+ }
+ querySelector(selector){if(selector.startsWith('.'))return this.querySelectorAll('*').find(b=>b.className===selector.slice(1))||new Element();return this.querySelectorAll(selector)[0]||new Element()}
+}
+class Observer{observe(){}}
+const storage={getItem(){return null},setItem(){}}
+function client(code,count,autoEnd,turns){
+ const elements={}
+ const get=id=>elements[id]??=new Element()
+ get('game').append(...['board','route','gamebar','assets','stats','portfolio'].map(get))
+ const doc={createElementNS:(_,t)=>new Element(t),getElementById:get,body:new Element(),createElement:t=>new Element(t),querySelectorAll:()=>[],querySelector:()=>new Element(),addEventListener(){}}
+ const run=script=>Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy',script)(doc,new Element(),storage,storage,{},Observer,Observer,chooseCpuAction)
+ const g=run(source+';return onlineAPI')
+ const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
+ const people=['A','B']
+ const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
+ const r={members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
+ const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
+ g.connect(session)
+ g.start(r)
+ session.resetSeed()
+ g.render()
+ session.base=structuredClone(g.state)
+ async function move(){
+  const s=g.state,q=s.auction
+  assert(!s.players[session.actor].cpu)
+  if(q?.mode==='blind'){
+   const reveal='[0,"test"]'
+   if(q.reveal)return {reveal}
+   return {seal:Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(reveal))).toString('hex')}
+  }
+  const path=[]
+  for(let i=0;i<2;i++){
+   const list=buttons()
+   const b=get('detail').open?list.find(b=>b.dataset.cpuChoice||/^(Ready to bid|Pass  -)/.test(b.textContent)):
+    list.find(b=>s.phase==='roll'?b.gameAction===g.animateRoll:b.textContent===(s.phase==='end'?'End turn':'Decline'))
+   assert(b,'Missing action '+s.phase+' '+list.map(b=>b.textContent))
+   path.push([list.indexOf(b),fields().map(value)])
+   if(b.textContent!=='Ready to bid')return path
+   session.invoke(b)
+  }
+ }
+ return {session,g,move}
+}
+async function game(code,count,autoEnd,turns){
+ const create=()=>client(code,count,autoEnd,turns)
+ const a=create(),b=create(),history=[]
+ assert.equal(new Set(a.g.state.players.map(p=>p.colour)).size,count+2)
+ while(!a.g.state.gameOver){
+  assert(history.length<turns*25)
+  const cmd=await a.move()
+  const t=a.session
+  await t.restore()
+  const result=await t.execute(cmd)
+  const m={rev:t.rev+1,command:JSON.stringify(cmd),by:t.r.members[t.actor],next:t.r.members[result.actor],finished:!!t.s.gameOver}
+  assert(m.next)
+  history.push(m)
+  await t.apply(m)
+  await b.session.apply(m)
+  assert.deepEqual(t.s,b.g.state)
+ }
+ const c=create()
+ for(const m of history)await c.session.apply(m)
+ assert.deepEqual(c.g.state,a.g.state)
+ assert(a.g.state.players.every(p=>p.turns>=turns&&Number.isFinite(p.cash)))
+ console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
+}
+await game('ABCDEF23',4,false,10)
+await game('DDDDDD29',2,true,10)
+await game('HUMAN222',0,false,5)
+for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
+
+// Local turns should pause on a human bid, cancel on exit, and restart from save.
+{
+ const ids={},get=id=>ids[id]??=new Element()
+ const doc={getElementById:get,body:new Element(),createElementNS:(_,t)=>new Element(t),createElement:t=>new Element(t),querySelectorAll:()=>[],querySelector:()=>new Element(),addEventListener(){}}
+ let queued,save
+ const store={getItem:k=>k==='dice-dollars-066e1'?save:null,setItem:(k,v)=>{if(k==='dice-dollars-066e1')save=v}}
+ const script=source.replace("await import('./cpu-player.mjs?v=1')","{chooseCpuAction:policy}")
+ const g=Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy','setTimeout','clearTimeout',script+';return onlineAPI')(doc,new Element(),store,storage,{},Observer,Observer,chooseCpuAction,fn=>queued=fn,()=>queued=null)
+ const make=()=>g.start({members:['a'],profiles:{a:{name:'A',colour:0,career:0}},settings:{cpuCount:1,autoEnd:false,animations:false}})
+ make()
+ g.state.turn=1
+ g.state.phase='end'
+ g.render()
+ assert(get('board').inert && queued)
+ get('menu').onclick()
+ assert(!queued)
+ get('resume').onclick()
+ await queued()
+ assert.equal(g.state.turn,0)
+ assert(!get('board').inert && !queued)
+ for(const mode of ['open','blind']){
+  make()
+  g.state.phase='auction'
+  g.state.pending=1
+  g.state.auction={mode,id:1,bidder:1,active:[0,1],reserve:60000,bids:{},winner:null,high:0}
+  g.render()
+  await queued()
+  assert.equal(g.state.auction.bidder,0)
+  assert(!queued&&!get('detail').inert)
+  get('detail').close()
+ }
+}

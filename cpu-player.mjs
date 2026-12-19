@@ -1,17 +1,19 @@
 // Pure decision policy. No DOM, network, timers or direct game mutations.
-// The future engine adapter supplies legal actions and public/own financial data.
-export const CPU_ENABLED = false;
+// The engine adapter supplies legal actions and public/own financial data.
+export const CPU_ENABLED = true;
 export function chooseCpuAction(snapshot, actions) {
   const legal = actions.filter(a => a && a.legal === true);
+  const mandatory = legal.find(a => a.required && ['roll','continue','end','court-roll'].includes(a.kind));
+  if (mandatory) return mandatory.id;
   if (!legal.length) return null;
   const cash = Math.max(0, Number(snapshot.cash)||0);
   const reserve = Math.max(30000, Number(snapshot.reserve)||0);
   const score = a => {
-    const cost = Math.max(0, Number(a.cashCost)||0);
+    const cost = Number(a.cashCost??0);
+    if (!Number.isFinite(cost) || cost<0) return -1000;
     const net = (Number(a.annualIncome)||0)-(Number(a.annualCost)||0)-(Number(a.annualRepayment)||0);
-    if (a.required && ['roll','continue','end','court-roll'].includes(a.kind)) return 1000;
     if (['buy','shares','develop','renovate','bid'].includes(a.kind)) {
-      if (cash-cost<reserve || net<=0 || cost<=0) return -1000;
+      if (!Number.isFinite(net) || cash-cost<reserve || net<=0 || cost<=0) return -1000;
       return net/cost*100 - (a.financed?4:0);
     }
     if (a.kind==='repay') return cash-cost>=reserve ? Math.max(0,Number(a.interestSaved)||0)/Math.max(1,cost)*100 : -1000;

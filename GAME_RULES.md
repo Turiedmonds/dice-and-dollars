@@ -1,3 +1,13 @@
+## Computer players · 0.66.9
+
+In Host online game, set Computer players before creating the room. Choose zero to four. Each person uses the same room code on their own device. Only people press ready. At least two people must join. Six seats total. For example, two people can play with two computers and leave two seats empty. The computer count stays fixed when you resume.
+
+In Play locally, leave the first seat human and choose Computer for other seats as needed. For a short game choose fixed turns.
+
+Computers roll, handle cards and court, pay bills, buy with cash, improve property and bid automatically. They look for positive yearly income after costs and keep at least $30,000 after optional investments. They do not take out loans, negotiate private deals, form partnerships or run election campaigns. They vote randomly in elections. All remaining humans can agree to finish. Computers still count in the standings. If all humans leave through retirement or elimination, remaining players rank by wealth. Disconnecting does not count as retirement.
+
+Online computer moves appear together in Game activity. If an auction needs your bid, play stops for you. Blind auctions still require people to lock and reveal their bids.
+
 # Dice & Dollars — agreed design baseline
 ## Economic branch rules · 0.66.0-econ.1
 

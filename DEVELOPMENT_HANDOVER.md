@@ -1,3 +1,11 @@
+## Computer players · 0.66.9
+
+New 066e4 rooms store cpuCount in immutable settings. Firestore members, ready and actor contain authenticated people only. Keep 066e3 replay support. Deploy rules before or with Hosting. The hosting script includes cpu-player.mjs and the service worker caches revision 066e4-r1.
+
+CPU seats follow human seats. Session.afterComputers runs deterministic choices within a human command, including open bids and blind commitment and reveal steps, stopping for every human decision. Never use a local clock or unseeded randomness for online CPU decisions. Preserve this policy for 066e4 replay when changing strategies. Local timers cancel on exit. Update the computer choice marker when adding a mandatory dialog.
+
+Run node --test tests/*.test.mjs tests/release-065.test.cjs and node scripts/prepare-hosting.mjs. The Node tests simulate the DOM, transaction storage and two replay clients. Check live room creation, CPU seat capacity, auctions, reconnect and standings on two physical devices after deployment. No live verification yet.
+
 ## Board purchase synchronisation · 19 December 2026
 
 - Show the same central purchase actions to spectators, inert while waiting. Remove automatic property spectator dialogs. Public required decisions use modal overlays, not document-flow dialogs.
