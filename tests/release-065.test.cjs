@@ -93,7 +93,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-dd') && html.includes('id="ddred"') && !html.includes('ivboard'), 'Board uses the menu artwork');
-assert(read('sw.js').includes('066e6-r2'),'offline cache has changed');
+assert(read('sw.js').includes('066e6-r3'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
@@ -146,3 +146,24 @@ assert(html.includes("dd-e1-refresh-room") && html.includes("dd-e1-refresh-local
 assert(read('online.js').includes('connectButton.click()') && read('online.js').includes('this.reconnect ='), "Automatic room reconnect controls");
 
 assert(html.includes('function openReference(') && html.includes('function propertyType(') && html.includes('const guideChapters='), 'Guidebook and property classifications present');
+
+// All supported routes must match the visible perimeter, including legacy rooms.
+const route = Function('board',source('const routeRegions=','const initial=')+'return {trackIndex,spaceAt,spaceAhead,tileCell,sideRegion};')(board);
+for(const regionalRoute of [undefined,true,'compass']){
+ const state={regionalRoute};
+ const cells=new Set();
+ for(let id=0;id<60;id++){
+  const step=route.trackIndex(state,id);
+  assert.equal(route.spaceAt(state,step),id);
+  cells.add(route.tileCell(id,state).join(','));
+  for(let n=1;n<=12;n++){
+   const target=route.spaceAhead(state,id,n);
+   assert.equal(route.trackIndex(state,target),(step+n)%60);
+   const [x,y]=route.tileCell(target,state),[a,b]=route.tileCell(route.spaceAhead(state,id,n-1),state);
+   assert.equal(Math.abs(x-a)+Math.abs(y-b),1,'adjacent visible movement');
+  }
+ }
+ assert.equal(cells.size,60);
+}
+assert(html.includes('Version 0.66.14'));
+assert(html.includes('id="cpuOptions"'));
