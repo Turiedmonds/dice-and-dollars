@@ -26,10 +26,11 @@ for(const regionalRoute of [false,true,'compass']){
   const id=spaceAhead(s,0,i)
   assert.equal(id,i%15?order[Math.floor(i/15)]*15+i%15:i)
   assert.equal(spaceAhead(s,spaceAhead(s,id,1),-1),id)
-  if(regionalRoute==='compass'){
-   const [row,col]=tileCell(id),[y,x]=tileCell(spaceAhead(s,id,1))
+  {
+   const [row,col]=tileCell(id,s),[y,x]=tileCell(spaceAhead(s,id,1),s)
    assert.equal(Math.abs(y-row)+Math.abs(x-col),1)
   }
  }
+ for(let i=0;i<60;i++)for(let roll=2;roll<=12;roll++){let id=spaceAhead(s,0,i),walk=id;for(let j=0;j<roll;j++)walk=spaceAhead(s,walk,1);assert.equal(spaceAhead(s,id,roll),walk)}
  assert.equal(spaceAhead(s,0,60),0)
 }

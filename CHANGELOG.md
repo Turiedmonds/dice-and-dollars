@@ -1,3 +1,11 @@
+## 0.66.15
+- Opening dice, tie rerolls and persistent order for new games; randomised CPU profiles with distinct colours and careers. New online setup is persisted at lobby start.
+- Route adjacency and all dice lengths tested across historical and current routes; court verdict animation corrected. No reproduction of the reported live teleport was captured.
+- CPU activity displays read-only public decisions and cash outcomes at slower speeds; sealed bids remain private. Existing CPU strategy does not borrow.
+- Added interior regional scenery, fictional commercial business labels and descriptions, removed connection toolbar help toggle.
+- Regional projects cost $50k/$100k/$150k/$250k/$500k; backlog takes priority, local rates stay local, national infrastructure grants go to one region per payment via deterministic activity/need weighting.
+- New protocol 066e7 and cache 066e7-r1; retain earlier room replay and save key. Guide, rules, settings and tests updated.
+
 ## 0.66.14 · Board route and update refresh
 
 Board cells and regional labels now follow the active room route, including legacy rooms. Added regional vector scenery and collapsed device-local CPU controls behind CPU settings. Updated the guide. Cache revision 066e6-r3; room protocol unchanged. Added perimeter adjacency regression checks. Full Node suite, physical gameplay and Firebase deployment remain to be verified.

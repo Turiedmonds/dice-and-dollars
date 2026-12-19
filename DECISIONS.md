@@ -1,3 +1,6 @@
+## 0.66.15 decisions
+Keep the proposed regional targets as initial tuning values, pending real game-length balance checks. Route one national funding payment to a weighted region (weights based on ownership and backlog); no new gameplay randomness. Keep maintenance and repair deductions, retain completed projects even if infrastructure condition worsens, with reduced returns from backlog. Preserve the existing prize cap and overflow, and avoid changing asset IDs, income or prices. Use fictional commercial display labels while preserving underlying identifiers/names used by existing rules. Opening order is an immutable stored setup with stable seat indices. CPU viewing is presentation-only.
+
 # Decisions and unresolved details
 Agreed: Dice & Dollars; mobile-first; 60 spaces; realistic mechanics with simple decisions; app handles accounting; no forced partnerships; no automatic auction on decline; construction in turns, max two active projects; reward colour sets; tender price not sole criterion; creditors can lose unpaid debt; no more feature expansion.
 Deferred: government operating contracts, bots, optional TV beyond core multiplayer.

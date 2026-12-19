@@ -19,7 +19,7 @@ class Element {
   this.value=''
  }
  getBoundingClientRect(){return {}}
- setAttribute(){} addEventListener(){} removeAttribute(){} closest(){return null}
+ setAttribute(){} addEventListener(){} removeAttribute(){} remove(){} closest(){return null}
  append(...items){this.children.push(...items)}
  prepend(...items){this.children.unshift(...items)}
  replaceChildren(...items){this.children=items}
@@ -63,6 +63,7 @@ function client(code,count,autoEnd,turns,build){
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
+ if(build==='066e7')r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -79,7 +80,7 @@ function client(code,count,autoEnd,turns,build){
   for(let i=0;i<2;i++){
    const list=buttons()
    const b=get('detail').open?list.find(b=>b.dataset.cpuChoice||/^(Ready to bid|Pass  -)/.test(b.textContent)):
-    list.find(b=>s.phase==='roll'?b.gameAction===g.animateRoll:b.textContent===(s.phase==='end'?'End turn':'Decline'))
+    list.find(b=>s.phase==='opening'?b.textContent==='Begin game':s.phase==='roll'?b.gameAction===g.animateRoll:b.textContent===(s.phase==='end'?'End turn':'Decline'))
    assert(b,'Missing action '+s.phase+' '+list.map(b=>b.textContent))
    path.push([list.indexOf(b),fields().map(value)])
    if(b.textContent!=='Ready to bid')return path
@@ -106,7 +107,7 @@ async function game(code,count,autoEnd,turns,build="066e6"){
   assert(m.next)
   history.push(m)
   await t.apply(m)
-  await b.session.apply(m,watch)
+  await b.session.apply(m,watch||code==='NEWGAME2')
   if(watch&&!resumed&&b.motion.frames){
    assert.equal(b.motion.frames,1)
    b.toggle()
@@ -133,6 +134,8 @@ await game('ABCDEF23',4,false,10,'066e4')
 await game('DDDDDD29',2,true,10,'066e5')
 await game('DDDDDD29',2,true,10)
 await game('HUMAN222',0,false,5)
+await game('NEWGAME2',4,false,10,'066e7')
+await game('NEWGAME3',0,true,10,'066e7')
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
 
 // Local turns should pause on a human bid, cancel on exit, and restart from save.

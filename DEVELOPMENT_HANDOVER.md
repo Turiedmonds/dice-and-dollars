@@ -1,3 +1,6 @@
+## 0.66.15 · Main branch release
+Turi approved direct development on main; do not create a new branch. Current production origin is dice-and-dollars.web.app. The live entry point remains index.html. New online rooms use 066e7; 066e3–066e6 retain their movement, CPU profile, turn sequence and economic rules. Existing local saves retain their original economics and order; the local save key is unchanged. Opening setup is generated from the room code and final human roster, stored once at lobby start and checked on reconstruction. The host confirms Begin game before the winning seat takes control, including a computer. Do not move gameplay RNG or change replay controls in existing room builds. Cache 066e7-r1, online module 066e7-live1. Deploy rules with Hosting only after review; no live deploy performed. See TESTING.md for evidence and gaps.
+
 ## 0.66.14 · Board route and update refresh
 
 Board cells and regional labels now follow the active room route, including legacy rooms. Added regional vector scenery and collapsed device-local CPU controls behind CPU settings. Updated the guide. Cache revision 066e6-r3; room protocol unchanged. Added perimeter adjacency regression checks. Full Node suite, physical gameplay and Firebase deployment remain to be verified.

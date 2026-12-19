@@ -16,7 +16,7 @@ for(let count=0;count<=4;count++){
  user='host'
  const code=await api.create({name:'host',colour:0},{cpuCount:count})
  assert.equal(room.settings.cpuCount,count)
- assert.equal(room.build,'066e6')
+ assert.equal(room.build,'066e7')
  for(let i=1;i<6-count;i++){
   user='guest'+i
   await api.lobby(code,'join',{name:user,colour:i})
@@ -26,7 +26,8 @@ for(let count=0;count<=4;count++){
  assert.equal(room.members.length,6-count)
  for(user of room.members)await api.lobby(code,'ready')
  user='host'
- await api.lobby(code,'start')
+ await api.lobby(code,'start','{"bots":[],"opening":{}}')
+ assert.equal(room.setup,'{"bots":[],"opening":{}}')
  await assert.rejects(api.lobby(code,'remove',null,'guest1'),/already started/)
 }
 for(const count of [-1,1.5,5])await assert.rejects(api.create({},{cpuCount:count}),/Invalid computer count/)

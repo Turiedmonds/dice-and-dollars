@@ -1,3 +1,6 @@
+## 0.66.15 protocol
+New rooms use 066e7; keep 066e3–066e6 compatibility. The host stores a deterministic opening setup (CPU profiles, dice and ranked seat indices) as a bounded JSON string when starting. Clients recompute it from the immutable room code and final roster and reject mismatches. Revision zero still belongs to the host; Begin game records the first action and automatically advances through CPU seats until a human decision is needed. Existing move history remains immutable. Seat indices are not reordered, only turn progression. CPU preview cards and delay preferences never determine game logic. Firestore rules accept the new build and bounded setup only on host start. Rules are not a full authoritative simulation. Deploy Hosting and rules together.
+
 # Dice & Dollars v0.64.0-beta.1
 
 [Private test app](https://dice-dollars-nz-beta.zippycarol1024.chatgpt.site) · [Production](https://turiedmonds.github.io/dice-and-dollars/)

@@ -1,3 +1,7 @@
+## New games in 0.66.15
+Everyone rolls two opening dice. Rank totals highest first; reroll tied groups until resolved. Opening rolls do not move pieces, count turns or trigger Payday. Host confirms Begin game online. New computers have random careers, colours and appearances. Earlier games keep their order and original economy.
+Each region accumulates its own rates and national funding. Community prizes receive 25% of national tax subject to the existing $30,000 pool cap; excess flows to regional infrastructure. Each payment funds one region selected from a deterministic schedule weighted by owned properties and backlog. Outstanding maintenance is paid first. The five projects cost $50,000, $100,000, $150,000, $250,000 and $500,000 in order. Each adds a 2% regional income and value bonus, capped at 10%; backlog and service cuts still reduce returns. Finances → Council shows each target and progress. Computers keep their established cash-only policy; public decision previews do not expose blind bids.
+
 ## Board positions
 
 Use Watch CPU moves in Settings or the activity panel during play. On shows the computer rolling and moving square by square. Choose Slow, Normal, Fast or Hyper while watching. The default is Fast. Off skips the animation. This choice stays on your device and does not change other players’ settings. Reconnecting skips earlier animations.

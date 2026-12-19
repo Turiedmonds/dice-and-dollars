@@ -269,13 +269,15 @@ export function openOnline(g, mode, autoCode = '') {
             .join(", ") || "No extra actions"),
       ),
     );
-    const bots=g.cpuProfiles(r.members.map(id=>r.profiles[id]),x.cpuCount||0);
+    const people=r.members.map(id=>r.profiles[id]);
+    const setup=r.build==='066e7'?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
       row.append(g.figure(p),el("span",p.name+" · "+careers[p.career]+" · Automatic"));
       body.append(row);
     }
-    const act = (op, target) => run(() => api.lobby(code, op, null, target));
+    const act = (op, target) => run(() => api.lobby(code, op, op==="start"&&setup?JSON.stringify(setup):null, target));
     for (const id of r.members) {
       const p = r.profiles[id],
         row = el("div", "", "member");
@@ -353,8 +355,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e6-live1");
-          requireValid(api.build === "066e6", "Update the app.");
+          api = await import("./firebase-online.js?v=066e7-live1");
+          requireValid(api.build === "066e7", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -575,7 +577,7 @@ class Session {
       }
     }
   }
-  viewControls(){
+  viewControls(withHelp=true){
     const row=this.g.el("div","","view-controls");
     const mode=this.follow?"Browse board":"Follow player";
     const names=[mode];
@@ -601,7 +603,7 @@ class Session {
     toggle.title="Explain these controls";
     toggle.setAttribute("aria-label",toggle.title);
     toggle.setAttribute("aria-expanded",String(!help.hidden));
-    row.append(toggle,help);
+    if(withHelp)row.append(toggle,help);
     return row;
   }
   spectatorHeader(name){
@@ -620,7 +622,7 @@ class Session {
       const info=control(label,()=>this.diagnostics());
       info.title="Room and connection details";
       this.bar.replaceChildren(
-        ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(),
+        ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
         control("Reconnect",this.reconnect),control("Exit",this.exit)
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected);
@@ -782,7 +784,7 @@ class Session {
       return this.mine
         ? "Waiting for your decision · " + this.subject
         : "Waiting for " + name + " · " + this.subject;
-    const task = p.courtTrial ? "rolling for a court verdict"
+    const task = s.phase === "opening" ? "reviewing the opening dice and playing order" : p.courtTrial ? "rolling for a court verdict"
       : s.releaseNotice ? "reviewing prison release"
       : s.hearing
       ? "attending a court hearing"
@@ -1082,6 +1084,8 @@ class Session {
         // history restoration must never wait on a viewer's preference.
         const current=()=>!this.dead && !(this.latestSeen>this.rev+1);
         let dice;
+        if(live && current() && this.follow!==false)await this.g.watchCpuDecision(current,chooseCpuAction);
+        if(this.dead)return;
         if(live && current() && this.g.canWatchCpu()){
           this.showingCpu=true;
           this.liveDialog?.close();
@@ -1089,7 +1093,9 @@ class Session {
           finally{this.showingCpu=false}
           if(this.dead)return;
         }
+        const p=this.s.players[result.actor],before=p.cash,prior=this.s.log[0];
         this.g.cpuStep(chooseCpuAction,dice);
+        if(live && current() && this.follow!==false)await this.g.showCpuOutcome(p,before,prior);
       }
       result={actor:this.s.auction?.bidder??this.s.turn};
     }
