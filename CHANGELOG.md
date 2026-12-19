@@ -1,3 +1,8 @@
+## 066e3 — financial and multiplayer update
+
+- Fixed turns/laps, optional auto-end, regional income-tax funding and announcements, player finance inspection, expense breakdown, spectator decisions and nudges.
+- New multiplayer rooms use 066e3; older room histories are retained but must use their original client. Deploy Firestore rules with hosting. Browser and multiplayer regression tests remain required.
+
 ## Board purchase synchronisation · 19 December 2026
 
 - Show the same central purchase actions to spectators, inert while waiting. Remove automatic property spectator dialogs. Public required decisions use modal overlays, not document-flow dialogs.
