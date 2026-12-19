@@ -1,3 +1,8 @@
+## Board purchase synchronisation · 19 December 2026
+
+- Show the same central purchase actions to spectators, inert while waiting. Remove automatic property spectator dialogs. Public required decisions use modal overlays, not document-flow dialogs.
+- Feed successful transaction results into the serialized room receive queue; shorten waiting recovery to two seconds. Keep protocol 066e2, client live4 and cache 066e2-r11. Increased recovery reads may affect Firebase quota. Browser and live deployment verification pending.
+
 ## Local spectator cards · 19 December 2026
 
 - Render pending property purchases locally using the existing property detail renderer and cloned purchase controls. Capture locally replayed public required-decision dialogs before closing the engine surface. Spectator copies are inert and separate from replay controls; auctions are excluded. Remote structured views remain a fallback. No rule or room protocol changes.
