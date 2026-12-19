@@ -85,15 +85,15 @@ assert(!voting.gameOver,'one vote does not finish game');
 assert(vote(voting,voting.players[1]),'second player votes');
 assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
 
-assert(html.includes('online.js?v=066e7'),'HTML loads new protocol');
-assert(read('online.js').includes('firebase-online.js?v=066e7'),'online client loads matching adapter');
-assert(read('firebase-online.js').includes('build = "066e7"'),'adapter build matches');
-assert(read('firestore.rules').includes("'066e7'"),'rules support the new build');
+assert(html.includes('online.js?v=066e8'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=066e8'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "066e8"'),'adapter build matches');
+assert(read('firestore.rules').includes("'066e8'"),'rules support the new build');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-dd') && html.includes('id="ddred"') && !html.includes('ivboard'), 'Board uses the menu artwork');
-assert(read('sw.js').includes('066e7-r1'),'offline cache has changed');
+assert(read('sw.js').includes('066e8-r1'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
@@ -115,7 +115,7 @@ try {
   assert.equal(read(path.join(bundle,'index.html')),html);
   for (const icon of ['apple-touch-icon.png','icon-192.png','icon-512.png'])
     assert.deepEqual(fs.readFileSync(path.join(bundle,icon)),fs.readFileSync(icon));
-  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066e7','online.js?v=stale'));
+  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066e8','online.js?v=stale'));
   const mixed = prepare();
   assert.notEqual(mixed.status, 0);
   assert.match(mixed.stderr,/Version mismatch in index/);
@@ -165,5 +165,5 @@ for(const regionalRoute of [undefined,true,'compass']){
  }
  assert.equal(cells.size,60);
 }
-assert(html.includes('Version 0.66.15'));
+assert(html.includes('Version 0.66.16'));
 assert(html.includes('id="cpuOptions"'));

@@ -1,3 +1,6 @@
+## 0.66.16 protocol
+New rooms use 066e8 and the same immutable opening setup as 066e7. Older room builds remain accepted and retain their original tax formulas. Property-based tax allocation is deterministic using the current owned value, portion and tax distribution counter, with exact integer allocation. Spectator cards, CPU speed, Watch CPU Moves, and the scoreboard are presentation only; do not serialize these as moves. History and reconnection replay without CPU decision delays. Nudge recipients see a centred eight-second notice. Deploy Firestore rules with Hosting.
+
 ## 0.66.15 protocol
 New rooms use 066e7; keep 066e3–066e6 compatibility. The host stores a deterministic opening setup (CPU profiles, dice and ranked seat indices) as a bounded JSON string when starting. Clients recompute it from the immutable room code and final roster and reject mismatches. Revision zero still belongs to the host; Begin game records the first action and automatically advances through CPU seats until a human decision is needed. Existing move history remains immutable. Seat indices are not reordered, only turn progression. CPU preview cards and delay preferences never determine game logic. Firestore rules accept the new build and bounded setup only on host start. Rules are not a full authoritative simulation. Deploy Hosting and rules together.
 

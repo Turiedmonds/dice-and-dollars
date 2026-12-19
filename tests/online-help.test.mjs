@@ -6,11 +6,11 @@ function el(tag,text){
 }
 const {Session,nudgeMessage}=Function('document',source+';return {Session,nudgeMessage}')({createElement:el})
 const state={players:[{}],phase:'roll'}
-const notes=[]
+const notes=[],centered=[]
 const s=Object.assign(Object.create(Session.prototype),{
  uid:'a',rev:4,actor:0,follow:true,chain:[],confirmed:state,
  r:{members:['a','b'],actor:'a',status:'playing',profiles:{a:{name:'Alice'}}},
- g:{el,requiredDecision:()=>false},showNotice:t=>notes.push(t),updateNudgeButtons(){}
+ g:{el,requiredDecision:()=>false},showNotice:(t,center)=>{notes.push(t);centered.push(center)},updateNudgeButtons(){}
 })
 const stamp=Date.now()
 const message={to:'a',rev:4,updated:{toMillis:()=>stamp}}
@@ -18,6 +18,7 @@ for(const v of [{...message,to:'b'},{...message,rev:3},{...message,updated:{toMi
  s.pendingNudge=v;s.receiveNudge()
 }
 assert.equal(notes.length,1)
+assert.equal(centered[0],true)
 assert.match(notes[0],/roll the dice/)
 assert.match(nudgeMessage({...state,doubles:1},0,false,false),/roll again/)
 assert.match(nudgeMessage({...state,phase:'end'},0,false,false),/End turn/)

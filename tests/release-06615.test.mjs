@@ -19,7 +19,7 @@ for(let n=0;n<100;n++){
 }
 assert(variations.size>90)
 const {allocateIncomeTax,regionalInvestment,councils}=Function('regions','board','money','note',
- cut('function allocateIncomeTax','function economicYear')+cut('function councils','function taxQuote')+
+ cut('function ownershipFunding','function economicYear')+cut('function councils','function taxQuote')+
  'return {allocateIncomeTax,regionalInvestment,councils}')(['A','B','C','D'],[],String,()=>{})
 const s={rules15:true,owners:{}}
 allocateIncomeTax(s,40000)

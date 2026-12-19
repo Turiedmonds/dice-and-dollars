@@ -1,3 +1,10 @@
+## 0.66.16
+- Incoming online nudges display in the centre for eight seconds. The sender's confirmation and existing cooldown remain.
+- Watch CPU Moves now displays centred read-only property details, actual event cards, public auction and improvement options, selected outcomes and cash changes. Viewing and pace stay device-local; sealed bids remain private.
+- Added a live scoreboard ranked by net worth after debt, with shared ranks for ties. Existing win conditions remain.
+- New games direct 60% of the infrastructure share of each player's national tax to their property regions by owned value (including shares). The rest rotates between regions; maintenance and underinvestment penalties remain.
+- Clarified shared ownership and available shares. Version 0.66.16, room build 066e8 and cache 066e8-r1; older games retain their tax rules.
+
 ## 0.66.15
 - Opening dice, tie rerolls and persistent order for new games; randomised CPU profiles with distinct colours and careers. New online setup is persisted at lobby start.
 - Route adjacency and all dice lengths tested across historical and current routes; court verdict animation corrected. No reproduction of the reported live teleport was captured.

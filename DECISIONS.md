@@ -1,3 +1,6 @@
+## 0.66.16 decisions
+Use owned property value, including fractional interests, to distribute 60% of the national infrastructure portion; use a deterministic round-robin for the balance. This prevents regions without investors from receiving no national funding. No new random calls or changes to project costs, prizes or the underinvestment penalty. Preserve older replay economics behind rules16. The scoreboard is a net-worth indicator, not a new victory condition. Centre incoming nudges without blocking the board. Retain cash-only CPU strategy and existing shared-ownership rules; improve presentation and explain available shares.
+
 ## 0.66.15 decisions
 Keep the proposed regional targets as initial tuning values, pending real game-length balance checks. Route one national funding payment to a weighted region (weights based on ownership and backlog); no new gameplay randomness. Keep maintenance and repair deductions, retain completed projects even if infrastructure condition worsens, with reduced returns from backlog. Preserve the existing prize cap and overflow, and avoid changing asset IDs, income or prices. Use fictional commercial display labels while preserving underlying identifiers/names used by existing rules. Opening order is an immutable stored setup with stable seat indices. CPU viewing is presentation-only.
 

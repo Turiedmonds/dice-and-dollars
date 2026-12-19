@@ -43,9 +43,10 @@ function client(code,count,autoEnd,turns,build){
  get('game').append(...['board','route','gamebar','assets','stats','portfolio','cpuPace','watchCpu'].map(get))
  const doc={createElementNS:(_,t)=>new Element(t),getElementById:get,body:new Element(),createElement:t=>new Element(t),querySelectorAll:()=>[],querySelector:()=>new Element(),addEventListener(){}}
  const run=script=>Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy',script)(doc,new Element(),storage,storage,{},Observer,Observer,chooseCpuAction)
- const motion={frames:0,interrupt:false,delays:[]}
+ const motion={frames:0,interrupt:false,delays:[],previewFrames:0}
  doc.tick=ms=>{
   motion.delays.push(ms)
+  if(get('cpuSpectator').hidden===false)motion.previewFrames++
   if(motion.cycle){
    const i=motion.frames%4
    const panel=get(i%2?'cpuPaceSettings':'cpuPace')
@@ -63,7 +64,7 @@ function client(code,count,autoEnd,turns,build){
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(build==='066e7')r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -107,7 +108,7 @@ async function game(code,count,autoEnd,turns,build="066e6"){
   assert(m.next)
   history.push(m)
   await t.apply(m)
-  await b.session.apply(m,watch||code==='NEWGAME2')
+  await b.session.apply(m,watch||['NEWGAME2','NEWGAME4'].includes(code))
   if(watch&&!resumed&&b.motion.frames){
    assert.equal(b.motion.frames,1)
    b.toggle()
@@ -119,14 +120,16 @@ async function game(code,count,autoEnd,turns,build="066e6"){
  if(watch){
   assert(b.motion.frames>10)
   assert.equal(b.motion.delays[0],110)
-  const timings=[[175,450,1100],[135,240,750],[110,120,400],[45,140]]
+  const timings=[[175,450,1100,4500],[135,240,750,3000],[110,120,400,1700],[45,140,350]]
   for(let i=2;i<b.motion.frames;i++)assert(timings[(i-1)%4].includes(b.motion.delays[i]))
  }
+ if(code==='NEWGAME4')assert(b.motion.previewFrames>0,'CPU spectator should display during live replay')
  assert.equal(a.motion.frames,0)
  const c=create()
  for(const m of history)await c.session.apply(m)
  assert.deepEqual(c.g.state,a.g.state)
  assert.equal(c.motion.frames,0)
+ assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>p.turns>=turns&&Number.isFinite(p.cash)))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
@@ -136,6 +139,8 @@ await game('DDDDDD29',2,true,10)
 await game('HUMAN222',0,false,5)
 await game('NEWGAME2',4,false,10,'066e7')
 await game('NEWGAME3',0,true,10,'066e7')
+await game('NEWGAME4',4,false,10,'066e8')
+await game('NEWGAME5',0,true,10,'066e8')
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
 
 // Local turns should pause on a human bid, cancel on exit, and restart from save.

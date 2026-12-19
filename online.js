@@ -270,7 +270,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=r.build==='066e7'?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -355,8 +355,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e7-live1");
-          requireValid(api.build === "066e7", "Update the app.");
+          api = await import("./firebase-online.js?v=066e8-live1");
+          requireValid(api.build === "066e8", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -521,11 +521,11 @@ class Session {
     document.body.classList.remove("remote", "saving");
     this.g.disconnect();
   }
-  showNotice(message) {
+  showNotice(message,centered=false) {
     if(this.dead)return;
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
-    const n=this.notice=this.g.el("div",message,"room-notice");
+    const n=this.notice=this.g.el("div",message,"room-notice"+(centered?" reminder":""));
     n.setAttribute("role","alert");
     if(n.showPopover){
       n.setAttribute("popover","manual");
@@ -534,7 +534,7 @@ class Session {
     }else{
       (document.querySelector("dialog[open]")||document.body).append(n);
     }
-    this.noticeTimer=setTimeout(()=>n.remove(),6000);
+    this.noticeTimer=setTimeout(()=>n.remove(),centered?8000:6000);
   }
   receiveNudge(){
     const v=this.pendingNudge;
@@ -545,7 +545,7 @@ class Session {
     if(!time||Date.now()-time>=30000||time===this.lastNudge||v.rev!==this.rev||
        v.to!==this.uid||!this.mine||this.r.status!=="playing")return;
     this.lastNudge=time;
-    this.showNotice(nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()));
+    this.showNotice(nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
   }
   async sendNudge(){
     if(this.dead||this.mine||this.r?.status!=="playing"||this.updating||this.writing||
@@ -637,7 +637,7 @@ class Session {
   }
   toggleFollow(on) {
     this.follow=on;
-    if(!on)this.liveDialog.close();
+    if(!on){this.liveDialog.close();this.g.clearCpuSpectator?.();}
     else { $("reader").close();this.showLiveView(); }
     if(this.r)this.status(this.describe());
   }
@@ -1084,7 +1084,7 @@ class Session {
         // history restoration must never wait on a viewer's preference.
         const current=()=>!this.dead && !(this.latestSeen>this.rev+1);
         let dice;
-        if(live && current() && this.follow!==false)await this.g.watchCpuDecision(current,chooseCpuAction);
+        const preview=live && current() && this.follow!==false?await this.g.watchCpuDecision(current,chooseCpuAction):null;
         if(this.dead)return;
         if(live && current() && this.g.canWatchCpu()){
           this.showingCpu=true;
@@ -1095,7 +1095,9 @@ class Session {
         }
         const p=this.s.players[result.actor],before=p.cash,prior=this.s.log[0];
         this.g.cpuStep(chooseCpuAction,dice);
-        if(live && current() && this.follow!==false)await this.g.showCpuOutcome(p,before,prior);
+        if(live && current() && this.follow!==false)await this.g.showCpuOutcome(p,before,prior,preview);
+        else if(preview)this.g.clearCpuSpectator(preview.token);
+        if(this.dead)return;
       }
       result={actor:this.s.auction?.bidder??this.s.turn};
     }
