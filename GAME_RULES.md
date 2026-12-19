@@ -2,7 +2,13 @@
 
 Use Watch CPU moves in Settings or the activity panel during play. On shows the computer rolling and moving square by square. Off skips the animation. This choice stays on your device and does not change other players’ settings. Reconnecting skips earlier animations.
 
-Start at Payday (bottom right). Move left to Council Office, up to Opportunity Centre and right to District Court, then down to Payday. The inside border names the region on each edge. In new games, Upper North Island is at the top, Lower North Island on the right, Upper South Island at the bottom and Lower South Island on the left. Earlier saves keep the original sequence of landings.
+Start at Payday (bottom right). Move left to Council Office, up to Opportunity Centre and right to District Court, then down to Payday. The inside border names the region on each edge. Upper North Island is at the top, Lower North Island on the right, Lower South Island at the bottom and Upper South Island on the left. Earlier online rooms keep their original roll sequence, so tokens may cross to a different edge at corners.
+
+## Online controls
+
+Browse board pauses the other player’s public pop-ups on your screen. Follow player brings them back. The game continues in either view. Hover over the controls or tap ? to read their descriptions.
+
+Nudge player sends a reminder to the person who needs to roll, respond or end their turn. The room allows one reminder every 30 seconds.
 
 ## Computer players · 0.66.9
 

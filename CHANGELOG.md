@@ -1,3 +1,9 @@
+## 0.66.11 · Regional layout and multiplayer controls
+
+Kept the four corners fixed. Upper North is at the top, Lower North on the right, Lower South at the bottom and Upper South on the left. Updated the guide and rules. All local games and new 066e6 rooms use the new path. Old online games retain their historical landing order.
+
+Added hover descriptions and a touch help button to the activity panel and spectator window. Nudges distinguish rolling, responding and ending a turn. The sender receives confirmation.
+
 ## 0.66.10 · Board layout
 
 Added Watch CPU moves to settings and the in-game activity panel. It defaults to on and remembers each device’s choice. Turning it off skips the rest of the current animation.

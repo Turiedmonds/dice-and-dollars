@@ -1,3 +1,7 @@
+## 0.66.11 · Board and online help
+
+Use displaySteps for all board coordinates, trackIndex for asset to route step and spaceAt for the inverse. Local saves and new 066e6 rooms follow the displayed route. Preserve legacy 066e3 through 066e5 room movement during replay. Publish rules with Hosting. Test labels and hover help on desktop and tap ? on touch devices. Check nudging at roll and end phases. Automated layout, reminders and replay checks use simulated clients. Live verification remains pending.
+
 ## 0.66.10 · Fixed board corners
 
 Keep Watch CPU moves device-local. The activity button is outside the replay inputs. Only confirmed live CPU rolls animate online. Preview, history and reconnect must stay instant. Mixed replay tests check toggling during playback without changing the outcome.

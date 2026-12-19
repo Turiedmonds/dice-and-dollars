@@ -80,7 +80,7 @@ function client(code,count,autoEnd,turns,build){
  }
  return {session,g,move,motion,toggle:()=>get('watchCpu').onclick()}
 }
-async function game(code,count,autoEnd,turns,build="066e5"){
+async function game(code,count,autoEnd,turns,build="066e6"){
  const create=()=>client(code,count,autoEnd,turns,build)
  const a=create(),b=create(),history=[]
  // One viewer interrupts the first CPU roll, then opts back in.
@@ -116,6 +116,7 @@ async function game(code,count,autoEnd,turns,build="066e5"){
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 await game('ABCDEF23',4,false,10,'066e4')
+await game('DDDDDD29',2,true,10,'066e5')
 await game('DDDDDD29',2,true,10)
 await game('HUMAN222',0,false,5)
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
@@ -154,8 +155,8 @@ for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===
 }
 
 // Test the actual roll handler at the four restored corners in new rooms.
-for(const [from,to] of [[12,45],[27,0],[42,15],[57,30]]){
- const {session,g}=client('CORNER23',1,false,10,'066e5')
+for(const [from,to] of [[12,45],[27,0],[57,15],[42,30]]){
+ const {session,g}=client('CORNER23',1,false,10,'066e6')
  const p=g.state.players[0]
  p.pos=from
  if(to===45)p.summons=true

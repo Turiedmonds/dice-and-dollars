@@ -14,7 +14,7 @@ service cloud.firestore {
      && p.gender in ['male','female'] && p.career is int && p.career>=0 && p.career<20;
    }
    function validSettings(x){
-    return (fresh().build in ['066e4','066e5']
+    return (fresh().build in ['066e4','066e5','066e6']
       ? (x.keys().size()==14 && x.autoEnd is bool && x.cpuCount is int && x.cpuCount>=0 && x.cpuCount<=4)
       : (x.keys().size()==12 || (x.keys().size()==13 && x.autoEnd is bool))) && x.winMode in ['rounds','laps','classic','freedom']
      && x.winRounds in [5,10,15,20,40,60,100] && x.speed in [120,240,380]
@@ -25,7 +25,7 @@ service cloud.firestore {
    function unused(i,c){return old().members.size()<=i || old().profiles[old().members[i]].colour!=c;}
    function join(){
     let p=fresh().profiles[uid()];
-    return only(['updated','members','profiles']) && old().members.size()+(old().build in ['066e4','066e5']?old().settings.cpuCount:0)<6
+    return only(['updated','members','profiles']) && old().members.size()+(old().build in ['066e4','066e5','066e6']?old().settings.cpuCount:0)<6
      && fresh().members==old().members.concat([uid()])
      && fresh().profiles.diff(old().profiles).affectedKeys().hasOnly([uid()])
      && profile(p) && unused(0,p.colour) && unused(1,p.colour) && unused(2,p.colour)
@@ -60,12 +60,12 @@ service cloud.firestore {
    allow get: if request.auth!=null && (resource==null || old().status=='lobby' || uid() in old().members);
    allow create: if request.auth!=null && code.matches('[A-HJ-NP-Z2-9]{8}')
     && fresh().keys().hasOnly(['build','host','members','profiles','ready','settings','status','rev','actor','updated'])
-    && fresh().build in ['064b1','064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5'] && fresh().host==uid() && fresh().members==[uid()]
+    && fresh().build in ['064b1','064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6'] && fresh().host==uid() && fresh().members==[uid()]
     && fresh().profiles.keys().hasOnly([uid()]) && profile(fresh().profiles[uid()])
     && fresh().ready==[] && validSettings(fresh().settings) && fresh().status=='lobby'
     && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
    function activity(){
-    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5'] && old().status=='playing' && old().actor==uid()
+    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6'] && old().status=='playing' && old().actor==uid()
       && only(['hint','hintRev','hintAt']) && fresh().hintRev==old().rev
       && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio'];
    }

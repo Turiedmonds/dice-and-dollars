@@ -19,6 +19,29 @@ function control(title, fn, disabled = false) {
   b.disabled = disabled;
   return b;
 }
+const roomHelp={
+  "Browse board":"Pause the other player’s pop-ups and explore the board yourself. Their turn continues.",
+  "Follow player":"Show the current player’s public cards and decisions as they play. You can watch but cannot act for them.",
+  "Nudge player":"Remind the player to roll, finish a decision or end their turn. One reminder per room every 30 seconds."
+};
+function helpControl(name,action){
+  const b=control(name,action);
+  b.title=roomHelp[name];
+  b.setAttribute("aria-description",roomHelp[name]);
+  return b;
+}
+function nudgeMessage(s,actor,pending,required){
+  const p=s.players[actor];
+  if(pending)return "Please respond to the pending decision. Other players are waiting.";
+  if(s.auction)return s.auction.reveal?"Please reveal your auction bid.":"Please bid or pass in the auction.";
+  if(p.courtTrial)return "Please roll for your court verdict.";
+  if(s.payday)return "Please review Payday and press Continue.";
+  if(required)return "Please finish the current decision to keep the game moving.";
+  if(s.phase==="purchase")return "Please decide what to do with the property.";
+  if(s.phase==="roll")return s.doubles?"You rolled doubles. Please roll again.":"It’s your turn. Please roll the dice.";
+  if(s.phase==="end")return "Your turn is complete. Please press End turn.";
+  return "It’s your turn. Other players are waiting.";
+}
 export function openOnline(g, mode, autoCode = '') {
   const { el, pc, careers, skinTones } = g;
   const dialog = el("dialog"),
@@ -330,8 +353,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e5-live1");
-          requireValid(api.build === "066e5", "Update the app.");
+          api = await import("./firebase-online.js?v=066e6-live1");
+          requireValid(api.build === "066e6", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -456,7 +479,10 @@ class Session {
     document.body.append(this.liveDialog);
     this.liveDialog.addEventListener("cancel",e=>{e.preventDefault();this.toggleFollow(false)});
     this.stopView=api.listenView?.(code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message});
-    this.stopNudge=api.listenNudge(code,v=>{if(!v||v.to!==this.uid||v.rev!==this.rev||!this.mine||!v.updated||Date.now()-v.updated.toMillis()>30000||this.lastNudge===v.updated.toMillis())return;this.lastNudge=v.updated.toMillis();const n=document.createElement("div");n.textContent=this.s.phase==="end"?"Reminder: please end your turn.":"Reminder: other players are waiting for your decision.";n.setAttribute("role","alert");Object.assign(n.style,{position:"fixed",top:"12px",left:"50%",transform:"translateX(-50%)",zIndex:9999,background:"#fff",color:"#222",padding:"12px",border:"1px solid #777",borderRadius:"8px"});document.body.append(n);setTimeout(()=>n.remove(),6000)},()=>{});
+    this.stopNudge=api.listenNudge(code,v=>{
+      this.pendingNudge=v;
+      this.receiveNudge();
+    },()=>{});
     this.viewObserver=new MutationObserver(()=>this.scheduleView());
     for(const id of ["detail","reader"])this.viewObserver.observe($(id),{subtree:true,childList:true,characterData:true,attributes:true});
     this.viewInput=()=>this.scheduleView();
@@ -468,6 +494,9 @@ class Session {
   }
   destroy() {
     this.dead = true;
+    clearTimeout(this.nudgeTimer);
+    clearTimeout(this.noticeTimer);
+    this.notice?.remove();
     clearInterval(this.recoveryTimer);
     this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
     window.removeEventListener("offline", this.lost);
@@ -490,20 +519,113 @@ class Session {
     document.body.classList.remove("remote", "saving");
     this.g.disconnect();
   }
+  showNotice(message) {
+    if(this.dead)return;
+    clearTimeout(this.noticeTimer);
+    this.notice?.remove();
+    const n=this.notice=this.g.el("div",message,"room-notice");
+    n.setAttribute("role","alert");
+    if(n.showPopover){
+      n.setAttribute("popover","manual");
+      document.body.append(n);
+      n.showPopover();
+    }else{
+      (document.querySelector("dialog[open]")||document.body).append(n);
+    }
+    this.noticeTimer=setTimeout(()=>n.remove(),6000);
+  }
+  receiveNudge(){
+    const v=this.pendingNudge;
+    if(!v||this.dead||!this.confirmed||this.updating||this.writing||this.awaiting)return;
+    if(v.rev>this.rev)return; // The room listener can arrive after the nudge.
+    this.pendingNudge=null;
+    const time=v.updated?.toMillis();
+    if(!time||Date.now()-time>=30000||time===this.lastNudge||v.rev!==this.rev||
+       v.to!==this.uid||!this.mine||this.r.status!=="playing")return;
+    this.lastNudge=time;
+    this.showNotice(nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()));
+  }
+  async sendNudge(){
+    if(this.dead||this.mine||this.r?.status!=="playing"||this.updating||this.writing||
+       this.awaiting||this.disconnected||this.sendingNudge||Date.now()<(this.nudgeUntil||0))return;
+    this.sendingNudge=true;
+    const target=this.r.actor,rev=this.rev;
+    try{
+      await this.api.nudge(this.code,rev,target);
+      if(this.dead)return;
+      this.nudgeUntil=Date.now()+30000;
+      this.showNotice("Reminder sent to "+this.r.profiles[target].name+".");
+      clearTimeout(this.nudgeTimer);
+      this.nudgeTimer=setTimeout(()=>this.updateNudgeButtons(),30050);
+    }catch(e){
+      this.showNotice(e.code==="permission-denied"?
+        "Reminder not sent. Check whose turn it is or wait 30 seconds after the last nudge.":errorText(e));
+    }finally{
+      this.sendingNudge=false;
+      this.updateNudgeButtons();
+    }
+  }
+  updateNudgeButtons(){
+    if(this.dead)return;
+    for(const root of [this.bar,this.liveDialog]){
+      for(const b of root.querySelectorAll("[data-nudge]")){
+        const cooling=Date.now()<(this.nudgeUntil||0);
+        b.disabled=cooling||this.sendingNudge||this.disconnected;
+        b.textContent=cooling?"Nudge sent":"Nudge player";
+      }
+    }
+  }
+  viewControls(){
+    const row=this.g.el("div","","view-controls");
+    const mode=this.follow?"Browse board":"Follow player";
+    const names=[mode];
+    row.append(helpControl(mode,()=>this.toggleFollow(!this.follow)));
+    if(!this.mine&&this.r?.status==="playing"){
+      const b=helpControl("Nudge player",()=>this.sendNudge());
+      b.dataset.nudge="1";
+      row.append(b);
+      names.push("Nudge player");
+    }
+    const help=this.g.el("div","","room-help");
+    help.hidden=!this.helpOpen;
+    for(const name of names){
+      const line=this.g.el("p");
+      line.append(this.g.el("b",name+" · "),roomHelp[name]);
+      help.append(line);
+    }
+    const toggle=control("?",()=>{
+      this.helpOpen=help.hidden;
+      help.hidden=!this.helpOpen;
+      toggle.setAttribute("aria-expanded",String(this.helpOpen));
+    });
+    toggle.title="Explain these controls";
+    toggle.setAttribute("aria-label",toggle.title);
+    toggle.setAttribute("aria-expanded",String(!help.hidden));
+    row.append(toggle,help);
+    return row;
+  }
+  spectatorHeader(name){
+    const header=this.g.el("div","","spectator-header");
+    header.append(this.g.el("small",name+" · Live view"),this.viewControls());
+    return header;
+  }
   status(text) {
     if (this.dead) return;
-    this.bar.replaceChildren(
-      ...(/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? [this.g.el("strong", text)] : []),
-      control(this.code, () => this.diagnostics()),
-      control(this.follow?"Browse board":"Follow player",()=>this.toggleFollow(!this.follow)),
-      ...(!this.mine&&this.r?.status==="playing"?[control("Nudge player",async()=>{if(Date.now()-(this.sentNudge||0)<30000)return;this.sentNudge=Date.now();try{await this.api.nudge(this.code,this.rev,this.r.actor)}catch(e){this.sentNudge=0;this.status(errorText(e))}},Date.now()-(this.sentNudge||0)<30000)]:[]),
-      control("Reconnect", this.reconnect),
-      control("Exit", this.exit),
-    );
-    this.bar.querySelector("button").title = "Room and connection details";
-    this.bar.classList.toggle("yours", this.mine && !this.disconnected);
-    this.bar.querySelector("button").textContent =
-      (this.failed ? "Disconnected" : this.disconnected || /reconnect/i.test(text) ? "Reconnecting" : "Connected");
+    const warning=/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
+    const label=this.failed?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
+    // Keep hovered/focused controls mounted during the periodic room check.
+    const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen]);
+    if(this.statusKey!==key){
+      this.statusKey=key;
+      const info=control(label,()=>this.diagnostics());
+      info.title="Room and connection details";
+      this.bar.replaceChildren(
+        ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(),
+        control("Reconnect",this.reconnect),control("Exit",this.exit)
+      );
+      this.bar.classList.toggle("yours",this.mine&&!this.disconnected);
+    }
+    this.updateNudgeButtons();
     if (this.lastActor !== this.actor) {
       this.lastActor = this.actor;
       this.bar.classList.remove("turnStart");
@@ -560,7 +682,7 @@ class Session {
         for(const e of copy.querySelectorAll("button,input,select,textarea,a,summary,[tabindex]")){e.setAttribute("tabindex","-1");if("disabled" in e)e.disabled=true;}
         copy.removeAttribute("id");copy.removeAttribute("open");
         const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
-        d.replaceChildren(this.g.el("small",(this.s.players[this.actor]?.name||"Current player")+" · Live view"),body);
+        d.replaceChildren(this.spectatorHeader(this.s.players[this.actor]?.name||"Current player"),body);this.updateNudgeButtons();
         d.style.borderTop=local.style.borderTop;this.shownView=key;if(!d.open)d.showModal();return;
       }
       if(!valid){if(d.open)d.close();return}
@@ -584,7 +706,7 @@ class Session {
     };
     const nodes=rows.map(row=>build(row)).filter(Boolean);
     if(!nodes.length){if(d.open)d.close();return}
-    d.replaceChildren(this.g.el("small",(this.r.profiles?.[v.by]?.name||"Current player")+" · Live view"),...nodes);
+    d.replaceChildren(this.spectatorHeader(this.r.profiles?.[v.by]?.name||"Current player"),...nodes);this.updateNudgeButtons();
     if(!d.open){if(document.querySelector("dialog[open]"))return;d.showModal()}
 
   }
@@ -835,6 +957,7 @@ class Session {
     );
     this.r = r;
     this.awaiting = false;
+    if(changed)this.notice?.remove();
     this.confirmed = structuredClone(this.s);
     try {
       const lead = this.s.players[this.actor];
@@ -852,6 +975,7 @@ class Session {
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
     this.display();
+    this.receiveNudge();
     this.scheduleView();this.showLiveView();
   }
   async restore() {
