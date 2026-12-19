@@ -213,7 +213,8 @@ export function openOnline(g, mode, autoCode = '') {
       el(
         "p",
         (x.winMode === "rounds"
-          ? x.winRounds + " rounds"
+          ? x.winRounds + " turns per player"
+          : x.winMode === "laps" ? x.winRounds + " laps per player"
           : x.winMode === "classic"
             ? "Last solvent player"
             : "Financial freedom") +
@@ -316,7 +317,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e2-live4");
+          api = await import("./firebase-online.js?v=066e2-live5");
           requireValid(api.build === "066e2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -426,7 +427,7 @@ class Session {
       try {
         const fresh = await this.api.refresh(this.code);
         if (!this.dead && !this.failed) {
-          if (fresh.rev > this.rev || this.disconnected) receiveRoom(fresh);
+          if (fresh.rev > this.rev || this.disconnected || this.awaiting) receiveRoom(fresh);
           else if (fresh.rev === this.rev && !this.awaiting) this.status(this.describe());
         }
       } catch (e) {
@@ -436,7 +437,7 @@ class Session {
     window.addEventListener("online", this.back);
     g.connect(this);
     this.follow = true;
-    this.recoveryTimer = setInterval(() => { if (!document.hidden && navigator.onLine && (this.awaiting || this.disconnected || !this.mine)) this.back(); }, 2000);
+    this.recoveryTimer = setInterval(() => { if (!document.hidden && navigator.onLine) this.back(); }, 2000);
     this.liveDialog = document.createElement("dialog");
     this.liveDialog.id="liveSpectator";
     document.body.append(this.liveDialog);
@@ -480,7 +481,7 @@ class Session {
     this.bar.replaceChildren(
       ...(/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? [this.g.el("strong", text)] : []),
       control(this.code, () => this.diagnostics()),
-      control(this.follow?"Independent view":"Watch current player",()=>this.toggleFollow(!this.follow)),
+      control(this.follow?"Browse board":"Follow player",()=>this.toggleFollow(!this.follow)),
       control("Reconnect", this.reconnect),
       control("Exit", this.exit),
     );
@@ -531,13 +532,13 @@ class Session {
   }
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
-    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.writing||this.s.auction||this.s.phase==="purchase"||!this.g.requiredDecision()){if(d?.open)d.close();return}
+    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.writing||this.s.auction){if(d?.open)d.close();return}
     if($("reader").open||detail().open){if(d.open)d.close();return}
     const valid=v&&v.rev===this.rev&&v.by===this.r.actor;
-    if(!valid||this.localCard?.rev===this.rev){
+    if(!valid){
       const key="local:"+this.rev;
       if(d.open&&this.shownView===key)return;
-      const local=this.localCard?.rev===this.rev?this.localCard.card:null;
+      const local=this.g.requiredDecision()&&this.localCard?.rev===this.rev?this.localCard.card:null;
       if(local){
         const copy=local.cloneNode(true);
         for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
