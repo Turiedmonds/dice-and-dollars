@@ -1,3 +1,7 @@
+## 0.66.14 · Board route and update refresh
+
+Board cells and regional labels now follow the active room route, including legacy rooms. Added regional vector scenery and collapsed device-local CPU controls behind CPU settings. Updated the guide. Cache revision 066e6-r3; room protocol unchanged. Added perimeter adjacency regression checks. Full Node suite, physical gameplay and Firebase deployment remain to be verified.
+
 ## 0.66.12 · Local CPU speed preference
 
 CPU speed uses plain buttons outside the list of replay actions. Keep this preference per device. No Firebase rules or room version change. Mixed replay tests exercise both sets of buttons while comparing confirmed states.
