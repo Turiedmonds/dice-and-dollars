@@ -56,7 +56,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build && r.build !== '066e1')
+  if (r.build !== build)
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );
