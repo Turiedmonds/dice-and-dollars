@@ -316,7 +316,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e2-live2");
+          api = await import("./firebase-online.js?v=066e2-live3");
           requireValid(api.build === "066e2", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -406,6 +406,7 @@ class Session {
       else HTMLDialogElement.prototype.showModal.call(detail());
     };
     $("reader").onclose = () => {
+      if (!this.dead && !this.mine) this.showLiveView();
       if (
         !this.dead &&
         !this.updating &&
@@ -529,7 +530,25 @@ class Session {
   }
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
-    if(!d||this.dead||!this.follow||!this.r||this.mine||!v||v.rev!==this.rev||v.by!==this.r.actor||this.s.auction?.mode==="blind"){if(d?.open)d.close();return}
+    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.writing||this.s.auction){if(d?.open)d.close();return}
+    if($("reader").open||detail().open){if(d.open)d.close();return}
+    const valid=v&&v.rev===this.rev&&v.by===this.r.actor;
+    if(!valid||this.s.phase==="purchase"){
+      const key="local:"+this.rev;
+      if(d.open&&this.shownView===key)return;
+      const local=this.localCard?.rev===this.rev?this.localCard.card:this.g.spectatorProperty?.();
+      if(local){
+        const copy=local.cloneNode(true);
+        for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
+        for(const e of copy.querySelectorAll("button,input,select,textarea,a,summary,[tabindex]")){e.setAttribute("tabindex","-1");if("disabled" in e)e.disabled=true;}
+        copy.removeAttribute("id");copy.removeAttribute("open");
+        const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
+        d.replaceChildren(this.g.el("small",(this.s.players[this.actor]?.name||"Current player")+" · Live view"),body);
+        d.style.borderTop=local.style.borderTop;this.shownView=key;if(!d.open)d.show();return;
+      }
+      if(!valid){if(d.open)d.close();return}
+    }
+    d.style.borderTop="";
     let rows;try{rows=JSON.parse(v.view)}catch{return}
     if(!Array.isArray(rows)||!rows.length){if(d.open)d.close();return}
     if(this.shownView===v.rev+":"+v.view&&d.open)return;
@@ -699,7 +718,10 @@ class Session {
     const d = detail(),
       watch = !this.mine || this.writing || this.updating || this.awaiting;
     if (d.open) this.subject = d.querySelector("h2")?.textContent || "Approval";
-    if (watch && !this.s.gameOver) d.close();
+    if (watch && !this.s.gameOver) {
+      if (!this.mine && !this.writing && !this.updating && !this.awaiting && !this.s.auction && this.g.requiredDecision() && d.open) this.localCard = {rev:this.rev, card:d.cloneNode(true)};
+      d.close();
+    }
     else this.showDecision();
     this.status(this.describe());
     this.scheduleView();this.showLiveView();
