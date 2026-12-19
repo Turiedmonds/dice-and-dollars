@@ -317,8 +317,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e2-live5");
-          requireValid(api.build === "066e2", "Update the app.");
+          api = await import("./firebase-online.js?v=066e3-live1");
+          requireValid(api.build === "066e3", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, g.readPrefs());
@@ -443,6 +443,7 @@ class Session {
     document.body.append(this.liveDialog);
     this.liveDialog.addEventListener("cancel",e=>{e.preventDefault();this.toggleFollow(false)});
     this.stopView=api.listenView?.(code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message});
+    this.stopNudge=api.listenNudge(code,v=>{if(!v||v.to!==this.uid||v.rev!==this.rev||!this.mine||!v.updated||Date.now()-v.updated.toMillis()>30000||this.lastNudge===v.updated.toMillis())return;this.lastNudge=v.updated.toMillis();const n=document.createElement("div");n.textContent=this.s.phase==="end"?"Reminder: please end your turn.":"Reminder: other players are waiting for your decision.";n.setAttribute("role","alert");Object.assign(n.style,{position:"fixed",top:"12px",left:"50%",transform:"translateX(-50%)",zIndex:9999,background:"#fff",color:"#222",padding:"12px",border:"1px solid #777",borderRadius:"8px"});document.body.append(n);setTimeout(()=>n.remove(),6000)},()=>{});
     this.viewObserver=new MutationObserver(()=>this.scheduleView());
     for(const id of ["detail","reader"])this.viewObserver.observe($(id),{subtree:true,childList:true,characterData:true,attributes:true});
     this.viewInput=()=>this.scheduleView();
@@ -455,7 +456,7 @@ class Session {
   destroy() {
     this.dead = true;
     clearInterval(this.recoveryTimer);
-    this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
+    this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -482,6 +483,7 @@ class Session {
       ...(/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? [this.g.el("strong", text)] : []),
       control(this.code, () => this.diagnostics()),
       control(this.follow?"Browse board":"Follow player",()=>this.toggleFollow(!this.follow)),
+      ...(!this.mine&&this.r?.status==="playing"?[control("Nudge player",async()=>{if(Date.now()-(this.sentNudge||0)<30000)return;this.sentNudge=Date.now();try{await this.api.nudge(this.code,this.rev,this.r.actor)}catch(e){this.sentNudge=0;this.status(errorText(e))}},Date.now()-(this.sentNudge||0)<30000)]:[]),
       control("Reconnect", this.reconnect),
       control("Exit", this.exit),
     );
