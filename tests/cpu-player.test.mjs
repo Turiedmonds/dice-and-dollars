@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {CPU_ENABLED,chooseCpuAction} from '../cpu-player.mjs';
+assert.equal(CPU_ENABLED,false);
+const p={cash:100000,reserve:30000};
+const pass={id:'pass',kind:'pass',legal:true};
+const buy={id:'buy',kind:'buy',legal:true,cashCost:40000,annualIncome:6000,annualCost:1000};
+assert.equal(chooseCpuAction(p,[pass,buy]),'buy');
+assert.equal(chooseCpuAction(p,[pass,{...buy,cashCost:80000}]),'pass');
+assert.equal(chooseCpuAction(p,[pass,{...buy,legal:false}]),'pass');
+assert.equal(chooseCpuAction(p,[]),null);
+assert.equal(chooseCpuAction(p,[{id:'roll',kind:'roll',legal:true,required:true},buy]),'roll');
