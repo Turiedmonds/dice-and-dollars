@@ -33,6 +33,8 @@ export function openOnline(g, mode, autoCode = '') {
     api,
     code,
     stop,
+    recoveryTimer,
+    recoveryBusy = false,
     closed = false,
     pending = false,
     game,
@@ -40,6 +42,7 @@ export function openOnline(g, mode, autoCode = '') {
   function exit() {
     closed = true;
     stop?.();
+    clearInterval(recoveryTimer);
     game?.destroy();
     dialog.close();
     dialog.remove();
@@ -166,9 +169,10 @@ export function openOnline(g, mode, autoCode = '') {
       return;
     }
     localStorage.setItem("dd-e1-last-room", code);
+    if (game && r.status === "lobby") return;
     if (r.status !== "lobby") {
       dialog.close();
-      if (!game) game = new Session(g, uid, code, api, exit);
+      if (!game) game = new Session(g, uid, code, api, exit, received);
       queue = queue
         .then(() => !closed && game.receive(r))
         .catch((e) => {
@@ -324,6 +328,14 @@ export function openOnline(g, mode, autoCode = '') {
             if (game) game.fail(e);
             else msg.textContent = errorText(e);
           });
+          clearInterval(recoveryTimer);
+          recoveryTimer = setInterval(async () => {
+            if (closed || game || recoveryBusy || document.hidden || !navigator.onLine) return;
+            recoveryBusy = true;
+            try { const fresh = await api.refresh(code); if (!closed && !game && fresh.status !== "lobby") received(fresh); }
+            catch (e) { if (!closed && !game) msg.textContent = errorText(e); }
+            finally { recoveryBusy = false; }
+          }, 2500);
         }),
     );
   body.append(connectButton);
@@ -370,7 +382,7 @@ const hex = (b) =>
 const digest = async (x) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
 class Session {
-  constructor(g, uid, code, api, exit) {
+  constructor(g, uid, code, api, exit, receiveRoom) {
     Object.assign(this, {
       g,
       uid,
@@ -407,21 +419,22 @@ class Session {
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
     this.back = async () => {
-      this.status("Reconnecting…");
+      if (this.recovering || this.dead || this.failed || this.updating || this.writing) return;
+      this.recovering = true;
       try {
         const fresh = await this.api.refresh(this.code);
         if (!this.dead && !this.failed) {
-          this.disconnected = false;
-          if(fresh.rev===this.rev&&!this.awaiting)this.display();
-          else this.status("Synchronising game…");
+          if (fresh.rev > this.rev || this.disconnected) receiveRoom(fresh);
+          else if (fresh.rev === this.rev && !this.awaiting) this.status(this.describe());
         }
       } catch (e) {
         if (!this.dead) this.status(errorText(e));
-      }
+      } finally { this.recovering = false; }
     };
     window.addEventListener("online", this.back);
     g.connect(this);
-    this.follow = false;
+    this.follow = true;
+    this.recoveryTimer = setInterval(() => { if (!document.hidden && navigator.onLine && (this.awaiting || this.disconnected || !this.mine)) this.back(); }, 4000);
     this.liveDialog = document.createElement("dialog");
     this.liveDialog.id="liveSpectator";
     document.body.append(this.liveDialog);
@@ -438,6 +451,7 @@ class Session {
   }
   destroy() {
     this.dead = true;
+    clearInterval(this.recoveryTimer);
     this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
@@ -491,8 +505,9 @@ class Session {
     this.viewTimer=setTimeout(()=>this.publishView(),180);
   }
   async publishView() {
-    if(this.dead||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.viewBusy)return;
-    const d=$("reader").open?$("reader"):detail();
+    if(this.dead||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
+    if(this.viewBusy){this.viewDirty=true;return;}
+    const d=detail();
     // Never publish sealed bids or private draft input.
     const privateView=this.s.auction?.mode==="blind"||/blind auction|sealed bid|private loan|private finance|donation/i.test(d.querySelector("h2")?.textContent||"");
     const rows=[];
@@ -508,7 +523,7 @@ class Session {
     const view=JSON.stringify(rows.slice(0,180));
     if(view.length>38000||this.lastView===this.rev+":"+view)return;
     this.viewBusy=true;const rev=this.rev;
-    try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false}
+    try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
   }
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
@@ -719,6 +734,7 @@ class Session {
       if (!this.queued || this.queued.rev <= r.rev) this.queued = r;
       return;
     }
+    if (r.rev < this.rev) return;
     const live = !!this.r,
       changed = r.rev > this.rev;
     if (live && r.rev === this.rev) {
