@@ -14,8 +14,8 @@ service cloud.firestore {
      && p.gender in ['male','female'] && p.career is int && p.career>=0 && p.career<20;
    }
    function validSettings(x){
-    return x.keys().size()==12 && x.winMode in ['rounds','classic','freedom']
-     && x.winRounds in [20,40,60,100] && x.speed in [120,240,380]
+    return (x.keys().size()==12 || (x.keys().size()==13 && x.autoEnd is bool)) && x.winMode in ['rounds','laps','classic','freedom']
+     && x.winRounds in [5,10,15,20,40,60,100] && x.speed in [120,240,380]
      && x.careerMode is bool && x.animations is bool && x.buyOnDoubles is bool
      && x.rentOnDoubles is bool && x.lifeOnDoubles is bool && x.govOnDoubles is bool
      && x.oppOnDoubles is bool && x.taxOnDoubles is bool && x.councilOnDoubles is bool;
@@ -58,12 +58,12 @@ service cloud.firestore {
    allow get: if request.auth!=null && (resource==null || old().status=='lobby' || uid() in old().members);
    allow create: if request.auth!=null && code.matches('[A-HJ-NP-Z2-9]{8}')
     && fresh().keys().hasOnly(['build','host','members','profiles','ready','settings','status','rev','actor','updated'])
-    && fresh().build in ['064b1','064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2'] && fresh().host==uid() && fresh().members==[uid()]
+    && fresh().build in ['064b1','064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3'] && fresh().host==uid() && fresh().members==[uid()]
     && fresh().profiles.keys().hasOnly([uid()]) && profile(fresh().profiles[uid()])
     && fresh().ready==[] && validSettings(fresh().settings) && fresh().status=='lobby'
     && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
    function activity(){
-    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2'] && old().status=='playing' && old().actor==uid()
+    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3'] && old().status=='playing' && old().actor==uid()
       && only(['hint','hintRev','hintAt']) && fresh().hintRev==old().rev
       && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio'];
    }
@@ -72,6 +72,7 @@ service cloud.firestore {
    match /live/{id} {
     function parent(){return get(/databases/$(db)/documents/tables/$(code)).data;}
     allow get: if request.auth!=null && uid() in parent().members;
+    allow create, update: if request.auth!=null && id=='nudge' && parent().status=='playing' && uid() in parent().members && uid()!=parent().actor && request.resource.data.keys().hasOnly(['rev','by','to','updated']) && request.resource.data.by==uid() && request.resource.data.to==parent().actor && request.resource.data.rev==parent().rev && request.resource.data.updated==request.time && (resource==null || resource.data.updated+duration.value(30,'s')<=request.time);
     allow create, update: if request.auth!=null && id=='view' && parent().status=='playing'
       && uid()==parent().actor && request.resource.data.keys().hasOnly(['rev','by','view','updated'])
       && request.resource.data.by==uid() && request.resource.data.rev==parent().rev
