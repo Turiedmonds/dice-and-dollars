@@ -1,3 +1,6 @@
+## 0.66.21
+Use short links with the existing room code; no separate invitation service, QR code or account system. The native share sheet is optional and clipboard/manual copy provides a fallback. Remember confirmed character details and a bounded recent-room list locally. Host approval applies to all new guests in 066ea rooms, not existing rooms; it is server-validated and independent of ready status. Preserve gameplay rules20, prior saves and previous online replay. No invitation metadata enters the move log.
+
 ## 0.66.20
 Keep the 8% total incident chance but vary severity; use agreed 5/2.5/0.5% draws, full property/enterprise costs capped $3k/$10k/$20k, $25k annual out-of-pocket per player. Reduce full-property premiums to 0.1%/$600 and excess to 0.5%/$1k. One stored draw per property and financial year, not per shareholder. Do not generate a second random draw for narrative. Excess and annual-limit relief are displayed as separate simulated contributions. Do not redirect private repair expenses into the regional tax system. No new economic player business income is created. Protect old multiplayer playback via rules20/066e9.
 

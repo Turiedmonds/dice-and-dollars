@@ -42,6 +42,51 @@ function nudgeMessage(s,actor,pending,required){
   if(s.phase==="end")return "Your turn is complete. Please press End turn.";
   return "It’s your turn. Other players are waiting.";
 }
+// Invitations contain only the existing room code, never player identity.
+function roomCode(value) {
+  let code=String(value||"").trim();
+  try { code=new URL(code).searchParams.get("join")||""; } catch {}
+  code=code.toUpperCase();
+  return /^[A-HJ-NP-Z2-9]{8}$/.test(code)?code:"";
+}
+function inviteLink(code, href=location.href) {
+  const url=new URL("./",href);
+  url.searchParams.set("join",code);
+  return url.href;
+}
+function readStored(key,fallback) {
+  try { return JSON.parse(localStorage.getItem(key)||"null")??fallback; } catch { return fallback; }
+}
+function writeStored(key,value) {
+  try { localStorage.setItem(key,JSON.stringify(value)); } catch {}
+}
+function recentRooms() {
+  const list=readStored("dd-e1-recent-rooms",[]);
+  const last=readStored("dd-e1-last-game",null);
+  let code="";
+  try { code=localStorage.getItem("dd-e1-last-room"); } catch {}
+  const seen=new Set();
+  return [...(Array.isArray(list)?list:[]),last,{code}].filter(r=>{
+    if(!r||!roomCode(r.code)||seen.has(r.code))return false;
+    seen.add(r.code);return true;
+  }).slice(0,6);
+}
+function rememberRoom(summary) {
+  writeStored("dd-e1-recent-rooms",[summary,...recentRooms().filter(r=>r.code!==summary.code)].slice(0,6));
+}
+function rememberProfile(profile) { if(profile)writeStored("dd-e1-profile",profile); }
+function restoreProfile(name,fields) {
+  const p=readStored("dd-e1-profile",{});
+  if(typeof p.name==="string")name.value=p.name.slice(0,32);
+  for(const k of ["colour","skin","career","gender"]){
+    const value=k==="gender"?(p.gender==="female"?1:p.gender==="male"?0:-1):p[k];
+    if(Number.isInteger(value)&&value>=0&&value<fields[k].options.length)fields[k].value=String(value);
+  }
+}
+async function copyInvite(value,field,msg) {
+  try { await navigator.clipboard.writeText(value);msg.textContent="Invite link copied."; }
+  catch { field.focus();field.select();msg.textContent="Copy the selected invite link."; }
+}
 export function openOnline(g, mode, autoCode = '') {
   const { el, pc, careers, skinTones } = g;
   const dialog = el("dialog"),
@@ -86,11 +131,10 @@ export function openOnline(g, mode, autoCode = '') {
     room = el("input");
   name.placeholder = "Player name";
   name.maxLength = 32;
-  room.placeholder = "8-character room code";
-  room.maxLength = 8;
+  room.placeholder = "Room code or invite link";
+  room.maxLength = 2048;
   room.autocapitalize = "characters";
-  if (mode === "resume")
-    room.value = autoCode || localStorage.getItem("dd-e1-last-room") || "";
+  room.value = roomCode(autoCode) || (mode === "resume" ? recentRooms()[0]?.code || "" : "");
   body.append(
     el(
       "h2",
@@ -103,15 +147,15 @@ export function openOnline(g, mode, autoCode = '') {
   );
   if (mode !== "host") body.append(room);
   if (mode === "resume") {
-    try {
-      const last = JSON.parse(localStorage.getItem("dd-e1-last-game") || "null");
-      if (last && last.code && Array.isArray(last.players)) {
-        const title = last.players.join(" & ") + " · Year " + last.year + (last.finished ? " · Finished" : " · In progress");
-        const b = control("Select saved game: " + title, () => { room.value = last.code; room.focus(); msg.textContent = "Saved room selected. Select Reconnect below."; });
-        b.dataset.continueLast = "1";
-        body.append(b, el("small", "Last confirmed online save · " + new Date(last.date).toLocaleString()));
+    const recent=recentRooms();
+    if(recent.length){
+      const rejoin=r=>{room.value=r.code;connectButton.click()};
+      body.append(control("Rejoin last game",()=>rejoin(recent[0])),el("small","Recent online games"));
+      for(const r of recent){
+        const title=(r.players?.join(" & ")||r.code)+(r.finished?" · Finished":r.year?" · Year "+r.year:" · "+(r.status==="lobby"?"Lobby":r.code));
+        body.append(control(title,()=>rejoin(r)));
       }
-    } catch {}
+    }
   }
   const fields = {};
   function field(k, title, options, index = 0) {
@@ -154,6 +198,7 @@ export function openOnline(g, mode, autoCode = '') {
     );
     field("career", "Career", careers);
     const showPortrait=()=>{const p={career:+fields.career.value,colour:+fields.colour.value,gender:+fields.gender.value?"female":"male",skin:+fields.skin.value};const fig=g.figure(p);fig.style.width="100px";fig.style.height="124px";const label=el("div");label.append(el("strong",careers[p.career]),el("p",p.gender==="female"?"Female character":"Male character"));portrait.replaceChildren(fig,label)};
+    restoreProfile(name,fields);
     Object.values(fields).forEach(select=>select.addEventListener("change",showPortrait));showPortrait();
     if (mode === "host") {
       field("cpuCount","Computer players",["None","1","2","3","4"])
@@ -195,7 +240,12 @@ export function openOnline(g, mode, autoCode = '') {
         "No player found for this browser. Use the original browser or join an open lobby.";
       return;
     }
-    localStorage.setItem("dd-e1-last-room", code);
+    try { localStorage.setItem("dd-e1-last-room", code); } catch {}
+    rememberProfile(r.profiles[uid]);
+    if(typeof location!=="undefined" && typeof history!=="undefined"){
+      const url=new URL(location.href);
+      if(roomCode(url.searchParams.get("join"))===code){url.searchParams.delete("join");history.replaceState(history.state,"",url);}
+    }
     if (game && r.status === "lobby") return;
     if (r.status !== "lobby") {
       dialog.close();
@@ -211,30 +261,43 @@ export function openOnline(g, mode, autoCode = '') {
     }
     const host = r.host === uid,
       ready = r.ready.includes(uid);
-    const all = r.members.length >= 2 && r.members.length === r.ready.length;
+    rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
+    const approved=id=>r.build!=="066ea"||r.approved?.includes(id);
+    const allApproved=r.members.every(approved);
+    const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
       r.members.length + " of " + (6-(r.settings.cpuCount||0)) +
       " human seats filled. " +
       (ready ? "You are ready. " : "") +
+      (!approved(uid) ? "Waiting for host approval. " : "") +
       (r.members.length < 2
         ? "Waiting for other players to join."
         : all
           ? host
             ? "You can now start the game."
             : "Everyone is ready  -  waiting for the host to start."
-          : "Waiting for players to confirm readiness.");
+          : !allApproved ? "Waiting for the host to approve new players." : "Waiting for players to confirm readiness.");
 
+    const link=inviteLink(code), linkField=el("input");
+    linkField.value=link;linkField.readOnly=true;linkField.setAttribute("aria-label","Invite link");
+    const copy=()=>copyInvite(link,linkField,msg);
     body.replaceChildren(
-      el("small", "SHARE THIS ROOM CODE"),
-      el("h2", code),
-      control("Copy code", async () => {
-        try {
-          await navigator.clipboard.writeText(code);
-          msg.textContent = "Code copied";
-        } catch {
-          msg.textContent = "Select and copy the code above.";
+      el("small","INVITE FRIENDS"),
+      el("h2",code),
+      control("Invite friends",async()=>{
+        if(typeof navigator.share==="function"){
+          try { await navigator.share({title:"Dice & Dollars",text:"Join my Dice & Dollars game!",url:link});return; }
+          catch(e){if(e.name==="AbortError")return;}
         }
+        await copy();
       }),
+      control("Copy invite link",copy),
+      linkField,
+      el("small","Friends can open the link or enter this room code."),
+      control("Copy code",async()=>{
+        try { await navigator.clipboard.writeText(code);msg.textContent="Code copied."; }
+        catch { msg.textContent="Select and copy the room code above."; }
+      })
     );
     const x = r.settings;
     body.append(
@@ -270,7 +333,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -290,11 +353,13 @@ export function openOnline(g, mode, autoCode = '') {
             (id === r.host ? " · Host" : "") +
             " · " +
             careers[p.career] +
-            (r.ready.includes(id) ? " ✓ Ready" : " · Waiting"),
+            (r.ready.includes(id) ? " ✓ Ready" : " · Waiting") + (!approved(id) ? " · Awaiting approval" : ""),
         ),
       );
-      if (host && id !== uid)
+      if (host && id !== uid) {
+        if(!approved(id))row.append(control("Approve",()=>act("approve",id)));
         row.append(control("Remove", () => act("remove", id)));
+      }
       body.append(row);
     }
     body.append(
@@ -314,7 +379,7 @@ export function openOnline(g, mode, autoCode = '') {
         control(
           "Start game",
           () => act("start"),
-          r.members.length < 2 || r.ready.length !== r.members.length,
+          !all,
         ),
       );
     else
@@ -349,14 +414,14 @@ export function openOnline(g, mode, autoCode = '') {
           delete profile.cpuCount;
           profile.gender = profile.gender ? "female" : "male";
           if (mode !== "resume") requireValid(profile.name, "Enter your name.");
-          code = room.value.trim().toUpperCase();
+          code = roomCode(room.value);
           if (mode !== "host")
             requireValid(
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066e9-live1");
-          requireValid(api.build === "066e9", "Update the app.");
+          api = await import("./firebase-online.js?v=066ea-live1");
+          requireValid(api.build === "066ea", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -973,6 +1038,7 @@ class Session {
         finished: !!this.s.gameOver,
       };
       localStorage.setItem("dd-e1-last-game", JSON.stringify(saved));
+      rememberRoom(saved);
     } catch (e) { console.warn("Game summary could not be saved locally", e); }
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();

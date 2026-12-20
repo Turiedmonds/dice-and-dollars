@@ -1,3 +1,9 @@
+## 0.66.21
+- Host lobby: Invite friends uses the device share sheet when available; Copy invite link and Copy code remain available. Links open the join form with the room already selected; pasted invite links also work. No QR code.
+- Remember the last confirmed player profile and six recent rooms on the current browser. Rejoin last game and recent game buttons reconnect using the existing anonymous identity. If a preferred colour is occupied, choose an unused colour in the join transaction.
+- New rooms require host approval for guests before starting. Guests may mark ready while awaiting approval. Removing a guest also removes approval; older rooms retain their previous lobby rules.
+- Room build 066ea, client 066ea-live1, cache 066ea-r1. Game economy and deterministic replay are unchanged from 066e9. Deploy Hosting and Firestore rules together.
+
 ## 0.66.20
 - Rebalance accidental repairs: 5% minor (1% of full value, $3k cap), 2.5% moderate (3%, $10k cap), 0.5% major (5%, $20k cap); 92% no incident. $25k maximum annual out-of-pocket repair cost per player. Shared properties use one deterministic incident per financial year; owners pay their share.
 - Insurance premium 0.1% of full property value, capped at $600; excess 0.5%, capped at $1k. Shareholders pay their portion.

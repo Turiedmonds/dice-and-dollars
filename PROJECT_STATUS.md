@@ -9,3 +9,6 @@ Four source files committed: board.js, engine.js, index.html, app.js. Firebase d
 
 ## 0.2 local alpha
 Owner enabled Pages and confirmed Safari board, movement, doubles, player switching and placeholder levy. 0.2 commits add optional doubles purchases default off, direct reroll, dice and token animations, set colours, hidden gameplay header. Not yet runtime tested. Full visual redesign and advanced financial engine remain. Duplicate Cromwell café and board mix still outstanding.
+
+## 0.66.21
+Invitation links, native sharing and copy fallback, preferred player profile and recent-game rejoin. Host approval for new rooms; existing game replay remains compatible. No QR code yet. Update requires Hosting and Firestore rule deployment. Device sharing and live Firebase verification pending.

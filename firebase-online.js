@@ -48,7 +48,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066e9";
+export const build = "066ea";
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -56,7 +56,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
+  if (r.build !== build && r.build !== "066e9" && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );
@@ -80,6 +80,7 @@ export async function create(profile, settings) {
       members: [uid],
       profiles: { [uid]: profile },
       ready: [],
+      approved: [uid],
       settings,
       status: "lobby",
       rev: 0,
@@ -99,11 +100,16 @@ export async function lobby(code, op, profile, target) {
     const patch = { updated: serverTimestamp() };
     if (op === "join") {
       if (r.members.length + (r.settings.cpuCount||0) >= 6) throw Error("Room full");
-      if (Object.values(r.profiles).some((p) => p.colour === profile.colour))
-        throw Error("Colour taken. Choose another colour.");
+      const used=new Set(Object.values(r.profiles).map(p=>p.colour));
+      if(used.has(profile.colour))profile={...profile,colour:Array.from({length:10},(_,i)=>i).find(i=>!used.has(i))};
       patch.members = [...r.members, uid];
       patch.profiles = { ...r.profiles, [uid]: profile };
+    } else if(op==="approve"){
+      if(r.build!=="066ea"||uid!==r.host||!r.members.includes(target)||r.approved.includes(target))throw Error("Only the host can approve a waiting player.");
+      patch.approved=[...r.approved,target];
     } else if (op === "remove") {
+      if(!r.members.includes(target)||target===r.host||(uid!==r.host&&uid!==target))throw Error("Cannot remove this player.");
+      if(r.build==="066ea")patch.approved=r.approved.filter(x=>x!==target);
       patch.members = r.members.filter((x) => x !== target);
       patch.profiles = { ...r.profiles };
       delete patch.profiles[target];
@@ -113,8 +119,10 @@ export async function lobby(code, op, profile, target) {
         ? r.ready.filter((x) => x !== uid)
         : [...r.ready, uid];
     else if (op === "start") {
+      if(uid!==r.host||r.members.length<2||!r.members.every(id=>r.ready.includes(id)))throw Error("All players must be ready.");
+      if(r.build==="066ea"&&!r.members.every(id=>r.approved.includes(id)))throw Error("Approve all players before starting.");
       patch.status = "playing";
-      if(["066e7","066e8","066e9"].includes(r.build)){
+      if(["066e7","066e8","066e9","066ea"].includes(r.build)){
         if(typeof profile!=="string"||profile.length>4000)throw Error("Invalid opening setup");
         patch.setup=profile;
       }
