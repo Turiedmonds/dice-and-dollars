@@ -1,3 +1,6 @@
+## 0.66.26 · Named nudges
+11 Node test files passed including sender and fallback checks. Hosting preparation passed. Live two-device check pending.
+
 ## 0.66.25 · Bell alerts
 11 Node test files passed. Tested simultaneous vibration and bell requests, two strikes, device volume persistence, full volume, zero volume, and preview without vibration support. Hosting preparation and syntax checks passed. Verify audible level, vibration and slider layout on physical devices.
 

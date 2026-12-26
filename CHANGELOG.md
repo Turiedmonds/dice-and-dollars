@@ -1,3 +1,6 @@
+## 0.66.26 · Named nudges
+Centred reminders now name the player who nudged you before explaining the pending action.
+
 ## 0.66.25 · Bell alerts
 Turn, decision and nudge alerts ring twice alongside longer vibration pulses. Added Bell volume and Test sound.
 

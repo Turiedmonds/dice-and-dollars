@@ -1,3 +1,6 @@
+## 0.66.26 · Named nudges
+Named nudge reminders ready for hosting checks.
+
 ## 0.66.25 · Bell alerts
 Device bell volume and preview ready for Hosting deployment. Physical audio and vibration testing pending.
 

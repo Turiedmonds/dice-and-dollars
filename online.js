@@ -434,7 +434,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066eb-live3");
+          api = await import("./firebase-online.js?v=066eb-live4");
           requireValid(api.build === "066eb", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -660,7 +660,9 @@ class Session {
       sessionStorage.setItem("dd-last-nudge",key);
     }catch{}
     this.g.playAlert?.();
-    this.showNotice(nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
+    const sender=this.r.members.includes(v.by)&&this.r.profiles?.[v.by]?.name;
+    const prefix=sender?sender+" nudged you. ":"A player nudged you. ";
+    this.showNotice(prefix+nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
   }
   async sendNudge(){
     if(this.dead||this.mine||this.cpuTail()||this.r?.status!=="playing"||this.updating||this.writing||

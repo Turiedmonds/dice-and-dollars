@@ -1,3 +1,6 @@
+## 0.66.26 · Named nudges
+Hosting only. Keep protocol 066eb. Client 066eb-live4 and cache 066eb-r4. Use the room profile for sender names and a generic fallback when missing.
+
 ## 0.66.25 · Bell alerts
 Hosting only. Protocol 066eb, client 066eb-live3, cache 066eb-r3. Keep bellControls outside the replay surface. The device stores bell level separately from the master switch.
 

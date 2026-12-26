@@ -1,3 +1,6 @@
+## 0.66.26 · Named nudges
+Resolve the verified nudge sender from the room profiles already in memory. No extra reads or schema changes.
+
 ## 0.66.25 · Bell alerts
 Alert playback and testing are local to the device. No additional Firestore activity or protocol change.
 

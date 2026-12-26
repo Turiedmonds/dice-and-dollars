@@ -9,17 +9,20 @@ const state={players:[{}],phase:'roll'}
 const notes=[],centered=[]
 const s=Object.assign(Object.create(Session.prototype),{
  uid:'a',rev:4,actor:0,follow:true,chain:[],confirmed:state,
- r:{members:['a','b'],actor:'a',status:'playing',profiles:{a:{name:'Alice'}}},
+ r:{members:['a','b'],actor:'a',status:'playing',profiles:{a:{name:'Alice'},b:{name:'Charn'}}},
  g:{el,requiredDecision:()=>false},showNotice:(t,center)=>{notes.push(t);centered.push(center)},updateNudgeButtons(){}
 })
 const stamp=Date.now()
-const message={to:'a',rev:4,updated:{toMillis:()=>stamp}}
+const message={by:'b',to:'a',rev:4,updated:{toMillis:()=>stamp}}
 for(const v of [{...message,to:'b'},{...message,rev:3},{...message,updated:{toMillis:()=>stamp-31000}},message,message]){
  s.pendingNudge=v;s.receiveNudge()
 }
 assert.equal(notes.length,1)
 assert.equal(centered[0],true)
-assert.match(notes[0],/roll the dice/)
+assert.equal(notes[0],"Charn nudged you. It’s your turn. Please roll the dice.")
+s.pendingNudge={...message,by:'missing',updated:{toMillis:()=>stamp+1}}
+s.receiveNudge()
+assert.match(notes[1],/^A player nudged you\. /)
 assert.match(nudgeMessage({...state,doubles:1},0,false,false),/roll again/)
 assert.match(nudgeMessage({...state,phase:'end'},0,false,false),/End turn/)
 assert.match(nudgeMessage({...state,phase:'end',payday:{}},0,false,true),/Payday/)
