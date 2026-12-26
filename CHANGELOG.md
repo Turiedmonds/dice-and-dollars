@@ -1,3 +1,9 @@
+## 0.66.23
+- Remove Quick setup presets. Choose one winning condition with explanatory radio cards, a mode-specific length, live winning summary, separate career earnings and collapsible doubles rules. Hide native controls underneath custom selectors to prevent double pickers.
+- New fixed-lap games warn on the last lap, stop exactly at the final Payday even on doubles, settle that Payday and record final net worth. Fixed-turn games record it at the end of the target turn. Finished humans and computers watch, are skipped in play, and cannot take new actions, bids or voluntary multi-player decisions. The highest recorded score wins once remaining players finish; tied scores share victory.
+- Existing ownership and contractual payments remain in the simulated economy; later cash or value changes do not affect recorded scores. Finish together remains available before the first score is recorded, not afterward.
+- New room build 066eb, client 066eb-live1, cache 066eb-r1. Earlier online rooms and local saves keep original finish mechanics. Deploy Hosting and Firestore rules together.
+
 ## 0.66.22
 - Invite friends sends a ready-to-share message with the browser link and visible room code. Without device sharing, copy the complete invitation; the separate Copy invite link and Copy code controls remain.
 - First-time invite recipients see a clear Join Dice & Dollars form with the code filled in, name and existing character choices. No installation or sign-up required; home-screen installation stays optional.

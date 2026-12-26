@@ -15,3 +15,6 @@ Invitation links, native sharing and copy fallback, preferred player profile and
 
 ## 0.66.22
 Simplified first-time browser invitations with visible room codes and native share or complete-message clipboard fallback. Optional home-screen installation; existing identity and multiplayer unchanged. Hosting deployment and live device sharing verification pending.
+
+## 0.66.23
+Simplified settings and individual fixed-turn/lap finishing with final score snapshots, CPU continuation and version-isolated multiplayer replay. New room protocol 066eb. Hosting and Firestore rules deployment and physical-device testing pending.

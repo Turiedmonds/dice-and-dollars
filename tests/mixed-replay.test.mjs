@@ -37,7 +37,7 @@ class Element {
 }
 class Observer{observe(){}}
 const storage={getItem(){return null},setItem(){}}
-function client(code,count,autoEnd,turns,build){
+function client(code,count,autoEnd,turns,build,mode="rounds"){
  const elements={}
  const get=id=>elements[id]??=new Element()
  get('game').append(...['board','route','gamebar','assets','stats','portfolio','cpuPace','watchCpu'].map(get))
@@ -61,10 +61,10 @@ function client(code,count,autoEnd,turns,build){
  const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:'rounds',winRounds:turns}}
+ const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -72,6 +72,7 @@ function client(code,count,autoEnd,turns,build){
  async function move(){
   const s=g.state,q=s.auction
   assert(!s.players[session.actor].cpu)
+  if(session.cpuTail())return {cpuContinue:true}
   if(q?.mode==='blind'){
    const reveal='[0,"test"]'
    if(q.reveal)return {reveal}
@@ -90,8 +91,8 @@ function client(code,count,autoEnd,turns,build){
  }
  return {session,g,get,move,motion,toggle:()=>get('watchCpu').onclick()}
 }
-async function game(code,count,autoEnd,turns,build="066e6"){
- const create=()=>client(code,count,autoEnd,turns,build)
+async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
+ const create=()=>client(code,count,autoEnd,turns,build,mode)
  const a=create(),b=create(),history=[]
  // One viewer interrupts the first CPU roll, then opts back in.
  const watch=code==='DDDDDD29'
@@ -99,7 +100,7 @@ async function game(code,count,autoEnd,turns,build="066e6"){
  let resumed=false
  assert.equal(new Set(a.g.state.players.map(p=>p.colour)).size,count+2)
  while(!a.g.state.gameOver){
-  assert(history.length<turns*25)
+  assert(history.length<turns*(mode==="laps"?120:25))
   const cmd=await a.move()
   const t=a.session
   await t.restore()
@@ -130,7 +131,8 @@ async function game(code,count,autoEnd,turns,build="066e6"){
  assert.deepEqual(c.g.state,a.g.state)
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
- assert(a.g.state.players.every(p=>p.turns>=turns&&Number.isFinite(p.cash)))
+ assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
+ if(build==='066eb')assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 await game('ABCDEF23',4,false,10,'066e4')
@@ -144,6 +146,9 @@ await game('NEWGAME5',0,true,10,'066e8')
 await game('NEWGAME6',4,false,15,'066e9')
 await game('NEWGAME7',0,true,10,'066e9')
 await game('INVITE23',2,false,10,'066ea')
+await game('FINISH23',2,false,10,'066eb')
+await game('FINISH24',0,true,5,'066eb')
+await game('LAPS0002',1,true,5,'066eb','laps')
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
 
 // Local turns should pause on a human bid, cancel on exit, and restart from save.
@@ -289,7 +294,7 @@ for(const build of ['066e6','066e7','066e8']){
 
 // Exercise the actual Payday roll (new and old builds) and the visible repair
 // report. The old online room must never acquire the new replay state field.
-for(const build of ['066e8','066e9','066ea']){
+for(const build of ['066e8','066e9','066ea','066eb']){
  const {g,get,session}=client('REPAIR23',0,false,10,build)
  const s=g.state,p=s.players[0]
  s.turn=0;s.phase='roll';p.pos=29;p.cash=2000000;p.assets=[34,54]
@@ -299,7 +304,7 @@ for(const build of ['066e8','066e9','066ea']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea'].includes(build)){
+ if(['066e9','066ea','066eb'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -310,3 +315,70 @@ for(const build of ['066e8','066e9','066ea']){
   assert(!g.state.rules20)
  }
 }
+
+// The final lap stops on Payday, even on doubles with movement remaining.
+// Advance after the existing Payday Continue action rather than granting a
+// landing purchase/event or another turn. Retain the original rules for ea.
+for(const build of ['066ea','066eb']){
+ const {g,get,session}=client('LAPFIN23',0,false,40,build)
+ const s=g.state,p=s.players[0],q=s.players[1]
+ s.settings.winMode='laps';s.phase='roll';s.turn=0;s.opening.order=[0,1]
+ p.pos=29;p.laps=38;q.laps=38;p.cash=200000;session.random=()=>.9
+ const allText=n=>[n.textContent,...n.children.map(c=>c instanceof Element?allText(c):String(c))].join(' ')
+ g.render();g.roll([1,2])
+ assert.equal(p.laps,39)
+ assert(s.payday)
+ if(build==='066eb')assert.match(allText(get('detail')),/Final lap · 39 of 40/)
+ get('detail').querySelectorAll('button').find(b=>b.textContent==='Continue').gameAction()
+ // Force the next crossing to exercise an overrun and doubles.
+ get('detail').close();s.phase='roll';s.turn=0;s.doubles=0;p.pos=29;g.render()
+ g.roll([6,6])
+ assert.equal(p.laps,40)
+ assert(s.payday)
+ if(build==='066ea'){
+  assert(!p.finished);assert.notEqual(p.pos,0)
+  continue
+ }
+ assert.equal(p.pos,0);assert.equal(s.doubles,0);assert.equal(s.phase,'end')
+ assert.match(allText(get('detail')),/Final Payday · 40 laps completed/)
+ const balance=p.cash
+ get('detail').querySelectorAll('button').find(b=>b.textContent==='Continue').gameAction()
+ assert.equal(p.finished.cash,balance)
+ assert.equal(p.finished.netWorth,balance)
+ assert.equal(s.turn,1);assert(!s.gameOver)
+ const recorded=structuredClone(p.finished)
+ // Later contractual income/value changes cannot alter the recorded score.
+ p.cash+=1000000;assert.deepEqual(p.finished,recorded)
+ get('detail').close();s.phase='roll';q.pos=29;q.laps=39;q.cash=500000;g.render()
+ g.roll([2,3]);get('detail').querySelectorAll('button').find(b=>b.textContent==='Continue').gameAction()
+ assert(q.finished);assert(s.gameOver)
+ assert(q.finished.netWorth>p.finished.netWorth&&p.cash>q.cash)
+ assert.equal(s.gameOver.ranking[0],1)
+ assert.deepEqual(p.finished,recorded)
+}
+// CPU-only tail continues with a real human receipt owner, in deterministic
+// bounded chunks. The owner cannot perform an ordinary human action.
+{
+ const {g,session,get}=client('TAIL0001',1,false,40,'066eb')
+ const s=g.state;s.phase='roll';s.turn=2
+ for(const p of s.players.slice(0,2)){p.turns=40;p.finished={netWorth:p.cash,cash:p.cash,debt:0,assets:0,passive:0,laps:p.laps,turns:40}}
+ get('detail').close();g.render();session.base=structuredClone(s)
+ assert(session.cpuTail())
+ await assert.rejects(session.execute([[0,[]]]),/Computer turns continue automatically/)
+ const cmd={cpuContinue:true}
+ const result=await session.execute(cmd)
+ assert.equal(result.actor,0)
+ assert(s.players[2].turns>0)
+ assert(!s.gameOver,'CPU chunk should yield before 40 turns')
+ assert(session.cpuTail())
+ const expected=structuredClone(s)
+ await session.restore();await session.execute(cmd)
+ assert.deepEqual(g.state,expected,'Deterministic CPU continuation')
+ await assert.rejects(session.execute({cpuContinue:true,other:true}),/Action rejected/)
+}
+// Settings use one mode selector, with saved setting IDs retained.
+assert(!source.includes('function applyPreset'))
+const html=read('index.html')
+assert(!html.includes('id="familyPreset"'))
+assert.equal([...html.matchAll(/name="win-choice" value=/g)].length,4)
+assert.match(html,/#prefs #winMode\{display:none!important\}/)

@@ -229,7 +229,7 @@ export function openOnline(g, mode, autoCode = '') {
     }
     if (mode === "host")
       body.append(
-        control("Settings and presets", () => $("prefs").showModal()),
+        control("Game settings", () => $("prefs").showModal()),
         el("p", "Choose the rules before creating your room."),
       );
   } else
@@ -285,7 +285,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>r.build!=="066ea"||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -321,8 +321,8 @@ export function openOnline(g, mode, autoCode = '') {
       el(
         "p",
         (x.winMode === "rounds"
-          ? x.winRounds + " turns per player"
-          : x.winMode === "laps" ? x.winRounds + " laps per player"
+          ? x.winRounds + " turns per player · highest net worth wins"
+          : x.winMode === "laps" ? x.winRounds + " laps per player · highest net worth wins"
           : x.winMode === "classic"
             ? "Last solvent player"
             : "Financial freedom") +
@@ -350,7 +350,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -437,8 +437,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ea-live2");
-          requireValid(api.build === "066ea", "Update the app.");
+          api = await import("./firebase-online.js?v=066eb-live1");
+          requireValid(api.build === "066eb", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -580,6 +580,7 @@ class Session {
   }
   destroy() {
     this.dead = true;
+    clearTimeout(this.cpuTailTimer);
     clearTimeout(this.nudgeTimer);
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
@@ -627,12 +628,12 @@ class Session {
     this.pendingNudge=null;
     const time=v.updated?.toMillis();
     if(!time||Date.now()-time>=30000||time===this.lastNudge||v.rev!==this.rev||
-       v.to!==this.uid||!this.mine||this.r.status!=="playing")return;
+       v.to!==this.uid||!this.mine||this.cpuTail()||this.r.status!=="playing")return;
     this.lastNudge=time;
     this.showNotice(nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
   }
   async sendNudge(){
-    if(this.dead||this.mine||this.r?.status!=="playing"||this.updating||this.writing||
+    if(this.dead||this.mine||this.cpuTail()||this.r?.status!=="playing"||this.updating||this.writing||
        this.awaiting||this.disconnected||this.sendingNudge||Date.now()<(this.nudgeUntil||0))return;
     this.sendingNudge=true;
     const target=this.r.actor,rev=this.rev;
@@ -666,7 +667,7 @@ class Session {
     const mode=this.follow?"Browse board":"Follow player";
     const names=[mode];
     row.append(helpControl(mode,()=>this.toggleFollow(!this.follow)));
-    if(!this.mine&&this.r?.status==="playing"){
+    if(!this.mine&&!this.cpuTail()&&this.r?.status==="playing"){
       const b=helpControl("Nudge player",()=>this.sendNudge());
       b.dataset.nudge="1";
       row.append(b);
@@ -700,7 +701,7 @@ class Session {
     const warning=/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
     const label=this.failed?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
     // Keep hovered/focused controls mounted during the periodic room check.
-    const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen]);
+    const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen,this.cpuTail()]);
     if(this.statusKey!==key){
       this.statusKey=key;
       const info=control(label,()=>this.diagnostics());
@@ -709,7 +710,7 @@ class Session {
         ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
         control("Reconnect",this.reconnect),control("Exit",this.exit)
       );
-      this.bar.classList.toggle("yours",this.mine&&!this.disconnected);
+      this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
     this.updateNudgeButtons();
     if (this.lastActor !== this.actor) {
@@ -863,6 +864,7 @@ class Session {
       p = s.players[this.actor],
       name = p.name;
     if (s.gameOver) return "Game finished";
+    if(this.cpuTail())return s.players[s.auction?.bidder??s.turn].name+" is playing · automatic";
     if (this.animating) return name + " is rolling the dice";
     if (this.chain.length)
       return this.mine
@@ -941,7 +943,7 @@ class Session {
   display() {
     if (this.dead) return;
     const d = detail(),
-      watch = !this.mine || this.writing || this.updating || this.awaiting;
+      watch = !this.mine || this.writing || this.updating || this.awaiting || this.cpuTail();
     if (d.open) this.subject = d.querySelector("h2")?.textContent || "Approval";
     if (watch && !this.s.gameOver) {
       if (!this.mine && !this.writing && !this.updating && !this.awaiting && !this.s.auction && this.g.requiredDecision() && d.open) this.localCard = {rev:this.rev, card:d.cloneNode(true)};
@@ -1046,7 +1048,7 @@ class Session {
     if(changed)this.notice?.remove();
     this.confirmed = structuredClone(this.s);
     try {
-      const lead = this.s.players[this.actor];
+      const lead = this.s.players[this.cpuTail()?this.s.turn:this.actor];
       const saved = {
         code: this.code,
         revision: this.rev,
@@ -1064,6 +1066,10 @@ class Session {
     this.display();
     this.receiveNudge();
     this.scheduleView();this.showLiveView();
+    if(this.cpuTail()&&this.mine&&!this.dead&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine){
+      clearTimeout(this.cpuTailTimer);
+      this.cpuTailTimer=setTimeout(()=>{if(this.cpuTail()&&this.mine&&!this.dead&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine)this.write({cpuContinue:true})},40);
+    }
   }
   async restore() {
     detail().close();
@@ -1136,8 +1142,16 @@ class Session {
     this.rev = m.rev;
     this.path = [];
   }
+  cpuTail() {
+    return !!this.s?.rules23 && ['rounds','laps'].includes(this.s.settings?.winMode) && !this.s.gameOver && !!this.s.players[this.s.auction?.bidder??this.s.turn]?.cpu && !this.chain.length;
+  }
   async execute(cmd,live=false) {
     this.resetSeed();
+    if(cmd?.cpuContinue===true){
+      requireValid(Object.keys(cmd).length===1&&this.cpuTail());
+      return this.afterComputers({actor:this.s.auction?.bidder??this.s.turn},live);
+    }
+    requireValid(!this.cpuTail(),"Computer turns continue automatically.");
     if (this.s.auction?.mode === "blind") return this.afterComputers(await this.sealed(cmd),live);
     requireValid(Array.isArray(cmd) && cmd.length > 0 && cmd.length <= 64);
     let result;
@@ -1157,6 +1171,7 @@ class Session {
     const {chooseCpuAction}=await import("./cpu-player.mjs?v=1");
     let steps=0;
     while (!this.s.gameOver && this.s.players[result.actor]?.cpu) {
+      if(this.s.rules23&&['rounds','laps'].includes(this.s.settings?.winMode)&&steps>=64)return {actor:this.actor};
       requireValid(++steps<=256,"Computer turn exceeded its action limit.");
       const q=this.s.auction;
       if(q?.mode==="blind"){
@@ -1270,6 +1285,7 @@ class Session {
       !this.animating &&
       this.mine &&
       !this.s.gameOver &&
+      !this.cpuTail() &&
       !this.disconnected &&
       navigator.onLine
     );

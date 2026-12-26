@@ -16,7 +16,7 @@ for(let count=0;count<=4;count++){
  user='host'
  const code=await api.create({name:'host',colour:0},{cpuCount:count})
  assert.equal(room.settings.cpuCount,count)
- assert.equal(room.build,'066ea')
+ assert.equal(room.build,'066eb')
  assert.deepEqual(room.approved,['host'])
  for(let i=1;i<6-count;i++){
   user='guest'+i

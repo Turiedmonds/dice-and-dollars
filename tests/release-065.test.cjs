@@ -85,15 +85,15 @@ assert(!voting.gameOver,'one vote does not finish game');
 assert(vote(voting,voting.players[1]),'second player votes');
 assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
 
-assert(html.includes('online.js?v=066ea'),'HTML loads new protocol');
-assert(read('online.js').includes('firebase-online.js?v=066ea'),'online client loads matching adapter');
-assert(read('firebase-online.js').includes('build = "066ea"'),'adapter build matches');
-assert(read('firestore.rules').includes("'066ea'"),'rules support the new build');
+assert(html.includes('online.js?v=066eb'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=066eb'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "066eb"'),'adapter build matches');
+assert(read('firestore.rules').includes("'066eb'"),'rules support the new build');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-dd') && html.includes('id="ddred"') && !html.includes('ivboard'), 'Board uses the menu artwork');
-assert(read('sw.js').includes('066ea-r2'),'offline cache has changed');
+assert(read('sw.js').includes('066eb-r1'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
@@ -115,7 +115,7 @@ try {
   assert.equal(read(path.join(bundle,'index.html')),html);
   for (const icon of ['apple-touch-icon.png','icon-192.png','icon-512.png'])
     assert.deepEqual(fs.readFileSync(path.join(bundle,icon)),fs.readFileSync(icon));
-  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066ea','online.js?v=stale'));
+  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066eb','online.js?v=stale'));
   const mixed = prepare();
   assert.notEqual(mixed.status, 0);
   assert.match(mixed.stderr,/Version mismatch in index/);
@@ -130,17 +130,18 @@ for(let i=0;i<6;i++)for(const worth of [0,50000,1000000,10000000])for(const cash
  const p={offence:i,worth,cash};const fee=court.releaseFee(p),o=court.offence(p),paid=court.payCourtFee(p,fee);
  assert(fee>=o[1]&&fee<=o[2]);assert(paid<=cash*.25);assert.equal(p.cash,cash-paid);assert.equal(p.courtBalance+paid,fee);
 }
-const auction=Function('s',source('function auctionChance(a)','function startAuction(mode)')+'return auctionChance;');
+const auction=Function('s',source('function playingSeat(p)','function scoreWorth(p)')+source('function auctionChance(a)','function startAuction(mode)')+'return auctionChance;');
 const a={id:1,price:100000};const p=cash=>({cash});
 assert.equal(auction({purchaseVisits:{},players:[p(100000),p(100000)]})(a),0);
 assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(49000)]})(a),0);
 assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(62000)]})(a),50);
 assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(75000)]})(a),100);
 assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),{cash:100000,prison:0}]})(a),0);
+assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),{cash:100000,finished:{netWorth:100000}}]})(a),0);
 const lifestyle=Function('s','portion','assetIncome','assetCost','board',source('function lifestyleCost(','function sidePay(')+'return lifestyleCost;')({},(s,p,id,v)=>v,()=>100000,()=>20000,[{}]);
 for(const income of [0,50000,200000,500000,1000000]){const p={assets:[0]};assert(lifestyle(p,'modest',income)<lifestyle(p,'standard',income));assert(lifestyle(p,'standard',income)<lifestyle(p,'comfortable',income));}
 assert(!/[\u2013\u2014]/.test(html+read('online.js')+read('firebase-online.js')),'No long dashes in live game source');
-console.log('Court penalty cases: 96; auction eligibility cases: 5; lifestyle income cases: 5.');
+console.log('Court penalty cases: 96; auction eligibility cases: 6; lifestyle income cases: 5.');
 
 assert(html.includes("dd-e1-refresh-room") && html.includes("dd-e1-refresh-local"), "Refresh recovery paths");
 assert(read('online.js').includes('connectButton.click()') && read('online.js').includes('this.reconnect ='), "Automatic room reconnect controls");
@@ -165,5 +166,5 @@ for(const regionalRoute of [undefined,true,'compass']){
  }
  assert.equal(cells.size,60);
 }
-assert(html.includes('Version 0.66.22'));
+assert(html.includes('Version 0.66.23'));
 assert(html.includes('id="cpuOptions"'));

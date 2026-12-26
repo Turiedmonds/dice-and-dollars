@@ -1,3 +1,6 @@
+## 0.66.23
+Remove the overlapping presets, retain the four existing mode IDs and separate career earnings. Expose a plain-language winning condition, mode-specific game length and collapsible doubles controls. For fixed games, snapshot net worth at individual completion (lap: after final Payday; turn: after end-turn project progress), exclude finished seats from actions and preserve their existing property and contractual obligations without changing the recorded score. Do not force sale of their holdings just because they finish. No voluntary finish vote once a score exists. Protect previous replay with rules23/066eb. CPUs continue in bounded deterministic chunks when no human action remains.
+
 ## 0.66.22
 Keep shared invitations simple: one link and visible room code, no download, account, QR code or separate invitation service. Direct links show the existing join form with the room already selected; no automatic joining or gameplay changes. Preserve the normal manual code, lobby approval, profile and recovery paths.
 

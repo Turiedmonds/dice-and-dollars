@@ -1,3 +1,6 @@
+## 0.66.23 · How to win
+Choose one mode: last player standing, highest net worth after fixed turns, highest net worth after fixed laps, or financial freedom. Career earnings and doubles rules are separate settings. New fixed games stop each player individually at their target. The final lap ends on Payday after normal income, charges and repayments; no extra squares or doubles roll. Fixed turns count a complete turn including any doubles, then record the score. Finished players watch; their score is frozen even if later property values or existing contract balances change. Existing assets and obligations stay in the simulated economy and voluntary new deals with finished players are unavailable. When all surviving players finish, highest recorded net worth wins; equal scores share victory. The existing last-survivor ending still applies. Existing saved games keep their prior rules.
+
 ## 0.66.22 · First-time invitation
 Select Invite friends to send one message containing the link and room code. A guest can open the link straight in their browser, enter their name and character, and press Join game. Installing the game on the home screen is optional. Approvals, readiness, manual joining and reconnecting work as before.
 

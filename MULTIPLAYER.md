@@ -1,3 +1,6 @@
+## 0.66.23
+New build 066eb retains 066ea lobby approval and 066e9 economics, adding rules23 fixed-mode finish state. Store each player's finished record in deterministic reconstructed state; do not mutate it later. Final lap stops at Payday; the existing Continue action completes the turn. Finished seats are never auction bidders or voluntary decision recipients. When a CPU sequence exceeds 64 steps in a new fixed game, Session returns the originating human as receipt owner; a confirmed CPU state permits only the automatic cpuContinue command, not human-indexed controls. Each continuation uses the normal revision seed, actor/revision transaction and replay path. Earlier rooms retain old behavior and approval requirements. A disconnected receipt owner must reconnect to resume automatic CPU play, same as other online actor recovery. Deploy Firestore rules and Hosting together; no new collection or permission scope.
+
 ## 0.66.22
 Presentation-only invitation improvement. The browser invite carries the existing room code in its URL and share text; clipboard fallback copies both. Direct links show a prefilled join form without any installation step. Existing anonymous identity, room approval, ready state and replay remain unchanged. Build 066ea, client 066ea-live2, cache 066ea-r2. No new Firebase rules.
 

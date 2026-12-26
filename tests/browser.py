@@ -68,7 +68,7 @@ def start(page,count,fixture='',family=False):
    p.get_by_placeholder('8-character room code').fill(code)
    p.evaluate("i=>{let s=document.querySelector('#onlineRoom select');s.value=i;s.dispatchEvent(new Event('change'))}",i)
   if family and not i:
-   click(p,'Settings and presets');p.locator('#familyPreset').click();p.locator('#animations').uncheck();click(p,'Done')
+   click(p,'Game settings');p.locator('input[name=win-choice][value=rounds]').check();p.locator('#careerMode').uncheck();p.locator('#animations').uncheck();p.evaluate("()=>{const length=document.getElementById('winRounds');length.value='20';length.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('allDoublesOff').click()}");click(p,'Done')
   click(p,'Join room' if i else 'Create room')
   click(p,"I'm ready to play")
   if not i:code=p.locator('#onlineRoom h2').inner_text()
