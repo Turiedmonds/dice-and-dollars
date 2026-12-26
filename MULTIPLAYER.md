@@ -1,3 +1,6 @@
+## 0.66.22
+Presentation-only invitation improvement. The browser invite carries the existing room code in its URL and share text; clipboard fallback copies both. Direct links show a prefilled join form without any installation step. Existing anonymous identity, room approval, ready state and replay remain unchanged. Build 066ea, client 066ea-live2, cache 066ea-r2. No new Firebase rules.
+
 ## 0.66.21
 Room build 066ea adds a lobby-only approved list. The host starts approved; join does not grant approval. Only the host may append one current member; removal also clears that member's approval; the server requires all members approved and ready before start. Legacy 066e3–066e9 rooms remain supported without retroactive approval. Join links carry only the room code and amending the URL does not bypass Firebase authority. Opening setup, actor handoff, RNG, damage and regional finance use the same replay flags as 066e9. Browser-local recent rooms and profile are not credentials. A different browser or installed PWA identity may need to join separately while the lobby is open. Client 066ea-live1, cache 066ea-r1. Deploy Hosting and rules together.
 

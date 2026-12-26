@@ -87,6 +87,24 @@ async function copyInvite(value,field,msg) {
   try { await navigator.clipboard.writeText(value);msg.textContent="Invite link copied."; }
   catch { field.focus();field.select();msg.textContent="Copy the selected invite link."; }
 }
+// Keep the room code visible in the shared message as a manual fallback.
+function invitation(code,link) {
+  return {title:"Dice & Dollars",text:"Join my Dice & Dollars game! Room code: "+code+". Open the link in your browser, no download needed.",url:link};
+}
+async function shareInvitation(code,link,field,msg) {
+  const share=invitation(code,link);
+  if(typeof navigator.share==="function"){
+    try { await navigator.share(share);return; }
+    catch(e){if(e.name==="AbortError")return;}
+  }
+  try {
+    await navigator.clipboard.writeText(share.text+"\n"+share.url);
+    msg.textContent="Invitation copied. Paste it into a message to your friends.";
+  } catch {
+    field.focus();field.select();
+    msg.textContent="Copy the selected invite link and send it to your friends.";
+  }
+}
 export function openOnline(g, mode, autoCode = '') {
   const { el, pc, careers, skinTones } = g;
   const dialog = el("dialog"),
@@ -126,25 +144,30 @@ export function openOnline(g, mode, autoCode = '') {
   let backdrop = false;
   dialog.onpointerdown = e => { backdrop = outside(e); };
   dialog.onclick = e => { if (backdrop && outside(e)) exit(); backdrop = false; };
-  dialog.showModal();
   const name = el("input"),
     room = el("input");
-  name.placeholder = "Player name";
+  const invited=mode==="join"&&!!roomCode(autoCode);
+  name.placeholder = invited ? "Your name" : "Player name";
+  name.autocomplete = "nickname";
+  name.setAttribute("aria-label","Your name");
   name.maxLength = 32;
   room.placeholder = "Room code or invite link";
   room.maxLength = 2048;
   room.autocapitalize = "characters";
   room.value = roomCode(autoCode) || (mode === "resume" ? recentRooms()[0]?.code || "" : "");
+  room.readOnly=invited;
+  room.setAttribute("aria-label","Room code or invite link");
   body.append(
     el(
       "h2",
       mode === "host"
         ? "Host online game"
         : mode === "join"
-          ? "Join online game"
+          ? (invited ? "Join Dice & Dollars" : "Join online game")
           : "Resume online game",
     ),
   );
+  if(invited)body.append(el("p","You’ve been invited to play. Enter your name and choose your character."),el("small","Room code"));
   if (mode !== "host") body.append(room);
   if (mode === "resume") {
     const recent=recentRooms();
@@ -171,7 +194,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   if (mode !== "resume") {
     const portrait = el('div', '', 'online-character-preview');
-    body.append(portrait,name);
+    if(invited)body.append(name,portrait);else body.append(portrait,name);
     field(
       "colour",
       "Player colour",
@@ -282,18 +305,12 @@ export function openOnline(g, mode, autoCode = '') {
     linkField.value=link;linkField.readOnly=true;linkField.setAttribute("aria-label","Invite link");
     const copy=()=>copyInvite(link,linkField,msg);
     body.replaceChildren(
-      el("small","INVITE FRIENDS"),
+      el("small","ROOM CODE"),
       el("h2",code),
-      control("Invite friends",async()=>{
-        if(typeof navigator.share==="function"){
-          try { await navigator.share({title:"Dice & Dollars",text:"Join my Dice & Dollars game!",url:link});return; }
-          catch(e){if(e.name==="AbortError")return;}
-        }
-        await copy();
-      }),
+      control("Invite friends",()=>shareInvitation(code,link,linkField,msg)),
       control("Copy invite link",copy),
       linkField,
-      el("small","Friends can open the link or enter this room code."),
+      el("small","Friends can open the link in their browser. No download needed."),
       control("Copy code",async()=>{
         try { await navigator.clipboard.writeText(code);msg.textContent="Code copied."; }
         catch { msg.textContent="Select and copy the room code above."; }
@@ -400,7 +417,7 @@ export function openOnline(g, mode, autoCode = '') {
       mode === "host"
         ? "Create room"
         : mode === "join"
-          ? "Join room"
+          ? (invited ? "Join game" : "Join room")
           : "Reconnect",
       () =>
         run(async () => {
@@ -420,7 +437,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ea-live1");
+          api = await import("./firebase-online.js?v=066ea-live2");
           requireValid(api.build === "066ea", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -443,6 +460,8 @@ export function openOnline(g, mode, autoCode = '') {
         }),
     );
   body.append(connectButton);
+  if(invited)body.append(el("small","No installation needed. You can add the game to your home screen later if you want."));
+  dialog.showModal();
   if(mode === "resume" && autoCode) connectButton.click();
 }
 

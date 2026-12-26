@@ -3,7 +3,18 @@ import assert from 'node:assert/strict'
 const storage=new Map()
 const localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
 const source=readFileSync('online.js','utf8').replace('export function openOnline','function openOnline')
-const {roomCode,inviteLink,recentRooms,rememberRoom,rememberProfile,restoreProfile,copyInvite}=Function('localStorage','navigator',source+';return {roomCode,inviteLink,recentRooms,rememberRoom,rememberProfile,restoreProfile,copyInvite}')(localStorage,{clipboard:{writeText:async()=>{throw Error('unavailable')}}})
+const navigator={clipboard:{writeText:async()=>{throw Error('unavailable')}}}
+class Element {
+ constructor(tag,text=''){this.tag=tag;this.textContent=text;this.children=[];this.style={}}
+ append(...nodes){this.children.push(...nodes)}
+ replaceChildren(...nodes){this.children=nodes}
+ setAttribute(k,v){this[k]=v}
+ addEventListener(){}
+ get options(){return this.children}
+ showModal(){this.open=true;assert(this.children[0].children.some(n=>['Join game','Join room'].includes(n.textContent)))}
+}
+const document={body:new Element('body'),createElement:tag=>new Element(tag)}
+const {roomCode,inviteLink,recentRooms,rememberRoom,rememberProfile,restoreProfile,copyInvite,shareInvitation,openOnline}=Function('localStorage','navigator','document',source+';return {roomCode,inviteLink,recentRooms,rememberRoom,rememberProfile,restoreProfile,copyInvite,shareInvitation,openOnline}')(localStorage,navigator,document)
 assert.equal(roomCode('  abcdef23 '),'ABCDEF23')
 assert.equal(roomCode('https://dice-and-dollars.web.app/?join=ABCDEF23'),'ABCDEF23')
 for(const bad of ['','123','ABCDEFGI','https://dice-and-dollars.web.app/','<script>'])assert.equal(roomCode(bad),'')
@@ -34,3 +45,55 @@ assert.match(html,/new URLSearchParams\(location.search\).get\('join'\)/)
 assert.match(html,/openOnline\(onlineAPI,'join',invite\)/)
 assert.match(source,/navigator.share\(/)
 assert.match(source,/\!all,/)
+
+// Full invitation message contains the ordinary browser link and visible code.
+const link=inviteLink('ABCDEF23','https://dice-and-dollars.web.app/')
+let copied,shared
+navigator.clipboard.writeText=async value=>{copied=value}
+navigator.share=async value=>{shared=value}
+await shareInvitation('ABCDEF23',link,field,msg)
+assert.equal(shared.url,link)
+assert.match(shared.text,/Room code: ABCDEF23/)
+assert.match(shared.text,/no download needed/)
+assert.equal(copied,undefined)
+navigator.share=async()=>{throw Object.assign(Error('cancelled'),{name:'AbortError'})}
+await shareInvitation('ABCDEF23',link,field,msg)
+assert.equal(copied,undefined)
+navigator.share=async()=>{throw Error('not supported')}
+await shareInvitation('ABCDEF23',link,field,msg)
+assert(copied.includes('Room code: ABCDEF23')&&copied.endsWith(link))
+assert.match(msg.textContent,/Invitation copied/)
+delete navigator.share
+copied=undefined
+await shareInvitation('ABCDEF23',link,field,msg)
+assert(copied.includes(link))
+navigator.clipboard.writeText=async()=>{throw Error('unavailable')}
+field.selected=false
+await shareInvitation('ABCDEF23',link,field,msg)
+assert(field.selected)
+assert.match(msg.textContent,/selected invite link/)
+await copyInvite(link,field,msg)
+assert.match(msg.textContent,/selected invite link/)
+// First visit with empty storage: a valid invite opens a complete join form
+// without a user account, download step or manual room input.
+storage.clear()
+const g={el:(tag,text)=>new Element(tag,text),careers:['Teacher','Doctor'],skinTones:[['Light'],['Medium'],['Dark']],figure:()=>new Element('figure')}
+openOnline(g,'join','ABCDEF23')
+const invited=document.body.children.at(-1)
+const form=invited.children[0].children
+assert(invited.open)
+assert.equal(form[0].textContent,'Join Dice & Dollars')
+const room=form.find(n=>n['aria-label']==='Room code or invite link')
+assert.equal(room.value,'ABCDEF23')
+assert.equal(room.readOnly,true)
+assert(form.some(n=>n['aria-label']==='Your name'))
+assert(form.some(n=>n.textContent==='Join game'))
+assert(form.some(n=>n.textContent.includes('No installation needed')))
+openOnline(g,'join')
+const manual=document.body.children.at(-1).children[0].children
+assert.equal(manual.find(n=>n['aria-label']==='Room code or invite link').readOnly,false)
+assert.equal(manual[0].textContent,'Join online game')
+assert(manual.some(n=>n.textContent==='Join room'))
+const manifest=JSON.parse(readFileSync('manifest.webmanifest','utf8'))
+assert.equal(manifest.start_url,'./')
+assert.equal(manifest.display,'standalone')

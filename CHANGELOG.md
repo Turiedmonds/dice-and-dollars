@@ -1,3 +1,8 @@
+## 0.66.22
+- Invite friends sends a ready-to-share message with the browser link and visible room code. Without device sharing, copy the complete invitation; the separate Copy invite link and Copy code controls remain.
+- First-time invite recipients see a clear Join Dice & Dollars form with the code filled in, name and existing character choices. No installation or sign-up required; home-screen installation stays optional.
+- No gameplay, room protocol, security rules, save keys or manifest changes. Keep build 066ea; client 066ea-live2 and cache 066ea-r2.
+
 ## 0.66.21
 - Host lobby: Invite friends uses the device share sheet when available; Copy invite link and Copy code remain available. Links open the join form with the room already selected; pasted invite links also work. No QR code.
 - Remember the last confirmed player profile and six recent rooms on the current browser. Rejoin last game and recent game buttons reconnect using the existing anonymous identity. If a preferred colour is occupied, choose an unused colour in the join transaction.

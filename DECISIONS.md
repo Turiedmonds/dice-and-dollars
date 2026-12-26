@@ -1,3 +1,6 @@
+## 0.66.22
+Keep shared invitations simple: one link and visible room code, no download, account, QR code or separate invitation service. Direct links show the existing join form with the room already selected; no automatic joining or gameplay changes. Preserve the normal manual code, lobby approval, profile and recovery paths.
+
 ## 0.66.21
 Use short links with the existing room code; no separate invitation service, QR code or account system. The native share sheet is optional and clipboard/manual copy provides a fallback. Remember confirmed character details and a bounded recent-room list locally. Host approval applies to all new guests in 066ea rooms, not existing rooms; it is server-validated and independent of ready status. Preserve gameplay rules20, prior saves and previous online replay. No invitation metadata enters the move log.
 

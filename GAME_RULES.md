@@ -1,3 +1,6 @@
+## 0.66.22 · First-time invitation
+Select Invite friends to send one message containing the link and room code. A guest can open the link straight in their browser, enter their name and character, and press Join game. Installing the game on the home screen is optional. Approvals, readiness, manual joining and reconnecting work as before.
+
 ## 0.66.21 · Inviting players
 Host an online game and select Invite friends or Copy invite link. Friends open the link, confirm their name and character and join; manual room codes also work. In new rooms, the host approves guests and everyone confirms readiness before starting. A taken colour automatically changes to an available one. Resume online game offers Rejoin last game and recent games using the original browser identity. No gameplay changes or new account needed.
 

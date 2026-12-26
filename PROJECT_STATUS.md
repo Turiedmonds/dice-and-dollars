@@ -12,3 +12,6 @@ Owner enabled Pages and confirmed Safari board, movement, doubles, player switch
 
 ## 0.66.21
 Invitation links, native sharing and copy fallback, preferred player profile and recent-game rejoin. Host approval for new rooms; existing game replay remains compatible. No QR code yet. Update requires Hosting and Firestore rule deployment. Device sharing and live Firebase verification pending.
+
+## 0.66.22
+Simplified first-time browser invitations with visible room codes and native share or complete-message clipboard fallback. Optional home-screen installation; existing identity and multiplayer unchanged. Hosting deployment and live device sharing verification pending.
