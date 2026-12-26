@@ -434,7 +434,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066eb-live2");
+          api = await import("./firebase-online.js?v=066eb-live3");
           requireValid(api.build === "066eb", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -845,6 +845,7 @@ class Session {
         this.g.setAlerts(!this.g.alertsEnabled);
         this.diagnostics();
       }),
+      this.g.bellControls(),
       control("Close", () => d.close()),
     );
     if (!d.open) d.showModal();

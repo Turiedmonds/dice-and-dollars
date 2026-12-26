@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+Turn, decision and nudge alerts ring twice alongside longer vibration pulses. Added Bell volume and Test sound.
+
 ## 0.66.24 · Multiplayer and alerts
 Added device alerts for turns, bids, approvals and nudges. Removed lobby and game polling, skipped redundant live updates, added recovery backoff and reused confirmed history on same-page reconnect.
 

@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+Hosting only. Protocol 066eb, client 066eb-live3, cache 066eb-r3. Keep bellControls outside the replay surface. The device stores bell level separately from the master switch.
+
 ## 0.66.24 · Multiplayer and alerts
 Main only. Hosting-only deployment. Client 066eb-live2, cache 066eb-r2, unchanged rules and protocol. Keep alerts outside replay and the action list. Test changes in actor, auction bidder, pending approvals and nudge timestamps. Do not reintroduce idle room polling. See MULTIPLAYER and TESTING.
 

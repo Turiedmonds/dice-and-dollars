@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+A successful vibration API response can be imperceptible. Request two pulses and play a synthesised double bell independently. Use 80% by default.
+
 ## 0.66.24 · Multiplayer and alerts
 Prefer vibration with a brief tone as fallback. Device preferences stay outside shared state. Trigger after confirmed handoffs, suppress historical replay, and keep centred nudge text when muted. No background push service.
 

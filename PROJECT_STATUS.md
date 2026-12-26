@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+Device bell volume and preview ready for Hosting deployment. Physical audio and vibration testing pending.
+
 ## 0.66.24 · Multiplayer and alerts
 Multiplayer efficiency and device alerts. Hosting bundle verified locally. Live deployment, device testing and usage measurement pending.
 

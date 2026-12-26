@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+Open Game settings or tap Connected during multiplayer. Adjust Bell volume and tap Test sound. Zero mutes the bell only. Turn alerts off to silence both sound and vibration.
+
 ## 0.66.24 · Multiplayer and alerts
 Turn, decision and nudge alerts default on. Change them under Game settings or tap the connection status during online play. Keep the game open and interact once to allow vibration or sound. Alerts never submit a move or change the rules.
 

@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+11 Node test files passed. Tested simultaneous vibration and bell requests, two strikes, device volume persistence, full volume, zero volume, and preview without vibration support. Hosting preparation and syntax checks passed. Verify audible level, vibration and slider layout on physical devices.
+
 ## 0.66.24 · Multiplayer and alerts
 11 Node test files passed, zero failures. Hosting preparation and JS syntax checks passed. New tests simulate device preferences, vibration, tone fallback, handoffs, auction reveal, retry delays and history isolation. Chromium executable unavailable. Verify actual vibration and sound on phones, offline recovery, room resume, two-device auctions and Firestore counts after deployment.
 

@@ -1,3 +1,6 @@
+## 0.66.25 · Bell alerts
+Alert playback and testing are local to the device. No additional Firestore activity or protocol change.
+
 ## 0.66.24 · Multiplayer and alerts
 Keep protocol 066eb. Use Firestore snapshot listeners instead of regular server reads. Recovery after disconnection or missing confirmation backs off from 3 to 60 seconds. Stop automatic recovery on quota failure. Reuse up to 2,000 confirmed moves in memory for the same room and identity. Reload still fetches history. Empty spectator panels need only clear an existing panel at that revision. Measure real usage after deployment.
 

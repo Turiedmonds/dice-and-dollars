@@ -4,16 +4,17 @@ const html=readFileSync('index.html','utf8')
 const online=readFileSync('online.js','utf8').replace('export function openOnline','function openOnline')
 const {Session,historyPage,rememberMove,moveCache}=Function(online+';return {Session,historyPage,rememberMove,moveCache}')()
 const storage=new Map(), prefs={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
+const levels=[]
 let vibrations=0,tones=0
 class AudioContext {
  state='running'
  createOscillator(){return {frequency:{},connect:g=>g,start(){tones++},stop(){}}}
- createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}}
+ createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(v){levels.push(v)},exponentialRampToValueAtTime(){}}}}
 }
 const device={vibrate(){vibrations++;return true}}
 function load(){
- const box={}
- return Function('localStorage','navigator','window','document','$',html.slice(html.indexOf('// Device preferences'),html.indexOf('function localAlert'))+';return {armAlerts,playAlert,promptKey,setAlerts,box: $("turnAlerts")}')(prefs,device,{AudioContext},{addEventListener(){}},()=>box)
+ const box={},el=()=>({append(...children){this.children=children}})
+ return Function('el','localStorage','navigator','window','document','$',html.slice(html.indexOf('// Device preferences'),html.indexOf('function localAlert'))+';return {bellControls,armAlerts,playAlert,promptKey,setAlerts,box: $("turnAlerts")}')(el,prefs,device,{AudioContext},{addEventListener(){}},()=>box)
 }
 const g=load()
 assert.equal(g.box.checked,true)
@@ -45,7 +46,21 @@ load().playAlert()
 assert.equal(vibrations,4)
 delete device.vibrate
 g.setAlerts(true)
-assert.equal(tones,1)
+assert.equal(tones,32)
+const [label,test]=g.bellControls().children
+const slider=label.children[1]
+assert.equal(slider.value,80)
+slider.value=100
+slider.oninput()
+await test.onclick()
+assert.equal(tones,40)
+assert.equal(levels.at(-8),.47)
+assert.equal(load().bellControls().children[0].children[1].value,100)
+slider.value=0
+slider.oninput()
+await test.onclick()
+assert.equal(tones,40)
+assert.equal(load().bellControls().children[0].children[1].value,0)
 assert.equal(load().box.checked,true)
 assert(!online.includes('setInterval('))
 let reads=0
