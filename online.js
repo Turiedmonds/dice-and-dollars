@@ -9,7 +9,7 @@ function errorText(e) {
   if (e.code === "permission-denied")
     return "Access denied. Check the room, original browser identity and Firebase rules. New players cannot join a started game.";
   if (e.code === "resource-exhausted")
-    return "Firebase quota reached. Leave and resume later.";
+    return "Firebase request limit reached. Pause play and resume this room later on the same browser.";
   return e.message || "Connection lost. Resume the room.";
 }
 function control(title, fn, disabled = false) {
@@ -119,8 +119,6 @@ export function openOnline(g, mode, autoCode = '') {
     api,
     code,
     stop,
-    recoveryTimer,
-    recoveryBusy = false,
     closed = false,
     pending = false,
     game,
@@ -128,7 +126,6 @@ export function openOnline(g, mode, autoCode = '') {
   function exit() {
     closed = true;
     stop?.();
-    clearInterval(recoveryTimer);
     game?.destroy();
     dialog.close();
     dialog.remove();
@@ -437,7 +434,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066eb-live1");
+          api = await import("./firebase-online.js?v=066eb-live2");
           requireValid(api.build === "066eb", "Update the app.");
           uid = await api.identity();
           if (closed) return;
@@ -449,14 +446,6 @@ export function openOnline(g, mode, autoCode = '') {
             if (game) game.fail(e);
             else msg.textContent = errorText(e);
           });
-          clearInterval(recoveryTimer);
-          recoveryTimer = setInterval(async () => {
-            if (closed || game || recoveryBusy || document.hidden || !navigator.onLine) return;
-            recoveryBusy = true;
-            try { const fresh = await api.refresh(code); if (!closed && !game && fresh.status !== "lobby") received(fresh); }
-            catch (e) { if (!closed && !game) msg.textContent = errorText(e); }
-            finally { recoveryBusy = false; }
-          }, 2500);
         }),
     );
   body.append(connectButton);
@@ -504,6 +493,23 @@ const hex = (b) =>
   );
 const digest = async (x) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)));
+// Reuse only immutable, confirmed moves from this page's last room.
+let recentMoves;
+function moveCache(uid,code){
+  if(recentMoves?.uid!==uid||recentMoves?.code!==code)
+    recentMoves={uid,code,moves:new Map()};
+  return recentMoves.moves;
+}
+function rememberMove(cache,m){
+  if(cache.size>=2000)cache.delete(cache.keys().next().value);
+  cache.set(m.rev,structuredClone(m));
+}
+async function historyPage(api,uid,code,from,until){
+  const cache=moveCache(uid,code),page=[];
+  for(let i=from+1;i<until&&page.length<100&&cache.has(i);i++)
+    page.push(structuredClone(cache.get(i)));
+  return page.length?page:api.history(code,from,until);
+}
 class Session {
   constructor(g, uid, code, api, exit, receiveRoom) {
     Object.assign(this, {
@@ -543,6 +549,15 @@ class Session {
     this.reconnect = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reconnect to recover the server-confirmed state?"))return; const code=this.code; this.exit(); openOnline(g,"resume",code); };
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
+    this.retryRecovery = () => {
+      if(this.dead||this.failed||this.recoveryTimer||document.hidden||!navigator.onLine)return;
+      const delay=this.retryDelay||3000;
+      this.retryDelay=Math.min(delay*2,60000);
+      this.recoveryTimer=setTimeout(()=>{
+        this.recoveryTimer=null;
+        if(!document.hidden&&navigator.onLine&&(this.disconnected||this.awaiting))this.back();
+      },delay);
+    };
     this.back = async () => {
       if (this.recovering || this.dead || this.failed || this.updating || this.writing) return;
       this.recovering = true;
@@ -553,13 +568,15 @@ class Session {
           else if (fresh.rev === this.rev && !this.awaiting) this.status(this.describe());
         }
       } catch (e) {
-        if (!this.dead) this.status(errorText(e));
-      } finally { this.recovering = false; }
+        if(this.dead)return;
+        if(e.code==="resource-exhausted"||e.code==="permission-denied")return this.fail(e);
+        this.offline();
+      } finally { this.recovering = false; if(this.disconnected||this.awaiting)this.retryRecovery(); }
     };
     window.addEventListener("online", this.back);
     g.connect(this);
     this.follow = true;
-    this.recoveryTimer = setInterval(() => { if (!document.hidden && navigator.onLine) this.back(); }, 2000);
+
     this.liveDialog = document.createElement("dialog");
     this.liveDialog.id="liveSpectator";
     document.body.append(this.liveDialog);
@@ -584,7 +601,7 @@ class Session {
     clearTimeout(this.nudgeTimer);
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
-    clearInterval(this.recoveryTimer);
+    clearTimeout(this.recoveryTimer);
     this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
@@ -621,6 +638,13 @@ class Session {
     }
     this.noticeTimer=setTimeout(()=>n.remove(),centered?8000:6000);
   }
+  alertOnHandoff(live){
+    const key=this.g.promptKey(this.confirmed,this.actor,this.chain.length);
+    const changed=this.prompt!==key;
+    this.prompt=key;
+    if(changed&&this.mine&&!this.cpuTail()&&this.r.status==="playing"&&
+       (live||this.rev===0)&&!(this.latestSeen>this.rev))this.g.playAlert();
+  }
   receiveNudge(){
     const v=this.pendingNudge;
     if(!v||this.dead||!this.confirmed||this.updating||this.writing||this.awaiting)return;
@@ -630,6 +654,12 @@ class Session {
     if(!time||Date.now()-time>=30000||time===this.lastNudge||v.rev!==this.rev||
        v.to!==this.uid||!this.mine||this.cpuTail()||this.r.status!=="playing")return;
     this.lastNudge=time;
+    const key=JSON.stringify([this.code,this.uid,time]);
+    try{
+      if(sessionStorage.getItem("dd-last-nudge")===key)return;
+      sessionStorage.setItem("dd-last-nudge",key);
+    }catch{}
+    this.g.playAlert?.();
     this.showNotice(nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
   }
   async sendNudge(){
@@ -698,9 +728,9 @@ class Session {
   }
   status(text) {
     if (this.dead) return;
-    const warning=/reconnect|lost|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
+    const warning=/reconnect|lost|limit|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
     const label=this.failed?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
-    // Keep hovered/focused controls mounted during the periodic room check.
+    // Keep focused controls mounted across repeated status updates.
     const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen,this.cpuTail()]);
     if(this.statusKey!==key){
       this.statusKey=key;
@@ -727,12 +757,12 @@ class Session {
     if(this.r)this.status(this.describe());
   }
   scheduleView() {
-    if(this.dead||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
+    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
     clearTimeout(this.viewTimer);
     this.viewTimer=setTimeout(()=>this.publishView(),180);
   }
   async publishView() {
-    if(this.dead||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
+    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
     if(this.viewBusy){this.viewDirty=true;return;}
     const d=detail();
     // Never publish sealed bids or private draft input.
@@ -750,6 +780,9 @@ class Session {
     };
     const rows=d.open&&!privateView?[...d.childNodes].map(walk).filter(Boolean):[];
     const view=JSON.stringify(rows);
+    // A new revision invalidates the previous panel automatically.
+    if(!rows.length&&!this.lastView?.startsWith(this.rev+":")&&
+       !(this.liveView?.rev===this.rev&&this.liveView.by===this.uid&&this.liveView.view!=="[]"))return;
     if(view.length>38000||this.lastView===this.rev+":"+view)return;
     this.viewBusy=true;const rev=this.rev;
     try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
@@ -808,12 +841,18 @@ class Session {
         "p",
         "Exit keeps your place. Resume on this browser using this code.",
       ),
+      control("Turn, decision and nudge alerts: "+(this.g.alertsEnabled?"On":"Off"),()=>{
+        this.g.setAlerts(!this.g.alertsEnabled);
+        this.diagnostics();
+      }),
       control("Close", () => d.close()),
     );
     if (!d.open) d.showModal();
   }
   offline() {
+    if(this.dead||this.failed)return;
     this.disconnected = true;
+    this.retryRecovery();
     this.status("Connection lost · reconnecting");
   }
   lock(text) {
@@ -853,7 +892,8 @@ class Session {
       () => {
         if (this.dead || !this.allowed() || rev !== this.rev) return;
         this.announced = kind !== "idle";
-        this.api.activity(this.code, rev, kind).catch(() => {});
+        if(this.lastHint===rev+":"+kind)return;
+        this.api.activity(this.code, rev, kind).then(()=>{this.lastHint=rev+":"+kind}).catch(()=>{});
       },
       kind === "idle" ? 100 : 1200,
     );
@@ -1000,6 +1040,10 @@ class Session {
       return;
     }
     if (r.rev < this.rev) return;
+    clearTimeout(this.recoveryTimer);
+    this.recoveryTimer=null;
+    if(!this.awaiting||r.rev>this.rev)this.retryDelay=0;
+    else this.retryRecovery();
     const live = !!this.r,
       changed = r.rev > this.rev;
     if (live && r.rev === this.rev) {
@@ -1025,18 +1069,20 @@ class Session {
       const single = this.rev + 1 === r.rev;
       while (this.rev + 1 < r.rev) {
         this.lock("Restoring move " + (this.rev + 1) + " of " + r.rev + "…");
-        const chunk = await this.api.history(this.code, this.rev, r.rev);
+        const chunk = await historyPage(this.api,this.uid,this.code,this.rev,r.rev);
         requireValid(chunk.length);
         this.replaying = true;
         for (const m of chunk) {
           if (this.dead) return;
           await this.apply(m);
+          rememberMove(moveCache(this.uid,this.code),m);
         }
         this.replaying = false;
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
       if (this.dead) return;
       await this.apply(r.last, live && single);
+      rememberMove(moveCache(this.uid,this.code),r.last);
       if (this.dead) return;
     }
     requireValid(
@@ -1064,6 +1110,7 @@ class Session {
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
     this.display();
+    this.alertOnHandoff(live);
     this.receiveNudge();
     this.scheduleView();this.showLiveView();
     if(this.cpuTail()&&this.mine&&!this.dead&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine){
@@ -1321,6 +1368,7 @@ class Session {
       this.unlock();
       this.writing = false;
       this.display();
+      if(e.code==="resource-exhausted")return this.fail(e);
       this.status(
         "Action rejected · " +
           errorText(e) +

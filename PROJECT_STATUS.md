@@ -1,3 +1,6 @@
+## 0.66.24 · Multiplayer and alerts
+Multiplayer efficiency and device alerts. Hosting bundle verified locally. Live deployment, device testing and usage measurement pending.
+
 # Dice & Dollars — project status
 13 December 2026 — planning baseline, no playable build yet.
 Owner: Turi. Private family gameplay; public source repository. Mobile-first PWA, remote multiplayer, optional shared display. Target initial playable release as soon as practical, not a guarantee of all advanced features today.

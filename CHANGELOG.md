@@ -1,3 +1,6 @@
+## 0.66.24 · Multiplayer and alerts
+Added device alerts for turns, bids, approvals and nudges. Removed lobby and game polling, skipped redundant live updates, added recovery backoff and reused confirmed history on same-page reconnect.
+
 ## 0.66.23
 - Remove Quick setup presets. Choose one winning condition with explanatory radio cards, a mode-specific length, live winning summary, separate career earnings and collapsible doubles rules. Hide native controls underneath custom selectors to prevent double pickers.
 - New fixed-lap games warn on the last lap, stop exactly at the final Payday even on doubles, settle that Payday and record final net worth. Fixed-turn games record it at the end of the target turn. Finished humans and computers watch, are skipped in play, and cannot take new actions, bids or voluntary multi-player decisions. The highest recorded score wins once remaining players finish; tied scores share victory.
