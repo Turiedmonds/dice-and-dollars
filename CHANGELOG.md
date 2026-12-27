@@ -1,3 +1,8 @@
+## 0.66.47 · Dismiss individual or all opportunities
+- Each optional opportunity has a maroon × on white. Dismiss all hides every opportunity currently listed; the Dismissed section allows individual restoration or Restore all. Future opportunity IDs still appear normally. The board's New opportunities count excludes dismissed items.
+- Works in the active turn panel and the read-only My opportunities panel while watching. Dismissals are saved locally per room/player seat or local player seat (reset for a new local game). They never remove an investment option, change gameplay, or affect another player.
+- Same protocol 066f3, client 066f3-live3/cache 066f3-r3. Hosting-only if 0.66.45 rules already deployed.
+
 ## 0.66.46 · Dismissible notifications and keyboard messaging
 - Nudge reminders, incoming chat notifications and temporary confirmations have a touch-sized × close control. They still expire automatically, and dismissal is local: chat unread counts, game decisions and history remain intact. Notices mounted above a modal are explicitly excluded from public live views and cloned decision previews.
 - Enter sends a message in Chat and Penny; Shift+Enter inserts a new line, and Spacebar continues to type spaces. Use the existing send button and validation; ignore held/repeated Enter, IME composition and modified keys.

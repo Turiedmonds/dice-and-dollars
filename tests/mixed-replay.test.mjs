@@ -13,7 +13,7 @@ class Element {
   this.children=[]
   this.dataset={}
   this.style={setProperty(){}}
-  this.classList={add(){},remove(){},toggle(){},contains:()=>false}
+  this.classList={add(){},remove(){},toggle:(cls,on)=>{if(cls==='op-dismissed'){this.className=(this.className||'').split(' ').filter(v=>v!==cls).concat(on?[cls]:[]).join(' ')}},contains:cls=>cls==='op-dismissed'&&(this.className||'').split(' ').includes(cls)}
   this.innerHTML=''
   this.textContent=''
   this.value=''
@@ -36,8 +36,8 @@ class Element {
  querySelector(selector){if(selector.startsWith('.'))return this.querySelectorAll('*').find(b=>b.className===selector.slice(1))||new Element();return this.querySelectorAll(selector)[0]||new Element()}
 }
 class Observer{observe(){}}
-const checkpoints=new Map();
-const storage={getItem(k){return k==="dd-online-checkpoints-v1"?checkpoints.get(k)||null:null},setItem(k,v){if(k==="dd-online-checkpoints-v1")checkpoints.set(k,v)}}
+const checkpoints=new Map(),opPrefs=new Map();
+const storage={getItem(k){return (k.startsWith('dd-e1-dismissed-ops-')||k.startsWith('dd-e1-read-ops-')?opPrefs:checkpoints).get(k)||null},setItem(k,v){if(k.startsWith('dd-e1-dismissed-ops-')||k.startsWith('dd-e1-read-ops-'))opPrefs.set(k,v);else if(k==="dd-online-checkpoints-v1")checkpoints.set(k,v)},removeItem(k){opPrefs.delete(k)}}
 function client(code,count,autoEnd,turns,build,mode="rounds"){
  const elements={}
  const get=id=>elements[id]??=new Element()
@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -815,10 +815,46 @@ await game('AUCTION45',2,false,5,'066f3','rounds')
  const extra=g.accommodationOpportunities(p).find(o=>o.asset===home.id);assert(extra?.id.startsWith('rental-first'))
  assert(!g.opportunities(p).some(o=>o.id.startsWith('rental')),'legacy action list stays unchanged')
  session.replaying=false
- g.opportunityPanel()
+ // Session.tap sets preview during the live canonical navigation callback.
+ session.preview=true;g.opportunityPanel();session.preview=false
  const firstRow=get('detail').querySelectorAll('button').find(b=>b.textContent.includes('Choose accommodation type'))
  assert(firstRow&&!firstRow.gameAction,'initial choice is presentation only')
- assert(!buttons().includes(firstRow));get('detail').close()
+ assert(!buttons().includes(firstRow))
+ const dialog=get('detail'),beforeDismiss=JSON.stringify(s),actions=buttons(),fieldOrder=fields()
+ const row=dialog.querySelectorAll('*').find(r=>r.children.includes(firstRow))
+ const close=row.children.find(b=>b.className==='op-dismiss-control')
+ const display=[...g.opportunities(p),...g.accommodationOpportunities(p)]
+ assert(close&&!close.gameAction)
+ close.onclick()
+ assert(row.classList.contains('op-dismissed'));assert(!row.hidden)
+ assert.deepEqual(buttons(),actions);assert.deepEqual(fields(),fieldOrder)
+ assert(g.dismissedOpportunityIds(g.opportunityDismissKey(p)).has(extra.id))
+ assert(JSON.parse(storage.getItem(g.opportunityDismissKey(p))).includes(extra.id),'preference survives refresh')
+ assert(!g.dismissedOpportunityIds(g.opportunityDismissKey(s.players[1])).has(extra.id))
+ assert.equal(JSON.stringify(s),beforeDismiss,'dismiss does not mutate game state')
+ dialog.querySelectorAll('button').find(b=>b.textContent==='Dismiss all').onclick()
+ assert.equal(g.opportunityLabel(p,display),'My opportunities (dismissed)')
+ assert.equal(dialog.querySelectorAll('*').filter(r=>r.classList.contains('op-dismissed')).length,display.length)
+ assert.deepEqual(buttons(),actions);assert.deepEqual(fields(),fieldOrder)
+ assert.equal(JSON.stringify(s),beforeDismiss)
+ dialog.close();g.opportunityPanel()
+ assert.equal(dialog.querySelectorAll('*').filter(r=>r.classList.contains('op-dismissed')).length,display.length,'dismissal survives reopening')
+ dialog.querySelectorAll('button').find(b=>b.textContent==='Restore').onclick()
+ assert.equal(dialog.querySelectorAll('*').filter(r=>r.classList.contains('op-dismissed')).length,display.length-1)
+ dialog.querySelectorAll('button').find(b=>b.textContent==='Restore all').onclick()
+ assert.equal(dialog.querySelectorAll('*').filter(r=>r.classList.contains('op-dismissed')).length,0)
+ assert.equal(g.dismissedOpportunityIds(g.opportunityDismissKey(p)).size,0)
+ dialog.close()
+ // A read-only watching panel supports the same dismiss/restore actions without recording a move.
+ const reader=get('reader');g.opportunityRows(reader,p,[],[extra],false)
+ reader.querySelectorAll('button').find(b=>b.textContent==='Dismiss all').onclick()
+ assert(g.dismissedOpportunityIds(g.opportunityDismissKey(p)).has(extra.id))
+ assert(reader.querySelectorAll('button').every(b=>!b.gameAction))
+ reader.querySelectorAll('button').find(b=>b.textContent==='Restore all').onclick()
+ assert.equal(g.dismissedOpportunityIds(g.opportunityDismissKey(p)).size,0)
+ assert.equal(JSON.stringify(s),beforeDismiss)
+ console.log('Individual/bulk opportunity dismissal, restore, reopen, seat isolation and unchanged recorded actions passed.')
+
  let browsed;session.allowed=()=>true;session.browseProperty=async(id,tab)=>{browsed=[id,tab]}
  await g.openAccommodationOpportunity(extra,p);assert.deepEqual(browsed,[home.id,'Management'])
  session.replaying=true

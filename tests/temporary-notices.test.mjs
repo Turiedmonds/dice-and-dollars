@@ -67,13 +67,13 @@ function fireTimer(){const [id,t]=timers.entries().next().value;timers.delete(id
  const text=t=>({nodeType:3,textContent:t})
  const node=(tag,className='',...childNodes)=>({nodeType:1,tagName:tag.toUpperCase(),className,childNodes,classList:{contains:k=>className.split(' ').includes(k)},getAttribute:()=>null})
  const heading=node('h2','',text('Public decision'))
- const detail={open:true,childNodes:[heading,node('div','chat-arrival dismissible-notice',text('Private sender notification')),node('div','room-notice reminder',text('Local nudge'))],querySelector:()=>({textContent:'Public decision'})}
+ const detail={open:true,childNodes:[heading,node('div','chat-arrival dismissible-notice',text('Private sender notification')),node('div','room-notice reminder',text('Local nudge')),node('section','oprow op-dismissed',text('Dismissed private opportunity')),node('div','op-dismiss-toolbar',text('Dismiss all')),node('details','dismissed-opportunities',text('Restore all')),node('button','op-dismiss-control',text('Private dismiss'))],querySelector:()=>({textContent:'Public decision'})}
  doc.getElementById=()=>detail;doc.hidden=false
  const {Session}=Function('document',online+';return {Session}')(doc)
  let published
  const session=Object.assign(Object.create(Session.prototype),{g:{state:{}},uid:'A',actor:0,rev:2,code:'ROOM',r:{members:['A','B']},api:{publishView:async(code,rev,view)=>{published=view}}})
  await session.publishView()
- assert.match(published,/Public decision/);assert(!published.includes('Private sender'));assert(!published.includes('Local nudge'))
+ assert.match(published,/Public decision/);assert(!published.includes('Private sender'));assert(!published.includes('Local nudge'));for(const label of ['Dismissed private opportunity','Dismiss all','Restore all','Private dismiss'])assert(!published.includes(label))
 }
 assert.match(html,/bindMessageEnter\(input,send\)/)
 assert.match(online,/g\.bindMessageEnter\(input,send\)/)

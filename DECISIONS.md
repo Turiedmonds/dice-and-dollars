@@ -1,3 +1,6 @@
+## 0.66.47 · Individual and bulk opportunity reminders
+Hide optional reminders individually or all currently available reminders together. Keep a collapsed Dismissed list with individual Restore and Restore all; show newly eligible IDs normally. Remember dismissals on this device by game and seat; clear local game preferences on new local setup. Do not automate decisions or alter the underlying options, action indices, replay or multiplayer permissions.
+
 ## 0.66.46 · Optional dismiss and message composer
 Add an accessible × to temporary reminders, chat arrivals and success notices; leave auto-save status, card countdown and required decision controls unchanged. Keep existing expiry and unread behavior. Use Enter to send and Shift+Enter for newline; never use Spacebar to send while typing.
 

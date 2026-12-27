@@ -1,3 +1,6 @@
+## 0.66.47 · Private opportunity dismissal
+Dismiss individual or all optional opportunity reminders from your active panel or read-only My opportunities while watching. Local browser preferences are room/seat-scoped and do not sync to other devices. Restoring reminders never invokes a game command. Canonical action and field order, both old and current room replay, and protocol 066f3 are unchanged. Hosting only if current rules deployed.
+
 ## 0.66.46 · Local notices and chat Enter
 Manual dismissal never acknowledges a game decision, modifies read counts, ends a turn or writes to Firestore. Notifications are excluded from public/spectator copies even when mounted in a modal. Chat keyboard send goes through the same private/public sender and in-flight guard as the Send button. Existing saves/replay unchanged; Hosting only if 0.66.45 rules are present.
 

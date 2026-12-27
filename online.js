@@ -461,7 +461,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f3-live2");
+    api=await import("./firebase-online.js?v=066f3-live3");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -484,7 +484,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f3-live2");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f3-live3");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -529,7 +529,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f3-live2");
+          api = await import("./firebase-online.js?v=066f3-live3");
           requireValid(api.build === "066f3", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -1009,7 +1009,7 @@ class Session {
     const walk=n=>{
       if(++count>600)return null;
       if(n.nodeType===3)return ["text",n.textContent.slice(0,2000)];
-      if(n.nodeType!==1||n.hidden||(n.classList.contains("private-tools")||n.classList.contains("held-cards-private")||n.classList.contains("dismissible-notice")||n.classList.contains("room-notice")||n.classList.contains("chat-arrival"))||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
+      if(n.nodeType!==1||n.hidden||(n.classList.contains("private-tools")||n.classList.contains("held-cards-private")||n.classList.contains("dismissible-notice")||n.classList.contains("room-notice")||n.classList.contains("chat-arrival")||n.classList.contains("op-dismiss-control")||n.classList.contains("op-dismiss-toolbar")||n.classList.contains("op-dismissed")||n.classList.contains("dismissed-opportunities"))||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
       if(n.tagName==="IMG")return null;
       const children=[...n.childNodes].map(walk).filter(Boolean);
       return ["node",n.tagName.toLowerCase(),String(n.className||"").slice(0,200),children];
@@ -1036,7 +1036,7 @@ class Session {
         const copy=local.cloneNode(true);
         for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
         for(const e of copy.querySelectorAll("button,input,select,textarea,a,summary,[tabindex]")){e.setAttribute("tabindex","-1");if("disabled" in e)e.disabled=true;}
-        for(const e of copy.querySelectorAll(".private-tools,.held-cards-private,.dismissible-notice,.room-notice,.chat-arrival"))e.remove();
+        for(const e of copy.querySelectorAll(".private-tools,.held-cards-private,.dismissible-notice,.room-notice,.chat-arrival,.op-dismiss-control,.op-dismiss-toolbar,.op-dismissed,.dismissed-opportunities"))e.remove();
         copy.removeAttribute("id");copy.removeAttribute("open");
         const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
         d.replaceChildren(this.spectatorHeader(this.s.players[this.actor]?.name||"Current player"),body);this.updateNudgeButtons();
@@ -1054,7 +1054,7 @@ class Session {
     const build=(row,depth=0)=>{
       if(!Array.isArray(row)||++count>600||depth>30)return null;
       if(row[0]==="text"&&typeof row[1]==="string")return document.createTextNode(this.g.displayPropertyText(row[1].slice(0,2000)));
-      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3])||typeof row[2]==="string"&&/(?:^|\s)(?:dismissible-notice|room-notice|chat-arrival)(?:\s|$)/.test(row[2]))return null;
+      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3])||typeof row[2]==="string"&&/(?:^|\s)(?:dismissible-notice|room-notice|chat-arrival|op-dismiss-control|op-dismiss-toolbar|op-dismissed|dismissed-opportunities)(?:\s|$)/.test(row[2]))return null;
       const e=document.createElement(row[1]);
       if(typeof row[2]==="string")e.className=row[2].replace(/[^a-zA-Z0-9_ -]/g,"").slice(0,200);
       if(e.tagName==="BUTTON")e.disabled=true;

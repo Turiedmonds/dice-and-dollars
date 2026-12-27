@@ -1,3 +1,6 @@
+## 0.66.47
+Individual ×, Dismiss all, Dismissed list and individual/bulk restoration in both active and watching opportunity panels. Current opportunities only; future IDs remain visible. Local per-game/player preferences; no gameplay or rule change. Protocol 066f3, client 066f3-live3/cache 066f3-r3. Node verification and Hosting preparation described in TESTING.md; physical device test pending.
+
 ## 0.66.46
 Optional temporary notifications dismissible with ×; incoming chat unread counts preserved. Enter sends in Chat/Penny, Shift+Enter adds a line break, Space remains text. Same protocol 066f3; client 066f3-live2/cache 066f3-r2. All 18 Node suites and Hosting preparation passed; physical device testing pending. Hosting-only if current rules deployed.
 
