@@ -1,3 +1,6 @@
+## 0.66.41
+Compact phone turn actions (including all property choices), incoming chat notifications and unread counts, and stronger alternative sounds. Protocol 066f2 unchanged. Client 066f2-live2 / cache 066f2-r2. All 14 Node test suites passed and Hosting preparation passed. No additional Firestore rule changes. Physical phone/browser and audio checks pending; local Chromium binary unavailable.
+
 ## 0.66.40
 Penny strategy coach, host restrictions, docked conversation, fatigue visibility, early affordability checks, auction layout, button feedback, repeat nudges and state-based property art. Client 066f2-live1 / protocol 066f2 / cache 066f2-r1. Main-only changes; Hosting and rules both require deployment.
 

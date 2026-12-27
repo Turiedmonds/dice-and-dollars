@@ -249,7 +249,7 @@ export function setAssistantMode(code,mode){if(!["full","rules","off"].includes(
 export function nudge(code,rev,to,seat=auth.currentUser.uid){return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
 export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}
 
-// Chat is separate from move history. Only subscribe while the chat window is open.
+// Chat is separate from move history. Two bounded listeners follow the active room, even when chat is minimised.
 export function listenChat(code,seat,receive,error){
  const paths=[['public',collection(room(code),'chatPublic')],['private',collection(room(code),'chatInbox',seat,'messages')]];
  const stops=paths.map(([kind,path])=>onSnapshot(query(path,orderBy('created','desc'),limit(30)),{includeMetadataChanges:true},snap=>{

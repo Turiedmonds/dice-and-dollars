@@ -68,3 +68,31 @@ layout.clientWidth=375;layout.clientHeight=410;fitBoard()
 assert.equal(props['--board-width'],'375px')
 assert.equal(props['--board-height'],'375px')
 assert.deepEqual(boardDimensions(0,0,true),{width:1,height:1,size:1})
+
+// Phone controls copy labels and dispatch only through the real game buttons.
+{
+ const set=new Set(['playing']),style={setProperty(){},removeProperty(){}};
+ const classList=(...names)=>{const values=new Set(names);return {contains:n=>values.has(n),add:(...ns)=>ns.forEach(n=>values.add(n)),remove:n=>values.delete(n)}};
+ const element=(tag,textContent='',className='')=>({tag,textContent,classList:classList(...className.split(' ')),children:[],append(...items){this.children.push(...items)},replaceChildren(...items){this.children=items},getBoundingClientRect:()=>({height:150})});
+ const labels=['View property · $80,000','Buy outright','Buy with loan','Buy jointly','Decline'];
+ let clicked='';
+ const real=labels.map((label,i)=>Object.assign(element('button',label,i===0?'purchase-wide':''),{gameAction(){},isConnected:true,disabled:i===2,inert:false,click(){clicked=label}}));
+ const center={querySelectorAll:()=>real,querySelector:()=>null};
+ const dock=element('section'),boardNode={querySelector:()=>center},body={style,classList:{contains:n=>set.has(n),add:n=>set.add(n),remove:n=>set.delete(n)}};
+ let compact=true;
+ const {syncTurnDock,rotate}=Function('$','document','window','el','plain','current','propertyName','board',
+  'let s={phase:"purchase",pending:0},net=null,busy=false;'+source.slice(source.indexOf('const compactTurnQuery='),source.indexOf('window.matchMedia?.(compactTurnQuery)'))+';return {syncTurnDock,rotate(value){net=value}}'
+ )(id=>id==='turnDock'?dock:boardNode,{body},{matchMedia:()=>({matches:compact})},element,(label,fn)=>Object.assign(element('button',label),{click:fn}),()=>({cpu:false}),a=>a.name,[{name:'Test property'}]);
+ syncTurnDock();assert.equal(dock.hidden,false);assert(set.has('turn-dock-open'));
+ assert.match(dock.children[0].children[0].textContent,/Test property/);
+ let proxies=dock.children[1].children;assert.deepEqual(proxies.map(p=>p.textContent),labels);assert(proxies.every(p=>!p.gameAction));
+ proxies[2].click();assert.equal(clicked,'');assert.equal(proxies[2].disabled,true);
+ proxies[4].click();assert.equal(clicked,'Decline');
+ compact=false;syncTurnDock();assert(dock.hidden);assert(!set.has('turn-dock-open'));
+ compact=true;syncTurnDock();assert.equal(dock.children[1].children.length,5);
+ rotate({mine:false});syncTurnDock();assert(dock.hidden);
+ rotate({mine:true,allowed:()=>false});syncTurnDock();assert(dock.children[1].children.every(p=>p.disabled));
+ assert.match(css,/#turnDock:not\(\[hidden\]\).*position:fixed/);
+ assert.match(css,/orientation:landscape\) and \(max-height:520px\)/);
+ assert.match(css,/#turnDock \.turn-dock-buttons button\{[^}]*min-height:44px/);
+}

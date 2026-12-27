@@ -67,7 +67,9 @@ slider.value=80;slider.oninput()
 for(const [i,n] of [[1,3],[2,6],[3,2],[4,3],[0,8]]){
  choices.children[i].onclick();const before=tones;await test.onclick();assert.equal(tones-before,n)
  assert.equal(load().bellControls().children[1].children[i]['aria-pressed'],'true')
+ if(i!==0)assert(Math.max(...levels.slice(-n))>=.55,"Non-bell alert should have a strong peak")
 }
+const beforeChat=tones;g.playAlert('chat');assert.equal(tones-beforeChat,2);assert(Math.max(...levels.slice(-2))>=.55)
 assert(!online.includes('setInterval('))
 let reads=0
 const api={history:async()=>{reads++;return []}}

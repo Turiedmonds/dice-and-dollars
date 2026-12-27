@@ -1,3 +1,9 @@
+## 0.66.41 · Phone turn controls, unread chat and audible alerts
+- Compact portrait and short horizontal phone screens have a fixed turn-action card independent of the board. Property name, price, purchase options and Decline remain within reach; disabled loan options stay disabled. Other turn actions use the same card. Scrollable dashboard and bounded modal height retain access on short screens.
+- Public and direct chat show unread counts and a brief notification even with Chat minimised. Arrivals play a separate short alert and vibration on supported devices; initial history and your own messages do not alert. Chat remains private to its intended participants, and messages do not block game decisions.
+- Raised Chime, Knock, Ping and Pulse output substantially; Bell unchanged. Existing sound and volume settings remain device-local.
+- Same gameplay protocol 066f2 and existing saves. Client 066f2-live2, cache 066f2-r2. Hosting-only update if 0.66.40 rules are already deployed.
+
 ## 0.66.40 · Penny, property artwork and decision controls
 - Penny gives short, specific, read-only game guidance with follow-up context, current cash, share control targets, loan affordability, career, lifestyle and fatigue forecasts. No external AI requests or automatic decisions.
 - Full, rules-only or disabled mode is set by the host. Online setting changes are host-authorised and shared; private dialogue stays in memory on the device.

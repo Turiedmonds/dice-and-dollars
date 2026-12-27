@@ -452,7 +452,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f2-live1");
+    api=await import("./firebase-online.js?v=066f2-live2");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -475,7 +475,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f2-live1");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f2-live2");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -520,7 +520,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f2-live1");
+          api = await import("./firebase-online.js?v=066f2-live2");
           requireValid(api.build === "066f2", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -723,7 +723,7 @@ class Session {
     },()=>{});
     this.viewObserver=new MutationObserver(()=>this.scheduleView());
     this.viewObserver.observe(detail(),{subtree:true,childList:true,characterData:true,attributes:true});
-    this.wake=()=>{if(!document.hidden&&!this.dead){this.startViewListener();this.back();this.scheduleView()}};
+    this.wake=()=>{if(!document.hidden&&!this.dead){this.startViewListener();this.startChatListener();if(this.chatDialog?.open)this.markChatRead(this.chatSelection);this.back();this.scheduleView()}};
     document.addEventListener("visibilitychange",this.wake);
     window.addEventListener("pageshow",this.wake);window.addEventListener("focus",this.wake);
     this.flushCheckpoint=()=>this.saveCheckpoint(true);window.addEventListener("pagehide",this.flushCheckpoint);
@@ -737,7 +737,7 @@ class Session {
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
     clearTimeout(this.recoveryTimer);
-    this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.stopChat?.();this.stopChat=null;clearTimeout(this.chatNoticeTimer);this.chatNotice?.remove();this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -813,7 +813,7 @@ class Session {
         "Reminder not sent. Check whose turn it is.":errorText(e));
     }finally{
       this.sendingNudge=false;
-      this.updateNudgeButtons();
+      this.updateNudgeButtons();this.g.syncTurnDock?.();
     }
   }
   updateNudgeButtons(){
@@ -856,51 +856,108 @@ class Session {
   }
   spectatorHeader(name){
     const header=this.g.el("div","","spectator-header");
-    header.append(this.g.el("small",name+" · Live view"),control("Minimise",()=>this.toggleFollow(false)),...(this.g.assistantMode?.()!== "off"?[control("Penny",()=>{this.liveDialog.close();this.g.openAssistant()})]:[]),control("Chat",()=>{this.liveDialog.close();this.openChat()}),this.viewControls());
+    header.append(this.g.el("small",name+" · Live view"),control("Minimise",()=>this.toggleFollow(false)),...(this.g.assistantMode?.()!== "off"?[control("Penny",()=>{this.liveDialog.close();this.g.openAssistant()})]:[]),this.chatButton(()=>{this.liveDialog.close();this.openChat()}),this.viewControls());
     return header;
   }
+  chatState(){
+    return this.chatData??={rows:{public:[],private:[]},loaded:new Set(),high:{public:0,private:0},seen:{public:new Set(),private:new Set()},unread:new Map(),error:""};
+  }
+  chatName(seat){return this.s?.players?.[this.r?.members.indexOf(seat)]?.name||this.r?.profiles?.[seat]?.name||"Player"}
+  chatButton(action=()=>this.openChat()){
+    const b=control("Chat",action);b.dataset.chatButton="1";this.paintChatButton(b);return b;
+  }
+  paintChatButton(b){
+    const n=[...this.chatState().unread.values()].reduce((a,b)=>a+b,0);
+    b.textContent=n?"Chat ("+n+")":"Chat";b.classList.toggle("chat-unread",n>0);
+    b.title=n?n+" unread chat message"+(n===1?"":"s"):"Open chat";
+  }
+  updateChatBadges(){
+    for(const b of document.querySelectorAll("[data-chat-button]"))this.paintChatButton(b);
+    this.chatPaint?.();
+  }
+  markChatRead(route){
+    this.chatState().unread.delete(route||"");this.updateChatBadges();
+  }
+  showChatArrival(message){
+    clearTimeout(this.chatNoticeTimer);this.chatNotice?.remove();
+    const n=this.g.el("div",message,"chat-arrival");n.setAttribute("role","status");n.setAttribute("aria-live","polite");
+    document.body.append(n);this.chatNotice=n;
+    // Non-blocking toast above a card or auction, when supported.
+    try{if(n.showPopover){n.setAttribute("popover","manual");n.showPopover()}}catch{}
+    this.chatNoticeTimer=setTimeout(()=>{n.remove();if(this.chatNotice===n)this.chatNotice=null},5000);
+  }
+  receiveChat(kind,messages){
+    if(this.dead||this.failed||this.transferring)return;
+    const data=this.chatState(),initial=!data.loaded.has(kind),previous=data.seen[kind],high=data.high[kind];
+    const fresh=initial?[]:messages.filter(m=>!previous.has(m.id)&&m.created>=high&&m.by!==this.uid&&(kind==="public"||m.to===this.uid));
+    data.rows[kind]=messages;data.loaded.add(kind);data.seen[kind]=new Set(messages.map(m=>m.id));
+    data.high[kind]=Math.max(high,...messages.map(m=>m.created||0));
+    let unseen=0,lastUnread;
+    for(const m of fresh){
+      const route=kind==="public"?"":m.by;
+      if(this.chatDialog?.open&&!document.hidden&&this.chatSelection===route)continue;
+      data.unread.set(route,(data.unread.get(route)||0)+1);unseen++;lastUnread=m;
+    }
+    if(fresh.length)this.g.playAlert?.("chat");
+    if(unseen)this.showChatArrival(unseen===1?(kind==="private"?"New private message from ":"New chat message from ")+this.chatName(lastUnread.by):unseen+" new chat messages");
+    this.updateChatBadges();
+  }
+  startChatListener(){
+    if(this.stopChat||this.dead||this.failed||this.transferring||!this.api?.listenChat||!this.r?.members.includes(this.uid)||!["playing","finished"].includes(this.r.status))return;
+    const data=this.chatState(),token={};this.chatToken=token;data.error="";
+    let stop;
+    this.stopChat=()=>{this.chatToken=null;stop?.()};
+    try{
+      stop=this.api.listenChat(this.code,this.uid,(kind,messages)=>{if(this.chatToken===token)this.receiveChat(kind,messages)},e=>{
+        if(this.chatToken!==token)return;
+        this.stopChat?.();this.stopChat=null;data.error="Chat unavailable. "+errorText(e);this.updateChatBadges();
+      });
+      if(this.chatToken!==token)stop?.();
+    }catch(e){if(this.chatToken===token){this.stopChat?.();this.stopChat=null;data.error="Chat unavailable. "+errorText(e);this.updateChatBadges()}}
+  }
   closeChat(){
-    this.stopChat?.();this.stopChat=null;
+    this.chatPaint=null;
     if(this.chatDialog?.open)this.chatDialog.close();this.g.communicationLayout?.();this.showLiveView?.();
   }
   openChat(){
     if(this.dead||this.failed||!this.api.listenChat||!this.r?.members.includes(this.uid))return;
     if(this.chatDialog?.open)return;this.g.closePenny?.();
     const d=this.chatDialog??document.createElement("dialog");this.chatDialog=d;d.id="tableChat";
-    if(!d.isConnected){document.body.append(d);d.addEventListener("close",()=>{if(!d.open){this.stopChat?.();this.stopChat=null;this.g.communicationLayout?.()}})}
-    const g=this.g,tabs=g.el("div","","chat-tabs"),list=g.el("div","","chat-list"),input=g.el("textarea"),status=g.el("p","Loading messages…","chat-status");
+    if(!d.isConnected){document.body.append(d);d.addEventListener("close",()=>{if(!d.open){this.chatPaint=null;this.g.communicationLayout?.();this.showLiveView?.()}})}
+    const g=this.g,data=this.chatState(),tabs=g.el("div","","chat-tabs"),list=g.el("div","","chat-list"),input=g.el("textarea"),status=g.el("p","Loading messages…","chat-status");
     input.maxLength=500;input.placeholder="Write a message";input.setAttribute("aria-label","Message");
     list.setAttribute("aria-live","polite");status.setAttribute("role","status");
-    let selected=null,rows={public:[],private:[]},loaded=new Set(),busy=false,ended=false;
-    const name=seat=>this.s.players[this.r.members.indexOf(seat)]?.name||this.r.profiles?.[seat]?.name||"Player";
+    let selected=null,busy=false;
+    const name=seat=>this.chatName(seat);
     const render=()=>{
-      const messages=selected===null?rows.public:rows.private.filter(m=>m.by===selected||m.to===selected);
+      const route=selected||"",messages=selected===null?data.rows.public:data.rows.private.filter(m=>m.by===selected||m.to===selected);
+      for(const b of tabs.children){const to=b.dataset.to,n=data.unread.get(to)||0;b.textContent=(to?name(to):"Everyone")+(n?" ("+n+")":"");b.classList.toggle("chat-unread",n>0);b.setAttribute("aria-pressed",String(to===route))}
       list.replaceChildren();
       for(const m of [...messages].sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id))){
         const line=g.el("div","","chat-message");line.append(g.el("strong",m.by===this.uid?"You":name(m.by)),g.el("div",m.text));list.append(line);
       }
-      if(!messages.length)list.append(g.el("p",loaded.size===2?"No messages yet.":"Loading messages…"));
+      if(!messages.length)list.append(g.el("p",data.loaded.has(selected===null?"public":"private")?"No messages yet.":"Loading messages…"));
       list.scrollTop=list.scrollHeight;
+      if(!busy)status.textContent=data.error||(data.loaded.size===2?"":"Loading messages…");
     };
-    const choose=to=>{selected=to;for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.to===(to||"")));render()};
+    const choose=to=>{selected=to;this.chatSelection=to||"";this.markChatRead(this.chatSelection)};
     for(const to of [null,...this.r.members.filter(id=>id!==this.uid&&(!/^CPU[0-3]$/.test(id)||this.r.controllers?.[id]))]){
       const b=control(to===null?"Everyone":name(to),()=>choose(to));b.dataset.to=to||"";tabs.append(b);
     }
     const send=control("Send",async()=>{
-      const text=input.value.trim();if(!text||busy||ended||!d.open)return;
+      const text=input.value.trim();if(!text||busy||!d.open)return;
       if(text.length>500){status.textContent="Maximum 500 characters.";return}
       if(this.disconnected||!navigator.onLine){status.textContent="Reconnect before sending.";return}
       busy=true;send.disabled=true;status.textContent="Sending…";
-      try{await this.api.sendChat(this.code,this.uid,selected,text);if(!ended){if(input.value.trim()===text)input.value="";status.textContent="Sent."}}
-      catch(e){if(!ended)status.textContent="Could not send. "+errorText(e)}
-      finally{busy=false;send.disabled=ended}
+      try{await this.api.sendChat(this.code,this.uid,selected,text);if(d.open){if(input.value.trim()===text)input.value="";status.textContent="Sent."}}
+      catch(e){if(d.open)status.textContent="Could not send. "+errorText(e)}
+      finally{busy=false;send.disabled=false}
     });
     const header=g.el("div","","communication-header"),compose=g.el("div","","communication-compose");header.append(g.el("strong","Chat"),...(g.assistantMode?.()!=="off"?[control("Penny",()=>g.openAssistant())]:[]),control("Minimise",()=>this.closeChat()));compose.append(input,send);d.replaceChildren(header,tabs,list,compose,status);
-    choose(null);if(document.querySelector("dialog:modal"))d.showModal();else d.show();g.communicationLayout?.();
-    const stop=this.api.listenChat(this.code,this.uid,(kind,messages)=>{
-      if(ended||!d.open)return;rows[kind]=messages;loaded.add(kind);render();if(loaded.size===2&&!busy)status.textContent="";
-    },e=>{ended=true;rows={public:[],private:[]};render();status.textContent="Chat unavailable. "+errorText(e);send.disabled=true;this.stopChat?.();this.stopChat=null});
-    this.stopChat=()=>{ended=true;stop()};
+    this.chatPaint=render;
+    if(document.querySelector("dialog:modal"))d.showModal();else d.show();g.communicationLayout?.();
+    const unread=[...data.unread.keys()].find(route=>Array.from(tabs.children).some(b=>b.dataset.to===route));
+    choose(unread||null);this.startChatListener();
   }
   status(text) {
     if (this.dead) return;
@@ -914,7 +971,7 @@ class Session {
       info.title="Room and connection details";
       this.bar.replaceChildren(
         ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
-        control("Chat",()=>this.openChat()),...(this.g.assistantMode?.()!=="off"?[control("Penny",()=>this.g.openAssistant())]:[]),...(['066f1','066f2'].includes(this.r?.build)&&this.uid===this.r.host?[control("Manage players",()=>this.manageSeats())]:[]),...(this.uid===this.r?.host?[control("Penny settings",()=>{const d=$("reader");d.replaceChildren(this.g.el("h2","Penny settings"),control("Close",()=>d.close()));this.g.assistantModeControls(d);d.showModal()})]:[]),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
+        this.chatButton(),...(this.g.assistantMode?.()!=="off"?[control("Penny",()=>this.g.openAssistant())]:[]),...(['066f1','066f2'].includes(this.r?.build)&&this.uid===this.r.host?[control("Manage players",()=>this.manageSeats())]:[]),...(this.uid===this.r?.host?[control("Penny settings",()=>{const d=$("reader");d.replaceChildren(this.g.el("h2","Penny settings"),control("Close",()=>d.close()));this.g.assistantModeControls(d);d.showModal()})]:[]),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -1130,7 +1187,7 @@ class Session {
   }
   fail(e) {
     if (this.dead) return;
-    this.failed = true;this.closeChat();
+    this.failed = true;this.stopChat?.();this.stopChat=null;clearTimeout(this.chatNoticeTimer);this.chatNotice?.remove();this.closeChat();
     if(e.code==="resource-exhausted"){
       this.saveCheckpoint(true);this.pauseRoom?.();this.stopView?.();this.stopView=null;this.stopNudge?.();this.stopNudge=null;
       clearTimeout(this.recoveryTimer);clearTimeout(this.confirmTimer);clearTimeout(this.viewTimer);clearTimeout(this.timer);
@@ -1271,7 +1328,7 @@ class Session {
       ".center .actions button,.center .dice",
     ))
       b.inert = watch;
-    document.querySelector(".center .instruction").textContent = this.describe();
+    document.querySelector(".center .instruction").textContent = this.describe();this.g.syncTurnDock?.();
     if (watch) {
       const o = this.s.hearing;
       if (o) $("shortcuts").append(this.g.el("small", o));
@@ -1335,7 +1392,7 @@ class Session {
       if(this.latestSeen>this.rev)return;
       this.endRecovery();
       if (!this.awaiting) { if(wasOffline)this.display(); else this.status(this.describe()); }
-      this.showLiveView();
+      this.startChatListener();this.showLiveView();
       return;
     }
     this.disconnected = false;
@@ -1413,6 +1470,7 @@ class Session {
     if(this.latestSeen>this.rev)return;
     this.endRecovery();
     this.display();
+    this.startChatListener();
     this.alertOnHandoff(live);
     this.receiveNudge();
     this.scheduleView();this.showLiveView();

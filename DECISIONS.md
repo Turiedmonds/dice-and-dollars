@@ -1,3 +1,6 @@
+## 0.66.41 · Phone accessibility and in-app chat arrivals
+Keep turn action presentation separate from deterministic board replay. Use UI-only button proxies at compact viewports rather than reordering game actions; preserve original affordability and permission checks. Trade additional bounded room-lifetime chat reads for reliable incoming message notifications, with no polling or message preview disclosure. Unread counts are ephemeral and per conversation. Use existing device alert settings, retain Bell unchanged and raise the other alert patterns.
+
 ## 0.66.40 · Player guidance, affordability and artwork
 Keep Penny local, free of network AI calls, and incapable of issuing game actions. Full advice, rules only and disabled apply equally to all human players. Use the same financial and eligibility helpers as the game. A new protocol isolates the automatic skip, preserving historical replay. Do not alter the economic balance or fatigue formulas. Reuse the original property art and generate development/use-specific vector layers, showing interior work via completed-upgrade labels.
 

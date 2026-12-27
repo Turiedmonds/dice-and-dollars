@@ -24,3 +24,34 @@ await assert.rejects(sendChat('ABCDE234','A','A','test'));await assert.rejects(s
 assert(rules.includes('controlled(chatRoom(),seat)'));assert(rules.includes('getAfter(/databases/$(db)/documents/tables/$(code)/chatInbox/$(other)/messages/$(id)).data==m'));
 assert(online.includes('control("Minimise",()=>this.toggleFollow(false))'));assert(online.includes('this.stopView?.();this.stopView=null;this.liveDialog.close()'));
 console.log('Chat query scope, listener cleanup, public/private writes, validation and spectator minimise contracts passed.');
+
+// Room-lifetime notifications: old history and own messages are silent.
+const {Session}=Function(online.replace('export function openOnline','function openOnline')+';return {Session}')();
+globalThis.document={hidden:false,querySelectorAll:()=>[]};
+let subscribed=0,stopped=0,receive,fail,alerts=0;
+const notices=[];
+const session=Object.assign(Object.create(Session.prototype),{
+ uid:'A',code:'ROOM',r:{members:['A','B','C'],status:'playing',profiles:{B:{name:'Bee'},C:{name:'Cee'}}},
+ g:{state:{players:[{}, {}, {}]},playAlert(kind){assert.equal(kind,'chat');alerts++}},
+ api:{listenChat(code,uid,onRows,onError){assert.equal(uid,'A');subscribed++;receive=onRows;fail=onError;return ()=>stopped++}},
+ showChatArrival(text){notices.push(text)},showLiveView(){}
+});
+const msg=(id,by,created,to=null)=>({id,by,created,to,text:'test'});
+session.startChatListener();session.startChatListener();assert.equal(subscribed,1);
+const old=msg('old','B',100),pub=msg('next','B',101);
+receive('public',[old]);receive('private',[]);assert.equal(alerts,0);
+receive('public',[pub,old]);assert.equal(alerts,1);assert.equal(session.chatState().unread.get(''),1);
+receive('public',[pub,old]);assert.equal(alerts,1);
+receive('public',[msg('own','A',102),pub,old]);assert.equal(alerts,1);
+receive('private',[msg('private','C',103,'A')]);assert.equal(alerts,2);
+assert.equal(session.chatState().unread.get('C'),1);assert.match(notices.at(-1),/private message from Cee/);
+session.markChatRead('C');assert.equal(session.chatState().unread.size,1);
+session.chatDialog={open:true,close(){this.open=false}};session.chatSelection='';
+receive('public',[msg('read','B',104)]);assert.equal(alerts,3);assert.equal(session.chatState().unread.get(''),1);
+session.closeChat();assert.equal(stopped,0);
+receive('public',[msg('minimised','B',105)]);assert.equal(alerts,4);assert.equal(session.chatState().unread.get(''),2);
+fail(new Error('Offline'));assert.equal(stopped,1);assert.match(session.chatState().error,/Chat unavailable/);
+session.startChatListener();assert.equal(subscribed,2);
+receive('public',[msg('minimised','B',105)]);assert.equal(alerts,4);
+session.stopChat();assert.equal(stopped,2);receive('public',[msg('late','B',106)]);assert.equal(alerts,4);
+console.log('Room-lifetime chat, unread routes, sender filtering, deduplication and cleanup passed.');
