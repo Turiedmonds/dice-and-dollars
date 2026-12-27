@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -91,6 +91,19 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   }
  }
  return {session,g,get,move,motion,buttons,fields,value,persistCheckpoint,readCheckpoint,toggle:()=>get('watchCpu').onclick()}
+}
+// Personal assistant uses only the requested seat and never mutates game state.
+{
+ const {g}=client('HELPER38',0,false,20,'066f0','laps');
+ const state=g.state;state.players[0].cash=123456;state.players[1].cash=987654;
+ const before=JSON.stringify(state);
+ const hint=g.assistantAnswer('What should I consider next?',state,0);
+ assert(hint.includes('$123,456'));assert(!hint.includes('$987,654'));
+ const pay=g.assistantAnswer('What is my expected Payday?',state,0);assert(pay.includes('Estimated next Payday'));
+ const shares=g.assistantAnswer('How do shares work?',state,0);assert(shares.includes('Existing shareholders'));
+ assert(g.assistantAnswer('How do auctions work?',state,0).toLowerCase().includes('auction'));
+ assert.equal(JSON.stringify(state),before);
+ state.players[0].laps=19;assert(g.assistantAnswer('strategy',state,0).includes('last lap'));
 }
 // Exercise the real career helper in both host and join modes.
 {

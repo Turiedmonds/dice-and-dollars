@@ -115,6 +115,30 @@ service cloud.firestore {
    }
    allow update: if request.auth!=null && (activity() || (fresh().updated==request.time &&
     (old().status=='lobby' ? (uid() in old().members ? manage() : join()) : ((only(['updated','rev','actor','last','status']) && advance()) || (only(['controllers','lastTransfer','updated']) && transfer())))));
+   function chatRoom(){return get(roomPath(code)).data;}
+   function chatMember(r){return r.status in ['playing','finished'] && hasDevice(r,uid());}
+   function validChat(r){
+    let m=request.resource.data;
+    return chatMember(r) && m.keys().hasOnly(['by','to','text','created'])
+      && controlled(r,m.by) && m.text is string && m.text.size()>0 && m.text.size()<=500
+      && m.created==request.time;
+   }
+   match /chatPublic/{id} {
+    allow get: if request.auth!=null && chatMember(chatRoom());
+    allow list: if request.auth!=null && request.query.limit<=30 && chatMember(chatRoom());
+    allow create: if request.auth!=null && validChat(chatRoom()) && request.resource.data.to==null;
+   }
+   match /chatInbox/{seat}/messages/{id} {
+    function privateChat(r){
+     let m=request.resource.data;
+     let other=seat==m.by?m.to:m.by;
+     return validChat(r) && m.to in r.members && m.to!=m.by && (seat==m.by || seat==m.to)
+       && getAfter(/databases/$(db)/documents/tables/$(code)/chatInbox/$(other)/messages/$(id)).data==m;
+    }
+    allow get: if request.auth!=null && chatMember(chatRoom()) && controlled(chatRoom(),seat);
+    allow list: if request.auth!=null && request.query.limit<=30 && chatMember(chatRoom()) && controlled(chatRoom(),seat);
+    allow create: if request.auth!=null && privateChat(chatRoom());
+   }
    match /live/{id} {
     function parent(){return get(/databases/$(db)/documents/tables/$(code)).data;}
     allow get: if request.auth!=null && hasDevice(parent(),uid());

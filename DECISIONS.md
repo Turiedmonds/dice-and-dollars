@@ -1,3 +1,6 @@
+## 0.66.38 · Independent player tools
+Use a local rules-and-finance assistant rather than an AI service so answers incur no additional network usage. Keep assistance private and non-prescriptive. Chat uses a public room collection and duplicated private seat inbox messages; use bounded subscriptions only while the dialog is open to limit reads. Do not include private content in the live spectator view. Alert choices reuse the existing browser audio and vibration settings and remain per device. Gameplay protocol and save schema unchanged.
+
 ## 0.66.36 · Career clarity and focus trade-offs
 Use clear labels and collapsible detail rather than displaying every figure at once. All career estimates derive from the existing salary, tax, cost and training formulas. Separate salary from cash remaining, training fee from pay increase, and reason for lost pay from its automatic Payday trigger. New focus rates deliberately trade higher salary against higher risk and costs, or accept lower pay in exchange for stability. No fee or new waiting period was added. The rates are initial game-balancing choices; longer live playtesting may justify revision.
 

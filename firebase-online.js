@@ -20,6 +20,7 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyBybgoUN6ozLS0R7aGqFjChUvX5-XN2JwA",
@@ -242,3 +243,23 @@ export function listenView(code, receive, error) { return onSnapshot(doc(room(co
 
 export function nudge(code,rev,to,seat=auth.currentUser.uid){return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
 export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}
+
+// Chat is separate from move history. Only subscribe while the chat window is open.
+export function listenChat(code,seat,receive,error){
+ const paths=[['public',collection(room(code),'chatPublic')],['private',collection(room(code),'chatInbox',seat,'messages')]];
+ const stops=paths.map(([kind,path])=>onSnapshot(query(path,orderBy('created','desc'),limit(30)),{includeMetadataChanges:true},snap=>{
+  if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  receive(kind,snap.docs.map(d=>({...d.data(),id:d.id,created:d.data().created?.toMillis()||0})));
+ },error));
+ return ()=>{for(const stop of stops)stop()};
+}
+export async function sendChat(code,by,to,text){
+ text=String(text).trim();
+ if(!text||text.length>500||to===by)throw Error('Enter a message of 1 - 500 characters.');
+ const message={by,to,text,created:serverTimestamp()};
+ if(to===null)return setDoc(doc(collection(room(code),'chatPublic')),message);
+ const ref=doc(collection(room(code),'chatInbox',by,'messages')),batch=writeBatch(db);
+ batch.set(ref,message);
+ batch.set(doc(room(code),'chatInbox',to,'messages',ref.id),message);
+ return batch.commit();
+}

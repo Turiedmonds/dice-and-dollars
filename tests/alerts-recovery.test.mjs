@@ -13,7 +13,7 @@ class AudioContext {
 }
 const device={vibrate(){vibrations++;return true}}
 function load(){
- const box={},el=()=>({append(...children){this.children=children}})
+ const box={},el=(_,textContent)=>({textContent,children:[],setAttribute(k,v){this[k]=v},append(...children){this.children.push(...children)}})
  return Function('el','localStorage','navigator','window','document','$',html.slice(html.indexOf('// Device preferences'),html.indexOf('function localAlert'))+';return {bellControls,armAlerts,playAlert,promptKey,setAlerts,box: $("turnAlerts")}')(el,prefs,device,{AudioContext},{addEventListener(){}},()=>box)
 }
 const g=load()
@@ -47,7 +47,7 @@ assert.equal(vibrations,4)
 delete device.vibrate
 g.setAlerts(true)
 assert.equal(tones,32)
-const [label,test]=g.bellControls().children
+const [heading,choices,label,test]=g.bellControls().children
 const slider=label.children[1]
 assert.equal(slider.value,80)
 slider.value=100
@@ -55,13 +55,19 @@ slider.oninput()
 await test.onclick()
 assert.equal(tones,40)
 assert.equal(levels.at(-8),.47)
-assert.equal(load().bellControls().children[0].children[1].value,100)
+assert.equal(load().bellControls().children[2].children[1].value,100)
 slider.value=0
 slider.oninput()
 await test.onclick()
 assert.equal(tones,40)
-assert.equal(load().bellControls().children[0].children[1].value,0)
+assert.equal(load().bellControls().children[2].children[1].value,0)
 assert.equal(load().box.checked,true)
+assert.deepEqual(choices.children.map(b=>b.textContent),['Bell','Chime','Knock','Ping','Pulse'])
+slider.value=80;slider.oninput()
+for(const [i,n] of [[1,3],[2,6],[3,2],[4,3],[0,8]]){
+ choices.children[i].onclick();const before=tones;await test.onclick();assert.equal(tones-before,n)
+ assert.equal(load().bellControls().children[1].children[i]['aria-pressed'],'true')
+}
 assert(!online.includes('setInterval('))
 let reads=0
 const api={history:async()=>{reads++;return []}}

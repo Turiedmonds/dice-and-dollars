@@ -1,3 +1,6 @@
+## 0.66.38
+Personal game assistant, online group/direct chat, live-view Minimise and five device-local alert sounds. Same protocol 066f0, client 066f0-live3, cache 066f0-r3. Deploy Hosting and Firestore rules together. All 14 Node test suites passed and hosting preparation passed. Firebase emulator and physical device verification pending.
+
 ## 0.66.37
 Responsive career card spacing and wider local setup. No gameplay changes. Protocol 066f0, client 066f0-live2, cache 066f0-r2. All 13 Node suites and hosting preparation passed; rendered viewport checks and deployment pending.
 

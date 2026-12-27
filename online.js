@@ -450,7 +450,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f0-live2");
+    api=await import("./firebase-online.js?v=066f0-live3");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -494,7 +494,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f0-live2");
+          api = await import("./firebase-online.js?v=066f0-live3");
           requireValid(api.build === "066f0", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -711,7 +711,7 @@ class Session {
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
     clearTimeout(this.recoveryTimer);
-    this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.closeChat();this.chatDialog?.remove();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -834,8 +834,51 @@ class Session {
   }
   spectatorHeader(name){
     const header=this.g.el("div","","spectator-header");
-    header.append(this.g.el("small",name+" · Live view"),this.viewControls());
+    header.append(this.g.el("small",name+" · Live view"),control("Minimise",()=>this.toggleFollow(false)),control("Assistant",()=>{this.toggleFollow(false);this.g.openAssistant()}),control("Chat",()=>{this.toggleFollow(false);this.openChat()}),this.viewControls());
     return header;
+  }
+  closeChat(){
+    this.stopChat?.();this.stopChat=null;
+    if(this.chatDialog?.open)this.chatDialog.close();
+  }
+  openChat(){
+    if(this.dead||this.failed||!this.api.listenChat||!this.r?.members.includes(this.uid))return;
+    if(this.chatDialog?.open)return;
+    const d=this.chatDialog??document.createElement("dialog");this.chatDialog=d;d.id="tableChat";
+    if(!d.isConnected){document.body.append(d);d.addEventListener("close",()=>{if(!d.open){this.stopChat?.();this.stopChat=null}})}
+    const g=this.g,tabs=g.el("div","","chat-tabs"),list=g.el("div","","chat-list"),input=g.el("textarea"),status=g.el("p","Loading messages…","chat-status");
+    input.maxLength=500;input.placeholder="Write a message";input.setAttribute("aria-label","Message");
+    list.setAttribute("aria-live","polite");status.setAttribute("role","status");
+    let selected=null,rows={public:[],private:[]},loaded=new Set(),busy=false,ended=false;
+    const name=seat=>this.r.profiles?.[seat]?.name||"Player";
+    const render=()=>{
+      const messages=selected===null?rows.public:rows.private.filter(m=>m.by===selected||m.to===selected);
+      list.replaceChildren();
+      for(const m of [...messages].sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id))){
+        const line=g.el("div","","chat-message");line.append(g.el("strong",m.by===this.uid?"You":name(m.by)),g.el("div",m.text));list.append(line);
+      }
+      if(!messages.length)list.append(g.el("p",loaded.size===2?"No messages yet.":"Loading messages…"));
+      list.scrollTop=list.scrollHeight;
+    };
+    const choose=to=>{selected=to;for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.to===(to||"")));render()};
+    for(const to of [null,...this.r.members.filter(id=>id!==this.uid)]){
+      const b=control(to===null?"Everyone":name(to),()=>choose(to));b.dataset.to=to||"";tabs.append(b);
+    }
+    const send=control("Send",async()=>{
+      const text=input.value.trim();if(!text||busy||ended||!d.open)return;
+      if(text.length>500){status.textContent="Maximum 500 characters.";return}
+      if(this.disconnected||!navigator.onLine){status.textContent="Reconnect before sending.";return}
+      busy=true;send.disabled=true;status.textContent="Sending…";
+      try{await this.api.sendChat(this.code,this.uid,selected,text);if(!ended){if(input.value.trim()===text)input.value="";status.textContent="Sent."}}
+      catch(e){if(!ended)status.textContent="Could not send. "+errorText(e)}
+      finally{busy=false;send.disabled=ended}
+    });
+    d.replaceChildren(g.el("h2","Table chat"),control("Close",()=>this.closeChat()),g.el("p","Choose Everyone or a player. Private messages are visible only to the two players in that conversation. Chat does not create trades."),tabs,list,input,send,status);
+    choose(null);d.showModal();
+    const stop=this.api.listenChat(this.code,this.uid,(kind,messages)=>{
+      if(ended||!d.open)return;rows[kind]=messages;loaded.add(kind);render();if(loaded.size===2&&!busy)status.textContent="";
+    },e=>{ended=true;rows={public:[],private:[]};render();status.textContent="Chat unavailable. "+errorText(e);send.disabled=true;this.stopChat?.();this.stopChat=null});
+    this.stopChat=()=>{ended=true;stop()};
   }
   status(text) {
     if (this.dead) return;
@@ -849,7 +892,7 @@ class Session {
       info.title="Room and connection details";
       this.bar.replaceChildren(
         ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
-        control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
+        control("Chat",()=>this.openChat()),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -888,7 +931,7 @@ class Session {
     const walk=n=>{
       if(++count>600)return null;
       if(n.nodeType===3)return ["text",n.textContent.slice(0,2000)];
-      if(n.nodeType!==1||n.hidden||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
+      if(n.nodeType!==1||n.hidden||n.classList.contains("private-tools")||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
       if(n.tagName==="IMG")return null;
       const children=[...n.childNodes].map(walk).filter(Boolean);
       return ["node",n.tagName.toLowerCase(),String(n.className||"").slice(0,200),children];
@@ -905,7 +948,7 @@ class Session {
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
     if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.recoveryPanel||this.writing||this.s.auction){if(d?.open)d.close();return}
-    if($("reader").open||detail().open){if(d.open)d.close();return}
+    if($("reader").open||detail().open||$("gameAssistant")?.open||this.chatDialog?.open){if(d.open)d.close();return}
     const valid=v&&v.rev===this.rev&&v.by===this.r.actor;
     if(!valid){
       const key="local:"+this.rev;
@@ -915,6 +958,7 @@ class Session {
         const copy=local.cloneNode(true);
         for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
         for(const e of copy.querySelectorAll("button,input,select,textarea,a,summary,[tabindex]")){e.setAttribute("tabindex","-1");if("disabled" in e)e.disabled=true;}
+        for(const e of copy.querySelectorAll(".private-tools"))e.remove();
         copy.removeAttribute("id");copy.removeAttribute("open");
         const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
         d.replaceChildren(this.spectatorHeader(this.s.players[this.actor]?.name||"Current player"),body);this.updateNudgeButtons();
@@ -1023,7 +1067,7 @@ class Session {
   }
   fail(e) {
     if (this.dead) return;
-    this.failed = true;
+    this.failed = true;this.closeChat();
     if(e.code==="resource-exhausted"){
       this.saveCheckpoint(true);this.pauseRoom?.();this.stopView?.();this.stopView=null;this.stopNudge?.();this.stopNudge=null;
       clearTimeout(this.recoveryTimer);clearTimeout(this.confirmTimer);clearTimeout(this.viewTimer);clearTimeout(this.timer);

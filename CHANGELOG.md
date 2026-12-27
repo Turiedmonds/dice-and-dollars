@@ -1,3 +1,10 @@
+## 0.66.38 · Player chat, personal assistant and alert sounds
+- Added a private, typed game assistant using the existing game guide, personal holdings, cash, debt and expected Payday. No external AI or Firebase requests for questions.
+- Added online table chat for Everyone and one-to-one conversations, with room and seat access checks.
+- Minimise on a live decision returns to the board; Follow player restores the live view.
+- Five device-local alert sounds: Bell (default), Chime, Knock, Ping and Pulse, using the existing alert toggle, vibration, volume and Test sound.
+- Gameplay protocol 066f0 unchanged; client 066f0-live3, cache 066f0-r3. Deploy Hosting and Firestore rules together.
+
 ## 0.66.37 · Responsive career card spacing
 - Restored 12–20 CSS px of padding on all sides of career sections, with consistent card spacing and dark readable text.
 - Player setup can grow to 1040 CSS px on wider screens. Compact outer spacing on phones preserves reading width; career tables adapt to actual container width.
