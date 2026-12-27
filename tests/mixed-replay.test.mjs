@@ -36,7 +36,8 @@ class Element {
  querySelector(selector){if(selector.startsWith('.'))return this.querySelectorAll('*').find(b=>b.className===selector.slice(1))||new Element();return this.querySelectorAll(selector)[0]||new Element()}
 }
 class Observer{observe(){}}
-const storage={getItem(){return null},setItem(){}}
+const checkpoints=new Map();
+const storage={getItem(k){return k==="dd-online-checkpoints-v1"?checkpoints.get(k)||null:null},setItem(k,v){if(k==="dd-online-checkpoints-v1")checkpoints.set(k,v)}}
 function client(code,count,autoEnd,turns,build,mode="rounds"){
  const elements={}
  const get=id=>elements[id]??=new Element()
@@ -58,7 +59,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
  const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator})')
- const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
+ const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
@@ -89,7 +90,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
    session.invoke(b)
   }
  }
- return {session,g,get,move,motion,buttons,fields,value,toggle:()=>get('watchCpu').onclick()}
+ return {session,g,get,move,motion,buttons,fields,value,persistCheckpoint,readCheckpoint,toggle:()=>get('watchCpu').onclick()}
 }
 async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  const create=()=>client(code,count,autoEnd,turns,build,mode)
@@ -135,6 +136,38 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  if(['066eb','066ec','066ed'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
+
+// Actual game-state recovery: compare a full replay with a saved boundary
+// plus only the missing immutable actions, including CPU decisions.
+{
+ const make=()=>client('CHECKP23',2,true,8,'066ed')
+ const a=make(),history=[];
+ let cpRoom;
+ while(!a.g.state.gameOver){
+  const t=a.session,cmd=await a.move();
+  await t.restore();const result=await t.execute(cmd);
+  const m={rev:t.rev+1,command:JSON.stringify(cmd),by:t.r.members[t.actor],next:t.r.members[result.actor],finished:!!t.s.gameOver};
+  await t.apply(m);history.push(m);
+  if(!cpRoom&&t.rev>=15&&!t.chain.length){
+   cpRoom={...t.r,rev:t.rev,actor:m.next,last:m,status:m.finished?'finished':'playing'};
+   Object.assign(t,{uid:'A',device:'laptop',r:cpRoom,confirmedRev:t.rev});
+   assert(a.persistCheckpoint(t),'confirmed state should save');
+  }
+ }
+ assert(cpRoom);
+ const b=make(),s=b.session,last=history.at(-1),room={...s.r,rev:last.rev,actor:last.next,last,status:'finished'};
+ let receipts=0;
+ Object.assign(s,{uid:'A',device:'laptop',api:{receipt:async(_,rev)=>{receipts++;return history[rev-1]}}});
+ const same=await b.readCheckpoint(s,cpRoom);assert.equal(receipts,0);assert.equal(same.rev,cpRoom.rev);
+ const cp=await b.readCheckpoint(s,room);assert.equal(receipts,1);
+ s.rev=cp.rev;s.actor=cp.actor;s.base=cp.state;b.g.state=structuredClone(cp.state);
+ for(const m of history.slice(cp.rev))await s.apply(m);
+ assert.deepEqual(JSON.parse(JSON.stringify(b.g.state)),JSON.parse(JSON.stringify(a.g.state)));
+ s.device='phone';assert.equal(await b.readCheckpoint(s,room),null);s.device='laptop';
+ assert.equal(await b.readCheckpoint(s,{...room,settings:{...room.settings,winRounds:99}}),null);
+ console.log('Verified actual 066ed game recovery from checkpoint plus '+(history.length-cp.rev)+' later actions.');
+}
+
 await game('ABCDEF23',4,false,10,'066e4')
 await game('DDDDDD29',2,true,10,'066e5')
 await game('DDDDDD29',2,true,10)

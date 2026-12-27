@@ -1,3 +1,9 @@
+## 0.66.30 · Lower multiplayer read usage and connection compatibility
+- Resume from the latest verified local recovery point; fetch only missing actions. Checkpoints are device/seat/room scoped, bounded to three games and saved only at confirmed, complete command boundaries. A first visit still loads history.
+- Avoid duplicate focus/wake checks, let the live room listener handle manual reconnect before the fallback read, skip duplicate activity and panel updates, and stop the live-panel subscription while browsing independently.
+- Add VPN compatibility in the online entry screen and Connected diagnostics. Off by default (SDK automatic network detection); On forces long polling after reload. No change to game mechanics, protocol, saves or rules.
+- Connected diagnostics show local recovery revision and approximate connection activity since page load. Firebase Usage remains the billing source. Client 066ed-live3, cache 066ed-r3.
+
 ## 0.66.29 · Device switching and quiet reconnects
 - Resume online game → Switch from another device displays a temporary 10-character code. On the current device, Switch device approves that code. No sign-up, new character, or new room needed. The previous device loses control through Firestore rules.
 - The same player ID, turn, profile and move history remain in place. Codes expire after five minutes and are single-use. Switch between auctions and pending approvals; local saves are unchanged.

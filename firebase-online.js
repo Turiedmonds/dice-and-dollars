@@ -6,6 +6,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import {
   getFirestore,
+  initializeFirestore,
+  updateDoc,
   doc,
   getDocFromServer,
   getDocsFromServer,
@@ -27,8 +29,10 @@ const app = initializeApp({
   messagingSenderId: "699410723607",
   appId: "1:699410723607:web:7679531702620ce02e3d52",
 });
+let compatibility=false;
+try{compatibility=localStorage.getItem("dd-network-compat")==="1"}catch{}
 const auth = getAuth(app),
-  db = getFirestore(app);
+  db = compatibility?initializeFirestore(app,{experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false}):getFirestore(app);
 let pending;
 export async function identity() {
   if (!pending)
@@ -49,6 +53,8 @@ export async function identity() {
   return pending;
 }
 export const build = "066ed";
+const metrics={roomUpdates:0,historyQueries:0,historyDocs:0,receiptReads:0,refreshes:0,hints:0,viewWrites:0,viewUpdates:0};
+export function connectionStats(){return {"room updates":metrics.roomUpdates,"history queries":metrics.historyQueries,"history actions":metrics.historyDocs,"recovery checks":metrics.receiptReads,"connection checks":metrics.refreshes,"activity updates":metrics.hints,"live panels sent":metrics.viewWrites,"live panels received":metrics.viewUpdates}}
 // A member ID is the permanent seat used by move history; device IDs may change.
 export function seatFor(r, device) {
   return r.members.find(seat => (r.controllers?.[seat] ?? seat) === device);
@@ -174,6 +180,7 @@ export function listen(code, receive, error) {
       try {
         if (confirmed && !snap.exists()) return;
         confirmed = snap.exists();
+        metrics.roomUpdates++;
         receive(check(snap.data()));
       } catch (e) {
         error(e);
@@ -190,7 +197,9 @@ export async function history(code, from, until) {
     orderBy("rev"),
     limit(100),
   );
-  return (await getDocsFromServer(q)).docs.map((d) => d.data());
+  metrics.historyQueries++;
+  const docs=(await getDocsFromServer(q)).docs;metrics.historyDocs+=docs.length;
+  return docs.map(d=>d.data());
 }
 export async function submit(code, rev, command, next, finished) {
   const uid = await identity(),
@@ -213,31 +222,23 @@ export async function submit(code, rev, command, next, finished) {
     return {...r,rev:rev+1,actor:next,last:move,status:finished?'finished':'playing'};
   });
 }
+export async function receipt(code,rev){metrics.receiptReads++;return (await getDocFromServer(event(code,rev))).data()}
 export async function refresh(code) {
+  metrics.refreshes++;
   return check((await getDocFromServer(room(code))).data());
 }
 
 // Short-lived categories only. Never send draft terms, bids or input values.
 export async function activity(code, rev, hint) {
-  const uid = await identity();
-  await runTransaction(db, async (tx) => {
-    const ref = room(code),
-      r = check((await tx.get(ref)).data());
-    if (
-      r.status === "playing" &&
-      r.rev === rev &&
-      r.actor === seatFor(r,uid) &&
-      (r.hint !== hint ||
-        r.hintRev !== rev ||
-        Date.now() - r.hintAt.toMillis() > 30000)
-    )
-      tx.update(ref, { hint, hintRev: rev, hintAt: serverTimestamp() });
-  });
+  await identity();
+  // Rules verify the current actor and revision atomically, so no preflight read.
+  await updateDoc(room(code),{hint,hintRev:rev,hintAt:serverTimestamp()});
+  metrics.hints++;
 }
 
 // Ephemeral spectator view; never part of a confirmed move.
-export function publishView(code, rev, view, seat=auth.currentUser.uid) { return setDoc(doc(room(code),"live","view"), {rev, by:seat, view, updated:serverTimestamp()}); }
-export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error); }
+export function publishView(code, rev, view, seat=auth.currentUser.uid) { metrics.viewWrites++;return setDoc(doc(room(code),"live","view"), {rev, by:seat, view, updated:serverTimestamp()}); }
+export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache){metrics.viewUpdates++;receive(s.data()||null)}},error); }
 
 export function nudge(code,rev,to,seat=auth.currentUser.uid){return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
 export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}

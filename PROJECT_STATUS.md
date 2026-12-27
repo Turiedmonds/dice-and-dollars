@@ -1,3 +1,6 @@
+## 0.66.30
+Multiplayer connection and read-efficiency release. Same protocol 066ed, client 066ed-live3, service worker 066ed-r3. Existing games and local saves retained. Deploy Hosting and current Firestore rules (rules unchanged from 0.66.29). Measure quota savings during live play; new devices need an initial full replay.
+
 ## 0.66.29
 Device switching and quiet reconnect recovery; 12 Node suites and real Firestore rules emulator passed. Existing room protocol 066ed retained. Deploy Hosting and Firestore rules; live deployment and physical device checks pending.
 

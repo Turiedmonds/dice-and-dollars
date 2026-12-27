@@ -1,7 +1,7 @@
 // Optional real Firestore rules integration test; run through Firebase emulators:exec.
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
 const {readFileSync}=require('node:fs');
-const {doc,getDoc,setDoc,writeBatch,serverTimestamp,Timestamp}=require('firebase/firestore');
+const {doc,getDoc,setDoc,updateDoc,writeBatch,serverTimestamp,Timestamp}=require('firebase/firestore');
 const assert=require('node:assert/strict');
 (async()=>{
  const env=await initializeTestEnvironment({projectId:'demo-dice-and-dollars',firestore:{rules:readFileSync('firestore.rules','utf8')}});
@@ -33,6 +33,9 @@ const assert=require('node:assert/strict');
   await assertSucceeds(approve(laptop,key,'laptop','phone'));
   await assertSucceeds(getDoc(r(phone)));await assertSucceeds(getDoc(move(phone,1)));
   await assertFails(getDoc(r(laptop)));await assertFails(getDoc(move(laptop,1)));
+  const hint=(d,rev)=>updateDoc(r(d),{hint:'property',hintRev:rev,hintAt:serverTimestamp()});
+  await assertSucceeds(hint(phone,1));await assertFails(hint(phone,0));
+  await assertFails(hint(laptop,1));await assertFails(hint(other,1));
   const newRoom=(await getDoc(r(phone))).data();
   assert.equal(newRoom.rev,1);assert.equal(newRoom.actor,'laptop');
   assert.deepEqual(newRoom.members,['laptop','other']);

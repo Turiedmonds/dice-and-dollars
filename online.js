@@ -12,6 +12,14 @@ function errorText(e) {
     return "Firebase request limit reached. Pause play and resume this room later on the same browser.";
   return e.message || "Connection lost. Resume the room.";
 }
+function vpnCompatibility(){try{return localStorage.getItem("dd-network-compat")==="1"}catch{return false}}
+function vpnControl(reload){
+  return control("VPN compatibility: "+(vpnCompatibility()?"On":"Off"),()=>{
+    if(!confirm("Change connection mode and reload the app?"))return;
+    try{localStorage.setItem("dd-network-compat",vpnCompatibility()?"0":"1")}catch{alert("This browser cannot save the setting.");return}
+    reload();
+  });
+}
 function control(title, fn, disabled = false) {
   const b = document.createElement("button");
   b.textContent = title;
@@ -113,7 +121,7 @@ export function openOnline(g, mode, autoCode = '') {
     leave = control("Return to main menu", exit);
   dialog.id = "onlineRoom";
   msg.role = "status";
-  dialog.append(body, msg, leave);
+  dialog.append(body, msg, vpnControl(()=>location.reload()), leave);
   document.body.append(dialog);
   let uid,
     api,
@@ -277,7 +285,7 @@ export function openOnline(g, mode, autoCode = '') {
     if (game && r.status === "lobby") return;
     if (r.status !== "lobby") {
       dialog.close();
-      if (!game) game = new Session(g, uid, code, api, exit, received, subscribe);
+      if (!game) game = new Session(g, uid, code, api, exit, received, subscribe, device,()=>{stop?.();stop=null;clearTimeout(listenerRetry);listenerRetry=null});
       game.latestSeen = Math.max(game.latestSeen || 0, r.rev);
       queue = queue
         .then(() => !closed && game.receive(r))
@@ -436,7 +444,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066ed-live2");
+    api=await import("./firebase-online.js?v=066ed-live3");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -480,7 +488,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ed-live2");
+          api = await import("./firebase-online.js?v=066ed-live3");
           requireValid(api.build === "066ed", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -553,8 +561,50 @@ async function historyPage(api,uid,code,from,until){
     page.push(structuredClone(cache.get(i)));
   return page.length?page:api.history(code,from,until);
 }
+// Device-local acceleration only. The room and immutable receipt remain authoritative.
+const checkpointKey="dd-online-checkpoints-v1", checkpointVersion="066ed-live3";
+function canonicalJSON(value){
+  return JSON.stringify(value,(_,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+}
+function checkpointSignature(r){return canonicalJSON([r.build,r.members,r.profiles,r.settings,r.setup]);}
+function checkpointChecksum(s){let n=2166136261;for(let i=0;i<s.length;i++)n=Math.imul(n^s.charCodeAt(i),16777619);return n>>>0;}
+function checkpointEntries(){
+  try{const a=JSON.parse(localStorage.getItem(checkpointKey)||"[]");return Array.isArray(a)?a:[]}catch{return []}
+}
+function checkpointScope(session,c){return c&&c.device===session.device&&c.uid===session.uid&&c.code===session.code;}
+function discardCheckpoint(session){
+  try{localStorage.setItem(checkpointKey,JSON.stringify(checkpointEntries().filter(c=>!checkpointScope(session,c))))}catch{}
+}
+function persistCheckpoint(session){
+  if(!session.device||!session.r||!session.rev||session.chain.length||session.r.rev!==session.rev||session.confirmedRev!==session.rev)return false;
+  try{
+    const payload=JSON.stringify({version:checkpointVersion,signature:checkpointSignature(session.r),rev:session.rev,actor:session.actor,anchor:session.r.last,state:session.base});
+    if(payload.length>450000)return false;
+    const entry={device:session.device,uid:session.uid,code:session.code,payload,checksum:checkpointChecksum(payload)};
+    localStorage.setItem(checkpointKey,JSON.stringify([entry,...checkpointEntries().filter(c=>!checkpointScope(session,c))].slice(0,3)));
+    return true;
+  }catch{return false}
+}
+async function readCheckpoint(session,r){
+  if(!session.device)return null;
+  const entry=checkpointEntries().find(c=>checkpointScope(session,c));
+  if(!entry)return null;
+  let cp;
+  try{
+    if(typeof entry.payload!=="string"||entry.payload.length>450000||entry.checksum!==checkpointChecksum(entry.payload))throw Error("Invalid checkpoint");
+    cp=JSON.parse(entry.payload);
+    if(cp.version!==checkpointVersion||cp.signature!==checkpointSignature(r)||!Number.isSafeInteger(cp.rev)||cp.rev<1||cp.rev>r.rev||
+      !Number.isInteger(cp.actor)||r.members[cp.actor]!==cp.anchor?.next||cp.anchor.rev!==cp.rev||
+      !Array.isArray(cp.state?.players)||cp.state.players.length<r.members.length||!cp.state.settings||
+      !!cp.state.gameOver!==cp.anchor.finished)throw Error("Invalid checkpoint");
+  }catch{discardCheckpoint(session);return null}
+  // A failed network read is not a reason to download the entire history.
+  const anchor=cp.rev===r.rev?r.last:await session.api.receipt(session.code,cp.rev);
+  if(canonicalJSON(anchor)!==canonicalJSON(cp.anchor)){discardCheckpoint(session);return null}
+  return cp;
+}
 class Session {
-  constructor(g, uid, code, api, exit, receiveRoom, subscribe) {
+  constructor(g, uid, code, api, exit, receiveRoom, subscribe, device, pauseRoom) {
     Object.assign(this, {
       g,
       uid,
@@ -563,6 +613,8 @@ class Session {
       exit,
       receiveRoom,
       subscribe,
+      device,
+      pauseRoom,
       rev: 0,
       chain: [],
       path: [],
@@ -594,7 +646,7 @@ class Session {
     this.reconnect = () => {
       if(this.writing||this.updating||this.transferring)return;
       if(this.failed){const code=this.code;this.exit();openOnline(g,"resume",code);return;}
-      this.offline();this.beginRecovery("Reconnecting…");this.subscribe?.();this.back();
+      this.offline();this.beginRecovery("Reconnecting…");this.subscribe?.();this.retryRecovery();
     };
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
@@ -607,8 +659,10 @@ class Session {
         if(!document.hidden&&navigator.onLine&&(this.disconnected||this.awaiting))this.back();
       },delay);
     };
-    this.back = async () => {
+    this.back = async (force=false) => {
       if (this.recovering || this.dead || this.failed || this.updating || this.writing) return;
+      if(force!==true&&!this.disconnected&&!this.awaiting&&Date.now()-(this.lastCheck||0)<30000)return;
+      this.lastCheck=Date.now();
       this.recovering = true;
       try {
         const fresh = await this.api.refresh(this.code);
@@ -630,21 +684,20 @@ class Session {
     this.liveDialog.id="liveSpectator";
     document.body.append(this.liveDialog);
     this.liveDialog.addEventListener("cancel",e=>{e.preventDefault();this.toggleFollow(false)});
-    this.stopView=api.listenView?.(code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message});
+    this.startViewListener();
     this.stopNudge=api.listenNudge(code,v=>{
       this.pendingNudge=v;
       this.receiveNudge();
     },()=>{});
     this.viewObserver=new MutationObserver(()=>this.scheduleView());
-    for(const id of ["detail","reader"])this.viewObserver.observe($(id),{subtree:true,childList:true,characterData:true,attributes:true});
-    this.viewInput=()=>this.scheduleView();
-    document.addEventListener("input",this.viewInput);
-    document.addEventListener("change",this.viewInput);
-    this.wake=()=>{if(!document.hidden&&!this.dead){this.back();this.scheduleView()}};
+    this.viewObserver.observe(detail(),{subtree:true,childList:true,characterData:true,attributes:true});
+    this.wake=()=>{if(!document.hidden&&!this.dead){this.startViewListener();this.back();this.scheduleView()}};
     document.addEventListener("visibilitychange",this.wake);
     window.addEventListener("pageshow",this.wake);window.addEventListener("focus",this.wake);
+    this.flushCheckpoint=()=>this.saveCheckpoint(true);window.addEventListener("pagehide",this.flushCheckpoint);
   }
   destroy() {
+    this.saveCheckpoint(true);window.removeEventListener("pagehide",this.flushCheckpoint);
     this.dead = true;
     this.endRecovery();
     clearTimeout(this.cpuTailTimer);
@@ -652,7 +705,7 @@ class Session {
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
     clearTimeout(this.recoveryTimer);
-    this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -802,19 +855,23 @@ class Session {
       this.bar.classList.add("turnStart");
     }
   }
+  startViewListener(){
+    if(!this.follow||this.stopView||this.dead)return;
+    this.stopView=this.api.listenView?.(this.code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message;this.stopView=null});
+  }
   toggleFollow(on) {
     this.follow=on;
-    if(!on){this.liveDialog.close();this.g.clearCpuSpectator?.();}
-    else { $("reader").close();this.showLiveView(); }
+    if(!on){this.stopView?.();this.stopView=null;this.liveDialog.close();this.g.clearCpuSpectator?.();}
+    else { this.startViewListener();$("reader").close();this.showLiveView(); }
     if(this.r)this.status(this.describe());
   }
   scheduleView() {
-    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
+    if(this.dead||this.failed||document.hidden||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
     clearTimeout(this.viewTimer);
-    this.viewTimer=setTimeout(()=>this.publishView(),180);
+    this.viewTimer=setTimeout(()=>this.publishView(),350);
   }
   async publishView() {
-    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
+    if(this.dead||this.failed||document.hidden||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
     if(this.viewBusy){this.viewDirty=true;return;}
     const d=detail();
     // Never publish sealed bids or private draft input.
@@ -835,7 +892,7 @@ class Session {
     // A new revision invalidates the previous panel automatically.
     if(!rows.length&&!this.lastView?.startsWith(this.rev+":")&&
        !(this.liveView?.rev===this.rev&&this.liveView.by===this.uid&&this.liveView.view!=="[]"))return;
-    if(view.length>38000||this.lastView===this.rev+":"+view)return;
+    if(view.length>38000||this.lastView===this.rev+":"+view||(this.liveView?.rev===this.rev&&this.liveView.by===this.uid&&this.liveView.view===view))return;
     this.viewBusy=true;const rev=this.rev;
     try{await this.api.publishView(this.code,rev,view,this.uid);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
   }
@@ -888,6 +945,9 @@ class Session {
       this.g.el("h2", "Room " + this.code),
       this.g.el("p", this.disconnected ? "Reconnecting" : "Connected"),
       this.g.el("p", "Saved actions · " + this.rev),
+      this.g.el("p", "Local recovery point: "+(this.checkpointRev||"not saved yet")+(this.restoredCheckpoint?" · restored at "+this.restoredCheckpoint:"")),
+      this.g.el("p", "Connection activity on this device: "+Object.entries(this.api.connectionStats?.()||{}).map(([k,v])=>k+" "+v).join(" · ")+". Not a billing total; see Firebase Usage."),
+      ...(this.writing||this.updating||this.awaiting||this.transferring?[]:[vpnControl(()=>{this.saveCheckpoint(true);this.refreshApp()})]),
       this.g.el("p",this.viewError?"Live view: "+this.viewError:"Live view available"),
       this.g.el(
         "p",
@@ -936,7 +996,7 @@ class Session {
         this.exit();
         alert("Player transferred. Continue on your new device.");
       }catch(e){
-        if(!this.dead){this.transferring=false;approve.disabled=false;msg.textContent=errorText(e);this.back();}
+        if(!this.dead){this.transferring=false;approve.disabled=false;msg.textContent=errorText(e);this.back(true);}
       }
     });
     d.replaceChildren(this.g.el("h2","Switch device"),this.g.el("p","On your new device, open Dice & Dollars → Resume online game → Switch from another device. Enter the code shown there. This device will stop controlling your player."),input,msg,approve,control("Cancel",()=>{if(!this.transferring)d.close()}));
@@ -958,6 +1018,10 @@ class Session {
   fail(e) {
     if (this.dead) return;
     this.failed = true;
+    if(e.code==="resource-exhausted"){
+      this.saveCheckpoint(true);this.pauseRoom?.();this.stopView?.();this.stopView=null;this.stopNudge?.();this.stopNudge=null;
+      clearTimeout(this.recoveryTimer);clearTimeout(this.confirmTimer);clearTimeout(this.viewTimer);clearTimeout(this.timer);
+    }
     this.unlock();
     this.endRecovery();
     detail().close();
@@ -986,7 +1050,7 @@ class Session {
       () => {
         if (this.dead || !this.allowed() || rev !== this.rev) return;
         this.announced = kind !== "idle";
-        if(this.lastHint===rev+":"+kind)return;
+        if(this.lastHint===rev+":"+kind||(this.r.hintRev===rev&&this.r.hint===kind))return;
         this.api.activity(this.code, rev, kind).then(()=>{this.lastHint=rev+":"+kind}).catch(()=>{});
       },
       kind === "idle" ? 100 : 1200,
@@ -1127,6 +1191,14 @@ class Session {
     requireValid(this.r.members[i]);
     this.to = i;
   }
+  saveCheckpoint(force=false){
+    if(!force&&this.rev-(this.checkpointRev||0)<5&&Date.now()-(this.checkpointAt||0)<8000)return;
+    if(persistCheckpoint(this)){this.checkpointRev=this.rev;this.checkpointAt=Date.now();}
+  }
+  resetInitial(r){
+    this.rev=0;this.actor=0;this.chain=[];this.path=[];this.replaying=false;
+    this.g.start(r);this.resetSeed();this.g.render();this.base=structuredClone(this.s);
+  }
   async receive(r) {
     if (this.dead || this.failed || this.transferring) return;
     if (this.writing) {
@@ -1134,6 +1206,7 @@ class Session {
       return;
     }
     if (r.rev < this.rev) return;
+    this.lastCheck=Date.now();
     clearTimeout(this.recoveryTimer);
     this.recoveryTimer=null;
     if(!this.awaiting||r.rev>this.rev)this.retryDelay=0;
@@ -1152,14 +1225,20 @@ class Session {
     }
     this.disconnected = false;
     if(recovering)this.beginRecovery("Restoring your saved game…");
+    let restored=false;
     if (!this.r) {
       this.r = r;
       this.updating = true;
-      this.g.start(r);
-      this.resetSeed();
-      this.g.render();
-      this.base = structuredClone(this.s);
+      this.resetInitial(r);
+      const cp=await readCheckpoint(this,r);
+      if(this.dead)return;
+      if(cp){
+        this.rev=cp.rev;this.actor=cp.actor;this.base=cp.state;
+        this.g.state=structuredClone(cp.state);this.resetSeed();this.g.render();
+        this.checkpointRev=cp.rev;this.restoredCheckpoint=cp.rev;restored=true;
+      }
     }
+    const catchup=async()=>{
     if (r.rev < this.rev) return;
     if (r.rev > this.rev) {
       this.lock("Updating game…");
@@ -1186,8 +1265,18 @@ class Session {
       r.actor === r.members[this.actor] &&
         !!this.s.gameOver === (r.status === "finished"),
     );
+    };
+    try{await catchup()}catch(e){
+      if(!restored||e.code||this.dead)throw e;
+      discardCheckpoint(this);this.restoredCheckpoint=0;this.resetInitial(r);
+      await catchup();
+    }
+    if(this.dead)return;
     this.r = r;
     this.awaiting = false;
+    clearTimeout(this.confirmTimer);
+    this.confirmedRev=this.rev;
+    this.saveCheckpoint();
     if(changed)this.notice?.remove();
     this.confirmed = structuredClone(this.s);
     try {

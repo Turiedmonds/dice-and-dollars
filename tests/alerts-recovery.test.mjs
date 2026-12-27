@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const html=readFileSync('index.html','utf8')
 const online=readFileSync('online.js','utf8').replace('export function openOnline','function openOnline')
-const {Session,historyPage,rememberMove,moveCache}=Function(online+';return {Session,historyPage,rememberMove,moveCache}')()
+const {Session,historyPage,rememberMove,moveCache,persistCheckpoint,readCheckpoint}=Function(online+';return {Session,historyPage,rememberMove,moveCache,persistCheckpoint,readCheckpoint}')()
 const storage=new Map(), prefs={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
 const levels=[]
 let vibrations=0,tones=0
@@ -118,4 +118,46 @@ globalThis.localStorage=prefs
  const s=Object.assign(Object.create(Session.prototype),{r:{status:'playing'},g:{state:{auction:{mode:'blind'},players:[{}],settings:{}}},chain:[],cpuTail:()=>false})
  assert.equal(s.canTransfer(),false);delete s.g.state.auction
  assert.equal(s.canTransfer(),true);s.chain.push({});assert.equal(s.canTransfer(),false)
+}
+
+// Resume the same confirmed revision without any history query. If behind,
+// verify one server receipt and apply only the missing moves.
+{
+ const state={players:[{name:'A'}],settings:{},turn:0,phase:'roll',gameOver:false,cash:100};
+ const makeRoom=rev=>({build:'066ed',members:['A'],profiles:{A:{name:'A'}},settings:{},setup:'seed',actor:'A',status:'playing',rev,last:{rev,by:'A',next:'A',finished:false,command:'[]'}});
+ const r=makeRoom(100);
+ const cp={device:'D',uid:'A',code:'CHECKP24',r,rev:100,confirmedRev:100,actor:0,chain:[],base:state};
+ assert(persistCheckpoint(cp));
+ let receiptReads=0,historyReads=0;
+ function make(){
+  const applied=[];
+  const ss=Object.assign(Object.create(Session.prototype),{
+   device:'D',uid:'A',code:cp.code,rev:0,actor:0,chain:[],path:[],
+   g:{start(){this.state={...state,cash:0}},render(){},state},
+   api:{receipt:async(_,rev)=>{receiptReads++;return makeRoom(rev).last},history:async(_,from,until)=>{historyReads++;return Array.from({length:until-from-1},(_,i)=>makeRoom(from+i+1).last)}},
+   beginRecovery(){this.recoveryPanel={querySelector:()=>({})}},endRecovery(){this.recoveryPanel=null},
+   resetSeed(){},lock(){this.updating=true},unlock(){this.updating=false},display(){},
+   async apply(m,live){assert(!live);applied.push(m.rev);this.rev=m.rev;this.g.state.cash++;this.base=structuredClone(this.g.state)},
+   alertOnHandoff(){},receiveNudge(){},scheduleView(){},showLiveView(){},saved(){},cpuTail(){return false}
+  });
+  return {ss,applied};
+ }
+ let {ss,applied}=make();
+ await ss.receive(r);
+ assert.equal(ss.s.cash,100);assert.equal(ss.rev,100);assert.deepEqual(applied,[]);
+ assert.equal(receiptReads,0);assert.equal(historyReads,0);
+ ({ss,applied}=make());await ss.receive(makeRoom(103));
+ assert.equal(ss.s.cash,103);assert.deepEqual(applied,[101,102,103]);
+ assert.equal(receiptReads,1);assert.equal(historyReads,1);
+ assert(persistCheckpoint(cp));
+ ({ss}=make());ss.api.receipt=async()=>{throw Object.assign(Error('quota'),{code:'resource-exhausted'})};
+ await assert.rejects(ss.receive(makeRoom(105)),{code:'resource-exhausted'});
+ assert.equal(historyReads,1,'quota error must not trigger full-history fallback');
+ assert(persistCheckpoint(cp));
+ const saved=JSON.parse(storage.get('dd-online-checkpoints-v1'));saved[0].payload+=' ';
+ storage.set('dd-online-checkpoints-v1',JSON.stringify(saved));
+ assert.equal(await readCheckpoint(cp,r),null);
+ assert(persistCheckpoint(cp));
+ assert.equal(await readCheckpoint({...cp,device:'new-phone'},r),null);
+ assert.equal(await readCheckpoint(cp,makeRoom(99)),null);
 }
