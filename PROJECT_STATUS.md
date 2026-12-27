@@ -1,3 +1,6 @@
+## 0.66.44
+Custom device-local keyboard shortcuts with per-action assignment, conflict checks, master switch, individual Off and reset. Roll, End turn, Penny, Chat, finances and properties. All 16 Node suites and Hosting preparation passed; physical keyboard/browser testing is still pending. Protocol 066f2, client 066f2-live5/cache 066f2-r5. Hosting only.
+
 ## 0.66.43
 Stable tablet portrait board slot and aligned online quick controls, custom bell for Nudge and consolidated room settings/menu. Phone action dock and wide laptop sizing remain separate; same protocol 066f2. Client 066f2-live4/cache 066f2-r4. All 15 Node suites passed and Hosting preparation passed. Added a rendered viewport regression script; Chromium runtime is absent here, so physical tablet/phone/laptop layout checks remain pending.
 

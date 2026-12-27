@@ -1,3 +1,6 @@
+## 0.66.44 · Keyboard controls
+Bindings and enabled flags remain per browser in localStorage; no network preference sync. Roll/end dispatch the unchanged canonical controls through Session.tap only on a permitted human turn with the matching phase and no required decision. Penny/chat and read-only spectator finances/properties use the existing UI permission paths. The out-of-root settings UI introduces no action or field indices. Same protocol 066f2, room/checkpoint compatibility. Hosting only.
+
 ## 0.66.43 · Room UI cleanup
 The toolbar shows connection status, public follow/browse, bell nudge and chat. The existing Menu groups room management and connection actions for current players and spectators; host-only controls keep their original checks and canonical menu navigation is closed before seat management. Penny remains in Game settings and private player shortcuts. Tablet-portrait sizing, toolbar layout, icons and menu controls are presentation-only; no new Firestore calls, commands, gameAction indices, fields or rules. Same protocol 066f2 and checkpoint compatibility; Hosting only.
 

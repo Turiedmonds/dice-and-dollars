@@ -1,3 +1,8 @@
+## 0.66.44 · Custom keyboard shortcuts
+- Device-local keyboard controls for Roll dice (Spacebar), End turn (E), Penny (P), online Chat (C), My finances (F) and My properties (M). Change each single key, turn individual shortcuts off, switch all shortcuts off, or restore defaults in Settings and rules / Menu → Game settings.
+- Conflicting assignments are rejected. Reserved navigation keys, modified keys, text entry, open dialogs, inactive turns and repeated presses do not trigger shortcuts. Ordinary focused-button keyboard activation remains available. Chat/Penny and read-only personal shortcuts remain available while watching from the board, subject to existing permissions.
+- Roll and End turn click their existing canonical controls; no new recorded controls, game state, RNG calls or networking. Existing games and phone/touch controls unchanged. Same protocol 066f2; client 066f2-live5/cache 066f2-r5. Hosting only.
+
 ## 0.66.43 · Stable iPad board and simplified room controls
 - Tablet portrait (701 CSS pixels and above) uses a fixed viewport-derived board slot; activity has its own scroll area and changing player stats, portfolio and controls sit below the board. The board no longer uses whatever vertical space happens to remain when the turn changes. Desktop wide-board and compact phone action-dock layouts remain separate. The player may scroll the tablet dashboard; intentionally opening chat/Penny can still reserve board space.
 - The online white toolbar is left-aligned with even spacing in both orientations: connection status, Follow/Browse, custom SVG bell for Nudge and Chat (with unread count). No duplicate Penny button or management shortcuts. Nudge retains accessible labels, tooltips and in-flight feedback.

@@ -1,3 +1,6 @@
+## 0.66.44 · Reassignable keyboard controls
+Use Spacebar for roll, E for end, P for Penny, C for Chat, F for finances and M for properties. Keep each binding optional and device-local. Do not bind purchase, loan, bid or decline by default: those choices require deliberate selection. Keep reserved navigation keys and ordinary focused control activation intact. Reuse canonical controls rather than invoke game mutations or RNG directly; no extra replay fields.
+
 ## 0.66.43 · Stable board and fewer quick controls
 Set an independent viewport-derived board slot only for tablet portrait; preserve current phone docking and desktop wide layout. Scroll extra dashboard details instead of resizing the board as player controls change. Keep only frequent room actions visible, left-align them, use an accessible custom SVG bell for reminders, and group management with the existing menu and settings. Keep canonical replay buttons and host permission gates unchanged.
 
