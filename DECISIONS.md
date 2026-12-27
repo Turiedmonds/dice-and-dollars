@@ -1,3 +1,6 @@
+## 0.66.27 · Share accessibility before return rebalancing
+Scale the total business size by changing ownership per bundle rather than artificially inflating its income or discounting every purchase. Keep base returns intact for now; review payback periods and risk separately. Choose 5/2/1% for short/medium/long fixed games (eight turns approximates one lap); no change to career or regional progression in this release. Shared ownership offers remain visible when landing, and auction lots add to rather than overwrite the share register. Gate all new gameplay with protocol 066ec / rules27.
+
 ## 0.66.25 · Bell alerts
 A successful vibration API response can be imperceptible. Request two pulses and play a synthesised double bell independently. Use 80% by default.
 

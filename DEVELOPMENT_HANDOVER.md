@@ -1,3 +1,6 @@
+## 0.66.27 · Accessible business shares
+Main only. New local games and online build 066ec set rules27 and immutable shareUnit from the chosen game length; never apply to existing saves or rooms. Stored stakes remain counts of bundles, not percentages. sharePercent, equityPercentage, remainingShares, businessValue, controls and repairScale convert consistently. All per-bundle prices, operating returns and existing property IDs remain unchanged; cost of a complete business and its projects scales. Auction lot is stored in deterministic state as units/listedPrice, with largest affordable lot up to 10%, at least two eligible bidders at 75% reserve (single bundle fallback); never overwrite prior holdings. Existing buy-on-doubles setting still applies. Keep older replay behaviour, room build lists, and same-page recovery. Do not rebalance payback rates, career training or regional funding in this release. Deploy Hosting plus Firestore rules.
+
 ## 0.66.26 · Named nudges
 Hosting only. Keep protocol 066eb. Client 066eb-live4 and cache 066eb-r4. Use the room profile for sender names and a generic fallback when missing.
 

@@ -282,7 +282,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>!["066ea","066eb"].includes(r.build)||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb","066ec"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -347,7 +347,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea','066eb'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb','066ec'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -434,8 +434,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066eb-live4");
-          requireValid(api.build === "066eb", "Update the app.");
+          api = await import("./firebase-online.js?v=066ec-live1");
+          requireValid(api.build === "066ec", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -1395,6 +1395,7 @@ class Session {
     d.replaceChildren(
       el("h2", "Blind auction · " + this.g.propertyName(board[q.id])),
       el("p", this.g.propertyLabel(board[q.id])),
+      ...(q.units?[el("p",this.g.auctionLabel(this.s,q))]:[]),
       el("p", p.name + " · Minimum " + money(min) + " · Cash " + money(p.cash)),
     );
     const error = el("p");

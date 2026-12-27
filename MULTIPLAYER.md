@@ -1,3 +1,6 @@
+## 0.66.27 · Business share offers
+Build 066ec adds rules27 and deterministic shareUnit from the original room settings. Existing numerical share stakes are counts of bundles. The auction stores units and listedPrice, including for sealed bid/reveal and CPU decisions; bidder eligibility and lot size depend only on confirmed game state. Earlier builds retain single-share purchases and prior landing behaviour. Deploy Hosting and Firestore rules together. No new room fields, security policy or polling.
+
 ## 0.66.26 · Named nudges
 Resolve the verified nudge sender from the room profiles already in memory. No extra reads or schema changes.
 

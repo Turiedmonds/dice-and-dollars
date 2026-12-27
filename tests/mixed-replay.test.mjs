@@ -57,14 +57,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return onlineAPI')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake})')
  const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -132,7 +132,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(build==='066eb')assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 await game('ABCDEF23',4,false,10,'066e4')
@@ -149,6 +149,8 @@ await game('INVITE23',2,false,10,'066ea')
 await game('FINISH23',2,false,10,'066eb')
 await game('FINISH24',0,true,5,'066eb')
 await game('LAPS0002',1,true,5,'066eb','laps')
+await game('SHARES27',2,true,5,'066ec','laps')
+await game('SHARES28',2,false,10,'066ec')
 for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===0,40)
 
 // Local turns should pause on a human bid, cancel on exit, and restart from save.
@@ -158,7 +160,7 @@ for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===
  let queued,save
  const store={getItem:k=>k==='dice-dollars-066e1'?save:null,setItem:(k,v)=>{if(k==='dice-dollars-066e1')save=v}}
  const script=source.replace("await import('./cpu-player.mjs?v=1')","{chooseCpuAction:policy}").replace("const wait=ms=>new Promise(r=>setTimeout(r,ms))","const wait=async ms=>{}")
- const g=Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy','setTimeout','clearTimeout',script+';return onlineAPI')(doc,new Element(),store,storage,{},Observer,Observer,chooseCpuAction,fn=>queued=fn,()=>queued=null)
+ const g=Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy','setTimeout','clearTimeout',script+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake})')(doc,new Element(),store,storage,{},Observer,Observer,chooseCpuAction,fn=>queued=fn,()=>queued=null)
  const make=()=>g.start({members:['a'],profiles:{a:{name:'A',colour:0,career:0}},settings:{cpuCount:1,autoEnd:false,animations:false}})
  make()
  g.state.turn=1
@@ -304,7 +306,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb'].includes(build)){
+ if(['066e9','066ea','066eb','066ec'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -382,3 +384,46 @@ const html=read('index.html')
 assert(!html.includes('id="familyPreset"'))
 assert.equal([...html.matchAll(/name="win-choice" value=/g)].length,4)
 assert.match(html,/#prefs #winMode\{display:none!important\}/)
+
+// New rooms store a stable bundle size; existing rooms retain the 1% rule.
+// Use the real engine to land, purchase, auction existing shares, and sell.
+for(const [build,length,unit] of [['066eb',10,1],['066ec',10,5],['066ec',20,2],['066ec',40,1]]){
+ const {g,session,get}=client('EQUITY27',0,false,length,build,'laps')
+ const s=g.state,a=g.board[35],p=s.players[0],q=s.players[1]
+ assert.equal(s.shareUnit||1,unit);assert.equal(g.businessValue(s,a),3000000/unit)
+ s.turn=0;s.phase='purchase';s.pending=a.id;p.cash=3000000;q.cash=3000000
+ assert(g.buyStake(s,p,a,1))
+ assert.equal(g.ownership(s,a.id)[0],unit)
+ assert.equal(g.remainingShares(s,a),100/unit-1)
+ assert.equal(g.portion(s,p,a.id,g.assetIncome(s,a)-g.assetCost(s,a)),1950)
+ s.turn=1;s.phase='roll';q.pos=g.spaceAt(s,(g.trackIndex(s,a.id)+60-3)%60)
+ g.roll([1,2])
+ assert.equal(s.phase,build==='066ec'?'purchase':'end')
+ if(build!=='066ec')continue
+ assert.equal(s.pending,a.id)
+ assert(g.buyStake(s,q,a,1));assert.equal(g.ownership(s,a.id)[1],unit)
+ assert.equal(s.owners[a.id],0);assert.equal(p.assets.length,1);assert.equal(q.assets.length,1)
+ // A competitive later auction may award several units without overwriting earlier holdings.
+ s.turn=1;s.phase='purchase';s.pending=a.id;session.random=()=>0
+ g.startAuction('open')
+ const lot=s.auction.units;assert(lot>=2);assert(lot*unit<=10)
+ const bidder=s.auction.bidder,other=1-bidder,cost=s.auction.reserve
+ assert(g.auctionAction(cost));assert(g.auctionAction(null))
+ assert.equal(s.stakes[a.id][bidder],1+lot);assert.equal(s.stakes[a.id][other],1)
+ assert.equal(s.players[bidder].assets.filter(id=>id===a.id).length,1)
+ assert.equal(s.owners[a.id],0)
+ // Reach full ownership legally, reject further purchases; majority follows percent, not unit count.
+ s.turn=0;s.phase='roll';p.cash=10000000
+ const available=g.remainingShares(s,a);assert(g.buyStake(s,p,a,available))
+ assert.equal(g.remainingShares(s,a),0);assert(g.controls(s,p,a))
+ assert.equal(Object.values(g.ownership(s,a.id)).reduce((n,x)=>n+x,0),100)
+ assert(!g.shareQuote(s,q,a,1).allowed)
+ const old=p.cash;assert(g.sellStake(s,p,a,1));assert(p.cash>old);assert.equal(g.remainingShares(s,a),1)
+ // Blind auction of the final bundle must not replace either shareholder.
+ s.phase='purchase';s.pending=a.id;g.startAuction('blind');assert.equal(s.auction.units,1)
+ const before={...s.stakes[a.id]},winner=s.auction.bidder,price=s.auction.reserve
+ assert(g.auctionAction(price));assert(g.auctionAction(null))
+ assert.equal(s.stakes[a.id][winner],before[winner]+1);assert.equal(s.stakes[a.id][1-winner],before[1-winner])
+ assert.equal(g.remainingShares(s,a),0)
+}
+console.log('Share size, partial ownership landing, multi-unit auctions, limits, sales and legacy rules passed.')

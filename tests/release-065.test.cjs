@@ -85,15 +85,15 @@ assert(!voting.gameOver,'one vote does not finish game');
 assert(vote(voting,voting.players[1]),'second player votes');
 assert(voting.gameOver.voluntary && voting.gameOver.ranking[0]===1,'unanimous finish ranks players');
 
-assert(html.includes('online.js?v=066eb'),'HTML loads new protocol');
-assert(read('online.js').includes('firebase-online.js?v=066eb'),'online client loads matching adapter');
-assert(read('firebase-online.js').includes('build = "066eb"'),'adapter build matches');
-assert(read('firestore.rules').includes("'066eb'"),'rules support the new build');
+assert(html.includes('online.js?v=066ec'),'HTML loads new protocol');
+assert(read('online.js').includes('firebase-online.js?v=066ec'),'online client loads matching adapter');
+assert(read('firebase-online.js').includes('build = "066ec"'),'adapter build matches');
+assert(read('firestore.rules').includes("'066ec'"),'rules support the new build');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-dd') && html.includes('id="ddred"') && !html.includes('ivboard'), 'Board uses the menu artwork');
-assert(read('sw.js').includes('066eb-r4'),'offline cache has changed');
+assert(read('sw.js').includes('066ec-r1'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
@@ -115,7 +115,7 @@ try {
   assert.equal(read(path.join(bundle,'index.html')),html);
   for (const icon of ['apple-touch-icon.png','icon-192.png','icon-512.png'])
     assert.deepEqual(fs.readFileSync(path.join(bundle,icon)),fs.readFileSync(icon));
-  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066eb','online.js?v=stale'));
+  fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066ec','online.js?v=stale'));
   const mixed = prepare();
   assert.notEqual(mixed.status, 0);
   assert.match(mixed.stderr,/Version mismatch in index/);
@@ -130,7 +130,7 @@ for(let i=0;i<6;i++)for(const worth of [0,50000,1000000,10000000])for(const cash
  const p={offence:i,worth,cash};const fee=court.releaseFee(p),o=court.offence(p),paid=court.payCourtFee(p,fee);
  assert(fee>=o[1]&&fee<=o[2]);assert(paid<=cash*.25);assert.equal(p.cash,cash-paid);assert.equal(p.courtBalance+paid,fee);
 }
-const auction=Function('s',source('function playingSeat(p)','function scoreWorth(p)')+source('function auctionChance(a)','function startAuction(mode)')+'return auctionChance;');
+const auction=Function('s',source('function playingSeat(p)','function scoreWorth(p)')+source('function auctionLot(s,a)','function startAuction(mode)')+'return auctionChance;');
 const a={id:1,price:100000};const p=cash=>({cash});
 assert.equal(auction({purchaseVisits:{},players:[p(100000),p(100000)]})(a),0);
 assert.equal(auction({purchaseVisits:{1:1},players:[p(100000),p(49000)]})(a),0);
@@ -166,5 +166,5 @@ for(const regionalRoute of [undefined,true,'compass']){
  }
  assert.equal(cells.size,60);
 }
-assert(html.includes('Version 0.66.26'));
+assert(html.includes('Version 0.66.27'));
 assert(html.includes('id="cpuOptions"'));

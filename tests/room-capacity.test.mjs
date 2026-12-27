@@ -16,7 +16,7 @@ for(let count=0;count<=4;count++){
  user='host'
  const code=await api.create({name:'host',colour:0},{cpuCount:count})
  assert.equal(room.settings.cpuCount,count)
- assert.equal(room.build,'066eb')
+ assert.equal(room.build,'066ec')
  assert.deepEqual(room.approved,['host'])
  for(let i=1;i<6-count;i++){
   user='guest'+i
@@ -52,3 +52,12 @@ user='host'
 await api.lobby('ABCDEFGH','start','{}')
 assert.equal(room.status,'playing')
 assert.equal(room.approved,undefined)
+
+// The previous released protocol remains accessible after updating.
+room={build:'066eb',host:'host',members:['host','guest'],profiles:{host:{colour:0},guest:{colour:1}},settings:{cpuCount:0},ready:['host'],approved:['host','guest'],status:'lobby'}
+user='guest'
+await api.lobby('ABCDEFGH','ready')
+assert(room.ready.includes('guest'))
+user='host'
+await api.lobby('ABCDEFGH','start','{"bots":[],"opening":{}}')
+assert.equal(room.status,'playing')

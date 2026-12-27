@@ -1,3 +1,6 @@
+## 0.66.27 · Business share accessibility
+New-game ownership sizing, remaining-share landing offers, accessible pre-roll purchases and multi-bundle auctions. Return/payback balancing deferred. Hosting and Firestore deployment and real-device play testing pending.
+
 ## 0.66.26 · Named nudges
 Named nudge reminders ready for hosting checks.
 

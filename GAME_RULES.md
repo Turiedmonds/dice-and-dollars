@@ -1,3 +1,6 @@
+## Business shares (0.66.27)
+New games: purchase remaining shares when landing on a business (subject to the doubles rule) or on your own turn before rolling. Existing shareholders do not prevent others buying. Once all bundles have sold, no purchase is offered. Each bundle retains the listed entry price and income/costs. A fixed game with up to 10 laps uses 5% bundles, up to 20 laps uses 2%, longer games use 1%; for fixed turns estimate eight turns per lap. Classic and financial freedom use 1%. More than 50% gives control, including development. Auction lots may contain several bundles (up to 10%, with affordable smaller lots as needed). All previous shareholders keep their holdings. Older rooms and saved games retain their original rules. Full ownership is possible but not guaranteed; do not confuse cash payback with net worth.
+
 ## 0.66.25 · Bell alerts
 Open Game settings or tap Connected during multiplayer. Adjust Bell volume and tap Test sound. Zero mutes the bell only. Turn alerts off to silence both sound and vibration.
 

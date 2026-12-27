@@ -1,3 +1,9 @@
+## 0.66.27 · Accessible business shares
+- New games offer unpurchased shares when landing on partly owned businesses, or before rolling through the property and My opportunities screens. Existing share owners remain intact.
+- Fixed games use 5% bundles for up to 10 laps, 2% for up to 20 laps, and 1% for longer games; fixed turns estimate eight turns per lap. Other modes keep 1%. Price and base return per bundle are unchanged; total business value, majority thresholds, expansion costs, repair and insurance apportionment, and contract size follow the bundle size.
+- Auctions can offer multiple remaining bundles (up to 10% ownership); select the largest lot affordable at a 75% reserve by two eligible bidders, otherwise use a single bundle. Existing minimum and open/blind bidding mechanisms remain. Winning adds to holdings, never replaces them.
+- New room protocol 066ec, client 066ec-live1, cache 066ec-r1. Earlier games retain their original gameplay rules. Deploy Hosting and Firestore rules together.
+
 ## 0.66.26 · Named nudges
 Centred reminders now name the player who nudged you before explaining the pending action.
 

@@ -1,3 +1,6 @@
+## 0.66.27 · Business shares
+All 11 Node test suites passed (zero failures, approximately 14 seconds). Tests exercise 5/2/1% bundle sizes, unchanged per-bundle return, shared purchases after landing, previous protocol landing behaviour, open and blind auctions of outstanding shares, 100% cap, majority and sale, previous room access, and two-client deterministic replay/recovery for new 066ec fixed-lap and fixed-turn games. Hosting preparation passed. Physical devices and actual Firebase deployment remain to be verified. Payback/return balancing is deliberately deferred.
+
 ## 0.66.26 · Named nudges
 11 Node test files passed including sender and fallback checks. Hosting preparation passed. Live two-device check pending.
 
