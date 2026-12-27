@@ -1,3 +1,10 @@
+## 0.66.31 · Styled prompts, career help and clearer Payday
+- Replaced browser-generated confirmation and alert boxes in the live app with game-styled dialogs. Cancel, Escape and confirmation preserve the intended action. Native selects remain hidden and use custom controls; OS sharing and keyboard are intentionally unchanged.
+- Setup helpers cover player identity, appearance, computer seats, rules, room codes and VPN compatibility. All 20 careers can be compared using actual starting salary, ceiling, risk and first promotion cost/service. Career selection also shows estimated cash after employment deductions.
+- Career training explains the projected salary increase, completed promotions are highlighted on Payday, and business options explain startup cost, profitable/loss years and expected result.
+- Payday groups income, expenses/repayments, net change and resulting cash; preserves repair and property-cost details. Existing receipts combine career bonus and business result, so the line remains combined.
+- Presentation only; protocol 066ed and checkpoint schema unchanged. Client 066ed-live4, cache 066ed-r4.
+
 ## 0.66.30 · Lower multiplayer read usage and connection compatibility
 - Resume from the latest verified local recovery point; fetch only missing actions. Checkpoints are device/seat/room scoped, bounded to three games and saved only at confirmed, complete command boundaries. A first visit still loads history.
 - Avoid duplicate focus/wake checks, let the live room listener handle manual reconnect before the fallback read, skip duplicate activity and panel updates, and stop the live-panel subscription while browsing independently.

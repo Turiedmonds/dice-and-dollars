@@ -13,12 +13,18 @@ function errorText(e) {
   return e.message || "Connection lost. Resume the room.";
 }
 function vpnCompatibility(){try{return localStorage.getItem("dd-network-compat")==="1"}catch{return false}}
-function vpnControl(reload){
-  return control("VPN compatibility: "+(vpnCompatibility()?"On":"Off"),()=>{
-    if(!confirm("Change connection mode and reload the app?"))return;
-    try{localStorage.setItem("dd-network-compat",vpnCompatibility()?"0":"1")}catch{alert("This browser cannot save the setting.");return}
+function vpnControl(g,reload,canChange=()=>true){
+  const wrap=g.el("div","","vpn-settings");
+  if(g.setupHelp)wrap.append(g.setupHelp("VPN compatibility"));
+  wrap.append(control("VPN compatibility: "+(vpnCompatibility()?"On":"Off"),async()=>{
+    if(!canChange())return;
+    const next=!vpnCompatibility();
+    if(!await g.gameConfirm("VPN compatibility",next?"Turn on compatibility mode? Try this if the game disconnects while using a VPN. The app will reload.":"Turn off compatibility mode and use the normal connection? The app will reload.",next?"Turn on and reload":"Turn off and reload"))return;
+    if(!canChange())return;
+    try{localStorage.setItem("dd-network-compat",next?"1":"0")}catch{g.gameMessage("Setting not saved","This browser cannot save the setting.");return}
     reload();
-  });
+  }));
+  return wrap;
 }
 function control(title, fn, disabled = false) {
   const b = document.createElement("button");
@@ -121,7 +127,7 @@ export function openOnline(g, mode, autoCode = '') {
     leave = control("Return to main menu", exit);
   dialog.id = "onlineRoom";
   msg.role = "status";
-  dialog.append(body, msg, vpnControl(()=>location.reload()), leave);
+  dialog.append(body, msg, vpnControl(g,()=>location.reload(),()=>!pending&&!closed), leave);
   document.body.append(dialog);
   let uid,
     api,
@@ -178,7 +184,7 @@ export function openOnline(g, mode, autoCode = '') {
     ),
   );
   if(invited)body.append(el("p","You’ve been invited to play. Enter your name and choose your character."),el("small","Room code"));
-  if (mode !== "host") body.append(room);
+  if (mode !== "host") body.append(...(g.setupHelp?[g.setupHelp("Room code")]:[]),room);
   if (mode === "resume") {
     const recent=recentRooms();
     if(recent.length){
@@ -200,11 +206,11 @@ export function openOnline(g, mode, autoCode = '') {
       sel.append(o);
     });
     sel.value = index;
-    body.append(el("small", title), sel);
+    body.append(g.setupHelp?g.setupHelp(title,sel,mode==="join"):el("small", title), sel);
   }
   if (mode !== "resume") {
     const portrait = el('div', '', 'online-character-preview');
-    if(invited)body.append(name,portrait);else body.append(portrait,name);
+    if(invited)body.append(...(g.setupHelp?[g.setupHelp("Player name")]:[]),name,portrait);else body.append(portrait,...(g.setupHelp?[g.setupHelp("Player name")]:[]),name);
     field(
       "colour",
       "Player colour",
@@ -235,12 +241,12 @@ export function openOnline(g, mode, autoCode = '') {
     Object.values(fields).forEach(select=>select.addEventListener("change",showPortrait));showPortrait();
     if (mode === "host") {
       field("cpuCount","Computer players",["None","1","2","3","4"])
-      body.append(el("small","Six seats total. Leave at least two seats for people. Computers play automatically after everyone joins.")) 
+      if(!g.setupHelp)body.append(el("small","Six seats total. Leave at least two seats for people. Computers play automatically after everyone joins."))
     }
     if (mode === "host")
       body.append(
-        control("Game settings", () => $("prefs").showModal()),
-        el("p", "Choose the rules before creating your room."),
+        ...(g.setupHelp?[g.setupHelp("Game settings")]:[]),control("Game settings", () => $("prefs").showModal()),
+
       );
   } else
     body.append(
@@ -271,7 +277,7 @@ export function openOnline(g, mode, autoCode = '') {
     const seat=api.seatFor(r,device);
     if (!seat) {
       stop?.();
-      if(game){if(game.transferring)return;exit();alert("This player is now on another device. Continue there, or transfer back.");return;}
+      if(game){if(game.transferring)return;exit();g.gameMessage("Player moved to another device","Continue on your new device, or transfer back.");return;}
       msg.textContent="No player found for this device. Use Switch from another device to transfer your place.";
       return;
     }
@@ -416,7 +422,7 @@ export function openOnline(g, mode, autoCode = '') {
       body.append(
         control("Leave game lobby", () =>
           run(async () => {
-            if (!confirm("Leave this lobby and give up your place?")) {
+            if (!await g.gameConfirm("Leave lobby?","This gives up your place in the game lobby.","Leave lobby")) {
               received(r);
               return;
             }
@@ -444,7 +450,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066ed-live3");
+    api=await import("./firebase-online.js?v=066ed-live4");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -488,7 +494,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ed-live3");
+          api = await import("./firebase-online.js?v=066ed-live4");
           requireValid(api.build === "066ed", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -642,7 +648,7 @@ class Session {
       )
         this.showDecision();
     };
-    this.refreshApp = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reload and recover the last server-confirmed state?"))return; sessionStorage.setItem("dd-e1-refresh-room",this.code); location.reload(); };
+    this.refreshApp = async () => { if((this.writing||this.awaiting) && !await this.g.gameConfirm("Move awaiting confirmation","Reload and recover the last server-confirmed state?","Reload and recover"))return;if(this.dead)return; sessionStorage.setItem("dd-e1-refresh-room",this.code); location.reload(); };
     this.reconnect = () => {
       if(this.writing||this.updating||this.transferring)return;
       if(this.failed){const code=this.code;this.exit();openOnline(g,"resume",code);return;}
@@ -947,7 +953,7 @@ class Session {
       this.g.el("p", "Saved actions · " + this.rev),
       this.g.el("p", "Local recovery point: "+(this.checkpointRev||"not saved yet")+(this.restoredCheckpoint?" · restored at "+this.restoredCheckpoint:"")),
       this.g.el("p", "Connection activity on this device: "+Object.entries(this.api.connectionStats?.()||{}).map(([k,v])=>k+" "+v).join(" · ")+". Not a billing total; see Firebase Usage."),
-      ...(this.writing||this.updating||this.awaiting||this.transferring?[]:[vpnControl(()=>{this.saveCheckpoint(true);this.refreshApp()})]),
+      ...(this.writing||this.updating||this.awaiting||this.transferring?[]:[vpnControl(this.g,()=>{this.saveCheckpoint(true);this.refreshApp()},()=>!this.dead&&!this.writing&&!this.updating&&!this.awaiting&&!this.transferring)]),
       this.g.el("p",this.viewError?"Live view: "+this.viewError:"Live view available"),
       this.g.el(
         "p",
@@ -994,7 +1000,7 @@ class Session {
       try{
         await this.api.approveDevice(this.code,key,this.rev);
         this.exit();
-        alert("Player transferred. Continue on your new device.");
+        this.g.gameMessage("Player transferred","Continue on your new device.");
       }catch(e){
         if(!this.dead){this.transferring=false;approve.disabled=false;msg.textContent=errorText(e);this.back(true);}
       }

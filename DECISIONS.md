@@ -1,3 +1,6 @@
+## 0.66.31 · Keep all game prompts game-styled
+Replace native browser alerts and confirms throughout the hosted app, retain system sharing/permissions and keyboard when the OS supplies them. Custom select controls must never expose the browser picker. Setup help is optional and expandable. Use actual career tables, show salary projections as estimates, and present Payday cash flows from the existing recorded fields without changing replay state.
+
 ## 0.66.30 · Local recovery before cloud snapshots
 Use bounded browser-local checkpoints anchored to immutable receipts instead of adding authoritative cloud game snapshots or weakening Firestore access rules. This avoids repeated history queries on the same device without changing the replay protocol. Checksums catch accidental corruption, not malicious edits; multiplayer remains the existing client-replayed protocol. Respect Browse board by unsubscribing from live decision views; keep gameplay and nudges subscribed. Avoid polling and redundant reads. Keep ordinary Firestore transport as default; forced long polling is an optional per-device troubleshooting setting, not a guarantee that a VPN is the cause. Measure production quota usage before further storage or architecture changes.
 

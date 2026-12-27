@@ -1,3 +1,6 @@
+## 0.66.31
+Game-styled prompts and custom select hardening, career selection and progression help, and grouped Payday cash report. Gameplay and room protocol unchanged. Client 066ed-live4, service worker 066ed-r4. Deploy Hosting; physical device verification remains outstanding.
+
 ## 0.66.30
 Multiplayer connection and read-efficiency release. Same protocol 066ed, client 066ed-live3, service worker 066ed-r3. Existing games and local saves retained. Deploy Hosting and current Firestore rules (rules unchanged from 0.66.29). Measure quota savings during live play; new devices need an initial full replay.
 

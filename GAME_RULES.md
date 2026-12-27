@@ -1,3 +1,6 @@
+## 0.66.31 · Career and Payday explanations
+Career choice shows the base salary, maximum salary, likely remaining cash from employment and risk; the maximum salary requires promotions. Training costs cash, requires completed service and takes Paydays to finish. After completion the higher salary applies; after the first promotion, a career business can become available subject to property, cash and debt conditions. A business can return a profit or loss. Payday now groups income, expenses and repayments, net cash movement and cash after Payday. Repaying principal reduces cash and debt, rather than necessarily reducing net worth. No gameplay rules or values changed.
+
 ## Switching devices in online games
 On the new device choose Resume online game → Switch from another device. Enter the displayed code in Switch device on your old device and approve. Your player and all confirmed progress move across; other players continue. Codes expire after five minutes and work once. Finish auctions or pending approvals before switching. The previous device loses control. Transfer back the same way. Local games remain on their original device.
 

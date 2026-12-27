@@ -16,7 +16,7 @@ for (const match of index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
   try { new Function(match[1]); } catch (error) { throw new Error('Game script syntax error: '+error.message); }
 }
 const protocol = '066ed';
-const clientRevision = '066ed-live3';
+const clientRevision = '066ed-live4';
 function verify(file, ok) {
   if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}, client revision ${clientRevision}. Run git pull before deploying.`);
 }
@@ -29,6 +29,9 @@ verify('index.html (save key)', index.includes(`key='dice-dollars-066e1'`));
 verify('index.html (online client)', importsMatch(index, 'online.js'));
 verify('online.js', importsMatch(online, 'firebase-online.js') && online.includes(`api.build === "${protocol}"`));
 verify('firebase-online.js', adapter.includes(`export const build = "${protocol}"`));
+for (const [name,source] of [['index.html',index],['online.js',online],['firebase-online.js',adapter]]) {
+  if (/\b(?:alert|confirm|prompt|showPicker)\s*\(/.test(source)) throw new Error('Native browser popup in '+name);
+}
 for (const [file, size] of Object.entries(icons)) {
   const data = await readFile(resolve(root, file));
   if (data.length < 24 || data.readUInt32BE(0) !== 0x89504e47 ||
