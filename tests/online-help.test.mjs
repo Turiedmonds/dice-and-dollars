@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const source=readFileSync('online.js','utf8').replace('export function openOnline','function openOnline')
 function el(tag,text){
- return {tag,textContent:text,dataset:{},children:[],append(...nodes){this.children.push(...nodes)},setAttribute(k,v){this[k]=v}}
+ return {tag,textContent:text,dataset:{},children:[],classList:{toggle(){},remove(){},add(){}},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(k,v){this[k]=v}}
 }
 const {Session,nudgeMessage}=Function('document',source+';return {Session,nudgeMessage}')({createElement:el})
 const state={players:[{}],phase:'roll'}
@@ -34,6 +34,7 @@ s.uid='b'
 const [browse,nudge,help,info]=s.viewControls().children
 assert.match(browse.title,/Pause/)
 assert.match(nudge.title,/roll.*decision.*end/)
+assert.equal(nudge['aria-label'],'Nudge player');assert.match(nudge.innerHTML,/<svg[^>]*viewBox=/);assert.match(nudge.innerHTML,/<path/);assert.equal(nudge.className,'nudge-control')
 assert(info.hidden)
 help.onclick()
 assert(!info.hidden)
@@ -45,3 +46,46 @@ await Promise.all([s.sendNudge(),s.sendNudge()])
 await s.sendNudge()
 assert.equal(sent,2) // simultaneous taps coalesce; a subsequent deliberate nudge sends again
 clearTimeout(s.nudgeTimer)
+
+// The toolbar is only for connection, follow/browse, bell reminder and chat.
+const toolbar=el('div'),persistent=Object.assign(Object.create(Session.prototype),{
+ uid:'b',rev:4,actor:0,follow:true,chain:[],confirmed:state,r:s.r,bar:toolbar,
+ liveDialog:{querySelectorAll:()=>[]},g:{el,state},chatButton:()=>el('button','Chat'),updateNudgeButtons(){},
+});
+persistent.status('Ready to roll');
+assert.deepEqual(toolbar.children.map(b=>b.textContent),['Connected','','Chat'])
+assert.equal(toolbar.children[0].className,'connection-status')
+assert.equal(toolbar.children[0].dataset.state,'connected')
+assert(toolbar.children[1].children.some(b=>b.dataset.nudge))
+assert(!toolbar.children.some(b=>/Penny settings|Manage players|Switch device|Reconnect|Exit/.test(b.textContent||'')))
+persistent.disconnected=true;persistent.status('Connection lost · reconnecting')
+assert.equal(toolbar.children[1].dataset.state,'reconnecting')
+const icon=toolbar.children[2].children.find(b=>b.dataset.nudge)
+persistent.bar.querySelectorAll=()=>[icon]
+const svg=icon.innerHTML
+persistent.sendingNudge=true;Session.prototype.updateNudgeButtons.call(persistent)
+assert(icon.disabled);assert.equal(icon['aria-label'],'Sending reminder');assert.equal(icon.innerHTML,svg)
+persistent.sendingNudge=false;persistent.disconnected=false;Session.prototype.updateNudgeButtons.call(persistent)
+assert(!icon.disabled);assert.equal(icon['aria-label'],'Nudge player');assert.equal(icon.innerHTML,svg)
+
+// Both read-only/watching and canonical on-turn menus get the same session controls.
+const html=readFileSync('index.html','utf8')
+const calls=[]
+const fake={uid:'a',r:{build:'066f2',host:'a'},allowed:()=>true,diagnostics:()=>calls.push('details'),reconnect:()=>calls.push('reconnect'),switchDevice:()=>calls.push('switch'),manageSeats:()=>calls.push('manage')}
+const {onlineSessionControls,closeSessionMenu}=Function('net','plain',html.slice(html.indexOf('function onlineSessionControls('),html.indexOf('function referenceMenu('))+';return {onlineSessionControls,closeSessionMenu}')(fake,(textContent,onclick)=>({textContent,onclick}))
+const menu=el('section')
+onlineSessionControls(menu,async()=>calls.push('close'))
+assert.deepEqual(menu.children.map(b=>b.textContent),['Connection details','Reconnect','Switch device','Manage players'])
+assert(menu.children.every(b=>!b.gameAction))
+await menu.children[3].onclick()
+assert.deepEqual(calls,['close','manage'])
+const close={gameAction(){},textContent:'Close',onclick:async()=>calls.push('canonical close')}
+await closeSessionMenu({open:true,querySelectorAll:()=>[close],close:()=>calls.push('raw close')})
+assert.equal(calls.at(-1),'canonical close')
+fake.uid='b'
+const guest=el('section');onlineSessionControls(guest,()=>{})
+assert.deepEqual(guest.children.map(b=>b.textContent),['Connection details','Reconnect','Switch device'])
+assert.match(html,/if\(name==='Game settings'&&active\).*Player guidance/)
+assert.match(html,/onlineSessionControls\(session,\(\)=>closeSessionMenu\(d\)\)/)
+assert.match(html,/onlineSessionControls\(session,\(\)=>d.close\(\)\)/)
+console.log('Compact toolbar, custom bell, repeated nudge, host menu and canonical Close verified.')

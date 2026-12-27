@@ -1,3 +1,6 @@
+## 0.66.43 · Stable board and fewer quick controls
+Set an independent viewport-derived board slot only for tablet portrait; preserve current phone docking and desktop wide layout. Scroll extra dashboard details instead of resizing the board as player controls change. Keep only frequent room actions visible, left-align them, use an accessible custom SVG bell for reminders, and group management with the existing menu and settings. Keep canonical replay buttons and host permission gates unchanged.
+
 ## 0.66.42 · Card clarity without rule changes
 Describe each actual card by its action/amount using one shared source. Expiry countdown uses actual remaining Paydays and travel distance, warning for a possible next-roll expiry rather than guessing a future turn. Each human sees their own cards. Preserve deterministic deck order, card effects, expiry, replay actions and all existing finances; no automatic card use or external AI. Penny provides conditional recommendations only.
 

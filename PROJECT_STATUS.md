@@ -1,3 +1,6 @@
+## 0.66.43
+Stable tablet portrait board slot and aligned online quick controls, custom bell for Nudge and consolidated room settings/menu. Phone action dock and wide laptop sizing remain separate; same protocol 066f2. Client 066f2-live4/cache 066f2-r4. All 15 Node suites passed and Hosting preparation passed. Added a rendered viewport regression script; Chromium runtime is absent here, so physical tablet/phone/laptop layout checks remain pending.
+
 ## 0.66.42
 All 60 event cards now explain their effect, use and duration, including held and tradable cards. Private dashboard countdown and final-lap/next-roll warnings, card-aware Penny, same deck mechanics and game protocol 066f2. Asset client 066f2-live3/cache 066f2-r3. Hosting only; physical phone verification pending. See TESTING.md.
 

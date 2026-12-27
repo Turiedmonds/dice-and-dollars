@@ -45,6 +45,15 @@ function helpControl(name,action){
   b.setAttribute("aria-description",roomHelp[name]);
   return b;
 }
+const nudgeBell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 9a6 6 0 0 0-12 0c0 5-2.2 6.4-3 7.1h18c-.8-.7-3-2.1-3-7.1Z"/><path d="M10 19a2 2 0 0 0 4 0M3.2 7.5 2 10M20.8 7.5 22 10M12 2V3"/></svg>';
+function nudgeControl(action){
+  const b=helpControl("Nudge player",action);
+  b.className="nudge-control";
+  b.dataset.nudge="1";
+  b.innerHTML=nudgeBell;
+  b.setAttribute("aria-label","Nudge player");
+  return b;
+}
 function nudgeMessage(s,actor,pending,required){
   const p=s.players[actor];
   if(pending)return "Please respond to the pending decision. Other players are waiting.";
@@ -452,7 +461,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f2-live3");
+    api=await import("./firebase-online.js?v=066f2-live4");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -475,7 +484,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f2-live3");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f2-live4");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -520,7 +529,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f2-live3");
+          api = await import("./firebase-online.js?v=066f2-live4");
           requireValid(api.build === "066f2", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -821,7 +830,7 @@ class Session {
     for(const root of [this.bar,this.liveDialog]){
       for(const b of root.querySelectorAll("[data-nudge]")){
         b.disabled=this.sendingNudge||this.disconnected;
-        b.textContent=this.sendingNudge?"Sending…":"Nudge player";
+        b.setAttribute("aria-label",this.sendingNudge?"Sending reminder":"Nudge player");b.setAttribute("aria-busy",String(!!this.sendingNudge));
       }
     }
   }
@@ -831,8 +840,7 @@ class Session {
     const names=[mode];
     row.append(helpControl(mode,()=>this.toggleFollow(!this.follow)));
     if(!this.mine&&!this.cpuTail()&&this.r?.status==="playing"){
-      const b=helpControl("Nudge player",()=>this.sendNudge());
-      b.dataset.nudge="1";
+      const b=nudgeControl(()=>this.sendNudge());
       row.append(b);
       names.push("Nudge player");
     }
@@ -968,10 +976,14 @@ class Session {
     if(this.statusKey!==key){
       this.statusKey=key;
       const info=control(label,()=>this.diagnostics());
+      info.className="connection-status";
+      info.dataset.state=label.toLowerCase();
       info.title="Room and connection details";
+      info.setAttribute("aria-label",label+" · Room and connection details");
+      // Only frequent actions on the board. Session tools and host controls
+      // live in the normal Menu; guidance is in Game settings.
       this.bar.replaceChildren(
-        ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
-        this.chatButton(),...(this.g.assistantMode?.()!=="off"?[control("Penny",()=>this.g.openAssistant())]:[]),...(['066f1','066f2'].includes(this.r?.build)&&this.uid===this.r.host?[control("Manage players",()=>this.manageSeats())]:[]),...(this.uid===this.r?.host?[control("Penny settings",()=>{const d=$("reader");d.replaceChildren(this.g.el("h2","Penny settings"),control("Close",()=>d.close()));this.g.assistantModeControls(d);d.showModal()})]:[]),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
+        ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),this.chatButton()
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -1087,6 +1099,8 @@ class Session {
         this.diagnostics();
       }),
       this.g.bellControls(),
+      control("Reconnect",()=>{d.close();this.reconnect()}),
+      control("Save & exit",()=>{d.close();this.exit()}),
       control("Close", () => d.close()),
     );
     if (!d.open) d.showModal();
@@ -1664,7 +1678,7 @@ class Session {
       const type = b.classList.contains("playerbadge")
         ? "Players"
         : b.textContent.split(" ")[0];
-      if (["Players", "Finances", "Properties", "Activity"].includes(type))
+      if (["Players", "Finances", "Properties", "Activity", "Menu"].includes(type))
         this.g.inspect(type);
       return;
     }

@@ -1,3 +1,9 @@
+## 0.66.43 · Stable iPad board and simplified room controls
+- Tablet portrait (701 CSS pixels and above) uses a fixed viewport-derived board slot; activity has its own scroll area and changing player stats, portfolio and controls sit below the board. The board no longer uses whatever vertical space happens to remain when the turn changes. Desktop wide-board and compact phone action-dock layouts remain separate. The player may scroll the tablet dashboard; intentionally opening chat/Penny can still reserve board space.
+- The online white toolbar is left-aligned with even spacing in both orientations: connection status, Follow/Browse, custom SVG bell for Nudge and Chat (with unread count). No duplicate Penny button or management shortcuts. Nudge retains accessible labels, tooltips and in-flight feedback.
+- Host Penny controls are at the top of Menu → Game settings. Menu → Game session contains connection details, Reconnect, Switch device, Manage players (host only) and Save & exit. Both current-player and watching menus expose the session tools; canonical Close clears navigation before host management. Connection details also has recovery actions.
+- Presentation only. Protocol 066f2, existing saves and replay indices unchanged. Client 066f2-live4/cache 066f2-r4. Hosting-only release.
+
 ## 0.66.42 · Clear cards, expiry countdowns and Penny
 - All 60 actual event cards have visible What it does, How to use it and How long explanations, including cash charges/rewards, optional investments, Court, elections, development discounts and independent consent. Card actions keep their original labels and order in a compact footer.
 - Held cards show the remaining Paydays and board spaces in Properties and a private live countdown on the player dashboard, including while watching an online opponent. Final-lap warnings highlight a card that expires at the next Payday; a stronger warning appears when a roll of up to 12 could cross Payday. No automatic use.

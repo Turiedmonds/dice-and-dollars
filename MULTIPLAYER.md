@@ -1,3 +1,6 @@
+## 0.66.43 · Room UI cleanup
+The toolbar shows connection status, public follow/browse, bell nudge and chat. The existing Menu groups room management and connection actions for current players and spectators; host-only controls keep their original checks and canonical menu navigation is closed before seat management. Penny remains in Game settings and private player shortcuts. Tablet-portrait sizing, toolbar layout, icons and menu controls are presentation-only; no new Firestore calls, commands, gameAction indices, fields or rules. Same protocol 066f2 and checkpoint compatibility; Hosting only.
+
 ## 0.66.42 · Cards and private countdowns
 Cards retain identical definitions, shuffle, deterministic revision RNG, saved pile order, eligibility and card-use logic in 066f2 and older builds. Card explanations and the countdown are UI only; no new gameAction controls, replay fields, network requests or random draws. The online countdown reads the authenticated player's confirmed state and never another player's held cards. Public event decisions can be mirrored; private held-card lists are omitted from spectator serialization. Penny works locally and follows host restrictions. Same protocol/checkpoints, Hosting-only update.
 

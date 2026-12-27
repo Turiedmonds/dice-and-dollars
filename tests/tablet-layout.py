@@ -1,0 +1,88 @@
+"""Rendered board and toolbar regression, no live Firebase game required.
+Run from the repo with Playwright and Chromium (set CHROMIUM_PATH if needed)."""
+import http.server
+import threading
+import os
+from functools import partial
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parent.parent
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_): pass
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+source = (root / "index.html").read_text()
+# Use the real local game markup and board calculations, then simulate the
+# existing online dashboard visibility classes and variable activity text.
+hook = """
+window.layoutFixture=(watch,longLog=false)=>{
+ document.body.classList.add('remote');
+ document.body.classList.toggle('watching',watch);
+ const activity=document.querySelector('#liveActivity');
+ activity.replaceChildren(el('strong',watch?'Other player’s turn':'Your turn'),el('div','Ready to roll'));
+ for(let i=0;i<(longLog?9:1);i++)activity.append(el('p','A much longer activity log entry that wraps across the width of the dashboard.'));
+ const signal=document.querySelector('#signal');signal.hidden=false;
+ const row=el('div','','netline');
+ for(const title of ['Connected','Follow player','Nudge player','Chat']){
+  if(title==='Nudge player'&&!watch)continue;
+  const b=el('button',title,title==='Nudge player'?'nudge-control':'');
+  if(title==='Nudge player')b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 16V8a6 6 0 0 1 12 0v8Z" stroke="currentColor" fill="none"/></svg>';
+  row.append(b);
+ }
+ signal.replaceChildren(row);
+ const shortcuts=document.querySelector('#shortcuts');
+ shortcuts.replaceChildren(...(watch?['Penny','My opportunities','Career','Players','My properties','My finances','History','Trade','Menu']:['Penny','My opportunities','Career','Players']).map(t=>el('button',t)));
+ syncTurnDock();fitBoard();
+};
+window.layoutRead=()=>{
+ fitBoard();
+ const b=document.querySelector('#board').getBoundingClientRect(),slot=document.querySelector('#game .layout').getBoundingClientRect();
+ const main=document.querySelector('body.playing main'),row=document.querySelector('.netline');
+ return {w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
+};
+"""
+pos = source.rfind("</script>")
+source = source[:pos] + hook + source[pos:]
+try:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH", "/usr/bin/chromium"), args=["--no-sandbox"])
+        page = browser.new_page(viewport={"width": 820, "height": 1180}, has_touch=True, is_mobile=True)
+        page.route("**/index.html", lambda route: route.fulfill(status=200, content_type="text/html", body=source))
+        page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
+        page.locator("#new").click()
+        page.locator("#start").click()
+        page.locator("#board").wait_for(state="visible")
+        for w,h in [(820,1180),(1024,1366),(768,1024),(1180,820),(1366,1024),(390,844),(844,390),(320,568),(1440,900)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("layoutFixture(true,false)")
+            a=page.evaluate("layoutRead()")
+            page.evaluate("layoutFixture(false,true)")
+            b=page.evaluate("layoutRead()")
+            assert a["toolbarJustify"]==b["toolbarJustify"]=="flex-start",(w,h,a,b)
+            assert not a["overflow"] and not b["overflow"],(w,h,a,b)
+            if w>700 and h>w:
+                assert a["tablet"] and b["tablet"]
+                assert abs(a["w"]-b["w"])<=1 and abs(a["h"]-b["h"])<=1,(w,h,a,b)
+                assert abs(a["w"]-a["h"])<=1
+            if w<=700 and h>w:
+                assert a["compact"] and not a["tablet"]
+            if a["compact"]:
+                assert a["dockHidden"] and not b["dockHidden"],(w,h,a,b)
+            print(w,h,a,b)
+        laptop=browser.new_page(viewport={"width":1440,"height":900})
+        laptop.route("**/index.html", lambda route: route.fulfill(status=200, content_type="text/html", body=source))
+        laptop.goto(f"http://127.0.0.1:{server.server_port}/index.html")
+        laptop.locator("#new").click()
+        laptop.locator("#start").click()
+        laptop.locator("#board").wait_for(state="visible")
+        laptop.evaluate("layoutFixture(true,false)")
+        a=laptop.evaluate("layoutRead()")
+        laptop.evaluate("layoutFixture(false,true)")
+        b=laptop.evaluate("layoutRead()")
+        assert a["wide"] and b["wide"] and not a["tablet"] and not b["compact"],(a,b)
+        assert abs(a["w"]-b["w"])<=1 and abs(a["h"]-b["h"])<=1,(a,b)
+        browser.close()
+finally:
+    server.shutdown()
