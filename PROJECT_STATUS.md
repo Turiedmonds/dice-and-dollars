@@ -1,3 +1,6 @@
+## 0.66.42
+All 60 event cards now explain their effect, use and duration, including held and tradable cards. Private dashboard countdown and final-lap/next-roll warnings, card-aware Penny, same deck mechanics and game protocol 066f2. Asset client 066f2-live3/cache 066f2-r3. Hosting only; physical phone verification pending. See TESTING.md.
+
 ## 0.66.41
 Compact phone turn actions (including all property choices), incoming chat notifications and unread counts, and stronger alternative sounds. Protocol 066f2 unchanged. Client 066f2-live2 / cache 066f2-r2. All 14 Node test suites passed and Hosting preparation passed. No additional Firestore rule changes. Physical phone/browser and audio checks pending; local Chromium binary unavailable.
 

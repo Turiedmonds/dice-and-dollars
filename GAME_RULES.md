@@ -1,3 +1,8 @@
+## Event cards (0.66.42)
+The implemented game has 60 event cards: 20 Life Events, 20 Government Events and 20 Opportunities. Each deck shuffles separately when first drawn and recycles when exhausted. Ineligible cards are skipped, and currently held cards are excluded even when the deck reshuffles. An existing saved online game preserves the same deterministic draw sequence for every player. The older proposed deck sizes later in this document are design notes, not current counts.
+
+Day-to-day cash events apply once on Continue; optional investments can be declined. A development voucher automatically gives 10% off the next eligible major development, including loan-funded work; independent consent automatically establishes permission for one eligible property when starting construction without a full colour set or existing consent. Neither card pays for the whole project. Both can be traded and are consumed on use, or expire when you reach your third subsequent Payday. Countdown shows remaining Paydays and board spaces, and warns on the final lap and when the next roll could reach Payday. Exact turns cannot be known in advance. Properties shows each held card's explanation; Penny can answer card questions without playing the card.
+
 ## 0.66.40 · Player guidance and purchases
 Penny is optional advice, not a player. Hosts can select full guidance, rules only or disabled. Fatigue is shown on the board and its existing effect on burnout is explained in Penny. In new games, a purchase landing is skipped only if outright purchase, eligible bank loan, joint purchase and eligible auction are all unavailable. Otherwise the human can decline or choose an available option. Older saves retain their original landing rules.
 

@@ -104,6 +104,17 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
  assert(g.assistantAnswer('How do auctions work?',state,0).toLowerCase().includes('auction'));
  assert.equal(JSON.stringify(state),before);
  state.players[0].laps=19;assert(g.assistantAnswer('strategy',state,0).includes('last lap'));
+ state.players[0].laps=4;state.players[0].cards=[{kind:'opportunity',id:2,expires:5}];state.players[0].pos=g.spaceAt(state,50)
+ const context={},snapshot=JSON.stringify(state)
+ const card=g.assistantAnswer('What does my development card do?',state,0,context)
+ assert.match(card,/10%/);assert.match(card,/1 Payday remaining/);assert.match(card,/10 board spaces/);assert.match(card,/may expire on your next roll/)
+ assert.match(g.assistantAnswer('How long does it last?',state,0,context),/1 Payday remaining/)
+ assert.match(g.assistantAnswer('How many cards are there? Do they shuffle?',state,0,context),/60 cards/)
+ assert.match(g.assistantAnswer('What is a development voucher?',state,0,{},'rules'),/third Payday/)
+ assert(!g.assistantAnswer('What is a development voucher?',state,0,{},'rules').includes('1 Payday remaining'))
+ assert.match(g.assistantAnswer('Should I get a second job?',state,0,context),/second job/i)
+ assert.equal(JSON.stringify(state),snapshot)
+
 }
 // Exercise the real career helper in both host and join modes.
 {

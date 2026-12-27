@@ -1,3 +1,6 @@
+## 0.66.42 · Card clarity without rule changes
+Describe each actual card by its action/amount using one shared source. Expiry countdown uses actual remaining Paydays and travel distance, warning for a possible next-roll expiry rather than guessing a future turn. Each human sees their own cards. Preserve deterministic deck order, card effects, expiry, replay actions and all existing finances; no automatic card use or external AI. Penny provides conditional recommendations only.
+
 ## 0.66.41 · Phone accessibility and in-app chat arrivals
 Keep turn action presentation separate from deterministic board replay. Use UI-only button proxies at compact viewports rather than reordering game actions; preserve original affordability and permission checks. Trade additional bounded room-lifetime chat reads for reliable incoming message notifications, with no polling or message preview disclosure. Unread counts are ephemeral and per conversation. Use existing device alert settings, retain Bell unchanged and raise the other alert patterns.
 

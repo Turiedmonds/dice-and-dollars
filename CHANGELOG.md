@@ -1,3 +1,10 @@
+## 0.66.42 · Clear cards, expiry countdowns and Penny
+- All 60 actual event cards have visible What it does, How to use it and How long explanations, including cash charges/rewards, optional investments, Court, elections, development discounts and independent consent. Card actions keep their original labels and order in a compact footer.
+- Held cards show the remaining Paydays and board spaces in Properties and a private live countdown on the player dashboard, including while watching an online opponent. Final-lap warnings highlight a card that expires at the next Payday; a stronger warning appears when a roll of up to 12 could cross Payday. No automatic use.
+- Penny answers questions about the current or held card, duration, how to use it, deck counts/shuffling and suitable affordable development options; rules-only mode excludes personal holdings.
+- The three decks contain 20 cards each. Their existing independent shuffle, eligibility, held-card exclusion, expiry and effect rules are unchanged. The same explanations appear in card previews and trades. Development quotes indicate automatic card use before cash or loan confirmation.
+- Protocol 066f2 and saved games unchanged; client 066f2-live3/cache 066f2-r3. Hosting-only update.
+
 ## 0.66.41 · Phone turn controls, unread chat and audible alerts
 - Compact portrait and short horizontal phone screens have a fixed turn-action card independent of the board. Property name, price, purchase options and Decline remain within reach; disabled loan options stay disabled. Other turn actions use the same card. Scrollable dashboard and bounded modal height retain access on short screens.
 - Public and direct chat show unread counts and a brief notification even with Chat minimised. Arrivals play a separate short alert and vibration on supported devices; initial history and your own messages do not alert. Chat remains private to its intended participants, and messages do not block game decisions.
