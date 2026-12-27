@@ -1,3 +1,9 @@
+## 0.66.29 · Device switching and quiet reconnects
+- Resume online game → Switch from another device displays a temporary 10-character code. On the current device, Switch device approves that code. No sign-up, new character, or new room needed. The previous device loses control through Firestore rules.
+- The same player ID, turn, profile and move history remain in place. Codes expire after five minutes and are single-use. Switch between auctions and pending approvals; local saves are unchanged.
+- Recovery uses a loading screen rather than showing old rolls or decisions. Manual reconnect refreshes and resubscribes without unnecessarily rebuilding an already loaded game. Transient room listener errors retry with backoff; focus, visibility and online events check for missed updates. No idle polling.
+- Protocol 066ed remains unchanged; client 066ed-live2, cache 066ed-r2. Deploy Hosting and Firestore rules together.
+
 ## 0.66.28 · Property browsing and Court location
 - Switch between owned properties in the existing property window using Previous, Next or Choose property. The selected tab stays open on your turn; read-only online inspection also supports switching. Browsing cannot purchase, renovate or develop anything.
 - New games swap District Court (now bottom left) and Council Office (now top right). The longer route back to Payday removes the short Court-to-Payday shortcut. Summons and animations follow the actual position of Court; property and corner IDs are unchanged.

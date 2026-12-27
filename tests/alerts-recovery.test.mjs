@@ -86,3 +86,36 @@ assert(client.called)
 client.failed=true
 client.retryRecovery()
 assert.equal(tasks.length,7)
+
+// Restoring a room must not animate any historical moves, including the last
+globalThis.localStorage=prefs
+// revision. A single later live roll may animate normally.
+{
+ const stopStates=[],applied=[],state={players:[{name:'A'}],turn:0,phase:'roll',gameOver:false}
+ const ss=Object.assign(Object.create(Session.prototype),{
+  uid:'A',code:'RECOVER9',rev:0,actor:0,chain:[],path:[],
+  g:{start(){},render(){},state},api:{history:async()=>[{rev:1,by:'A'},{rev:2,by:'A'}]},
+  beginRecovery(){this.recoveryPanel={querySelector:()=>({})};stopStates.push('start')},
+  endRecovery(){this.recoveryPanel=null;stopStates.push('end')},
+  resetSeed(){},lock(){this.updating=true},unlock(){this.updating=false},display(){assert.equal(this.recoveryPanel,null);assert.equal(this.updating,false)},
+  async apply(m,live=false){applied.push([m.rev,live]);assert(this.updating||live);if(!live)assert(this.recoveryPanel);this.rev=m.rev},
+  alertOnHandoff(){},receiveNudge(){},scheduleView(){},showLiveView(){},saved(){},cpuTail(){return false}
+ })
+ const r={members:['A'],actor:'A',status:'playing',rev:3,last:{rev:3,by:'A'}}
+ await ss.receive(r)
+ assert.deepEqual(applied,[[1,false],[2,false],[3,false]])
+ assert.deepEqual(stopStates,['start','end'])
+ await ss.receive({...r,rev:4,last:{rev:4,by:'A'}})
+ assert.deepEqual(applied.at(-1),[4,true])
+ ss.disconnected=true
+ await ss.receive({...r,rev:5,last:{rev:5,by:'A'}})
+ assert.deepEqual(applied.at(-1),[5,false])
+ assert.equal(ss.recoveryPanel,null)
+}
+
+// Transfers are deliberately blocked during sealed auctions and approvals.
+{
+ const s=Object.assign(Object.create(Session.prototype),{r:{status:'playing'},g:{state:{auction:{mode:'blind'},players:[{}],settings:{}}},chain:[],cpuTail:()=>false})
+ assert.equal(s.canTransfer(),false);delete s.g.state.auction
+ assert.equal(s.canTransfer(),true);s.chain.push({});assert.equal(s.canTransfer(),false)
+}

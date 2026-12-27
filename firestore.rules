@@ -1,6 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{db}/documents {
+  // Device ownership is separate from immutable seat IDs used by history.
+  function controller(r,seat){return r.get('controllers',{}).get(seat,seat);}
+  function controlled(r,seat){return seat in r.members && controller(r,seat)==request.auth.uid;}
+  function matchesSeat(r,i,device){return r.members.size()>i && controller(r,r.members[i])==device;}
+  function hasDevice(r,device){
+   return matchesSeat(r,0,device)||matchesSeat(r,1,device)||matchesSeat(r,2,device)
+    ||matchesSeat(r,3,device)||matchesSeat(r,4,device)||matchesSeat(r,5,device);
+  }
+  function roomPath(code){return /databases/$(db)/documents/tables/$(code);}
+  function transferPath(key){return /databases/$(db)/documents/deviceTransfers/$(key);}
+  function freshTicket(q){return !('room' in q) && q.created+duration.value(300,'s')>request.time;}
+  match /deviceTransfers/{key} {
+   allow create: if request.auth!=null && key.matches('[A-HJ-NP-Z2-9]{10}')
+    && request.resource.data.keys().hasOnly(['target','created'])
+    && request.resource.data.target==request.auth.uid && request.resource.data.created==request.time;
+   allow get: if request.auth!=null && (resource==null || resource.data.target==request.auth.uid || freshTicket(resource.data));
+   allow update: if request.auth!=null && approveTicket();
+   function approveTicket(){
+    let q=request.resource.data;
+    let r=get(roomPath(q.room)).data;
+    let after=getAfter(roomPath(q.room)).data;
+    return freshTicket(resource.data) && q.diff(resource.data).affectedKeys().hasOnly(['room','seat','approved'])
+     && q.room.matches('[A-HJ-NP-Z2-9]{8}') && q.approved==request.time && r.status=='playing'
+     && controlled(r,q.seat) && !hasDevice(r,resource.data.target)
+     && after.lastTransfer=={'seat':q.seat,'key':key} && controller(after,q.seat)==resource.data.target
+     && after.updated==request.time;
+   }
+  }
   match /tables/{code} {
    function uid(){return request.auth.uid;}
    function old(){return resource.data;}
@@ -52,16 +80,16 @@ service cloud.firestore {
    function advance(){
     let m=fresh().last;
     let id=string(old().rev+1);
-    return old().status=='playing' && old().actor==uid()
+    return old().status=='playing' && controlled(old(),old().actor)
      && only(['updated','rev','actor','last','status'])
      && m.keys().hasOnly(['by','rev','next','command','finished'])
-     && m.by==uid() && m.rev is int && m.rev==old().rev+1 && fresh().rev==m.rev
+     && m.by==old().actor && m.rev is int && m.rev==old().rev+1 && fresh().rev==m.rev
      && m.next in old().members && fresh().actor==m.next
      && m.finished is bool && fresh().status==(m.finished?'finished':'playing')
      && m.command is string && m.command.size()>0 && m.command.size()<=16000
      && getAfter(/databases/$(db)/documents/tables/$(code)/moves/$(id)).data==m;
    }
-   allow get: if request.auth!=null && (resource==null || old().status=='lobby' || uid() in old().members);
+   allow get: if request.auth!=null && (resource==null || old().status=='lobby' || hasDevice(old(),uid()));
    allow create: if request.auth!=null && code.matches('[A-HJ-NP-Z2-9]{8}')
     && fresh().keys().hasOnly(['build','host','members','profiles','ready','settings','status','rev','actor','updated','approved'])
     && (fresh().build in ['066ea','066eb','066ec','066ed'] ? fresh().approved==[uid()] : !('approved' in fresh()))
@@ -70,19 +98,30 @@ service cloud.firestore {
     && fresh().ready==[] && validSettings(fresh().settings) && fresh().status=='lobby'
     && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
    function activity(){
-    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed'] && old().status=='playing' && old().actor==uid()
+    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed'] && old().status=='playing' && controlled(old(),old().actor)
       && only(['hint','hintRev','hintAt']) && fresh().hintRev==old().rev
       && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio'];
    }
+   function transfer(){
+    let t=fresh().lastTransfer;
+    let q=get(transferPath(t.key)).data;
+    let after=getAfter(transferPath(t.key)).data;
+    return old().status=='playing' && only(['controllers','lastTransfer','updated'])
+     && t.keys().hasOnly(['seat','key']) && t.key.matches('[A-HJ-NP-Z2-9]{10}')
+     && controlled(old(),t.seat) && freshTicket(q) && !hasDevice(old(),q.target)
+     && fresh().controllers.diff(old().get('controllers',{})).affectedKeys().hasOnly([t.seat])
+     && fresh().controllers[t.seat]==q.target
+     && after.room==code && after.seat==t.seat && after.approved==request.time;
+   }
    allow update: if request.auth!=null && (activity() || (fresh().updated==request.time &&
-    (old().status=='lobby' ? (uid() in old().members ? manage() : join()) : advance())));
+    (old().status=='lobby' ? (uid() in old().members ? manage() : join()) : ((only(['updated','rev','actor','last','status']) && advance()) || (only(['controllers','lastTransfer','updated']) && transfer())))));
    match /live/{id} {
     function parent(){return get(/databases/$(db)/documents/tables/$(code)).data;}
-    allow get: if request.auth!=null && uid() in parent().members;
-    allow create, update: if request.auth!=null && id=='nudge' && parent().status=='playing' && uid() in parent().members && uid()!=parent().actor && request.resource.data.keys().hasOnly(['rev','by','to','updated']) && request.resource.data.by==uid() && request.resource.data.to==parent().actor && request.resource.data.rev==parent().rev && request.resource.data.updated==request.time && (resource==null || resource.data.updated+duration.value(30,'s')<=request.time);
+    allow get: if request.auth!=null && hasDevice(parent(),uid());
+    allow create, update: if request.auth!=null && id=='nudge' && parent().status=='playing' && hasDevice(parent(),uid()) && !controlled(parent(),parent().actor) && request.resource.data.keys().hasOnly(['rev','by','to','updated']) && controlled(parent(),request.resource.data.by) && request.resource.data.to==parent().actor && request.resource.data.rev==parent().rev && request.resource.data.updated==request.time && (resource==null || resource.data.updated+duration.value(30,'s')<=request.time);
     allow create, update: if request.auth!=null && id=='view' && parent().status=='playing'
-      && uid()==parent().actor && request.resource.data.keys().hasOnly(['rev','by','view','updated'])
-      && request.resource.data.by==uid() && request.resource.data.rev==parent().rev
+      && controlled(parent(),parent().actor) && request.resource.data.keys().hasOnly(['rev','by','view','updated'])
+      && request.resource.data.by==parent().actor && request.resource.data.rev==parent().rev
       && request.resource.data.updated==request.time && request.resource.data.view is string
       && request.resource.data.view.size()<=40000;
    }
@@ -91,11 +130,11 @@ service cloud.firestore {
     function linked(){
      let r=parent();
      let after=getAfter(/databases/$(db)/documents/tables/$(code)).data;
-     return r.status=='playing' && uid()==r.actor && seq==string(r.rev+1)
+     return r.status=='playing' && controlled(r,r.actor) && seq==string(r.rev+1)
       && after.rev==r.rev+1 && after.last==request.resource.data;
     }
-    allow get: if request.auth!=null && uid() in parent().members;
-    allow list: if request.auth!=null && request.query.limit<=100 && uid() in parent().members;
+    allow get: if request.auth!=null && hasDevice(parent(),uid());
+    allow list: if request.auth!=null && request.query.limit<=100 && hasDevice(parent(),uid());
     allow create: if request.auth!=null && linked();
    }
   }

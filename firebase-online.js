@@ -49,6 +49,35 @@ export async function identity() {
   return pending;
 }
 export const build = "066ed";
+// A member ID is the permanent seat used by move history; device IDs may change.
+export function seatFor(r, device) {
+  return r.members.find(seat => (r.controllers?.[seat] ?? seat) === device);
+}
+const deviceRequest = key => {
+  if(!/^[A-HJ-NP-Z2-9]{10}$/.test(key))throw Error("Check the 10-character device code.");
+  return doc(db,"deviceTransfers",key);
+};
+export async function requestDevice(){
+  const target=await identity(),key=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
+  await setDoc(deviceRequest(key),{target,created:serverTimestamp()});
+  return key;
+}
+export function listenDevice(key,receive,error){
+  return onSnapshot(deviceRequest(key),snap=>{
+    if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&snap.exists())receive(snap.data());
+  },error);
+}
+export async function approveDevice(code,key,rev){
+  const device=await identity(),ref=room(code),ticket=deviceRequest(key);
+  return runTransaction(db,async tx=>{
+    const r=check((await tx.get(ref)).data()),q=(await tx.get(ticket)).data(),seat=seatFor(r,device);
+    if(!seat||r.status!=="playing"||r.rev!==rev)throw Error("Game changed. Wait for it to sync and try again.");
+    if(!q||q.room||!q.created||Date.now()-q.created.toMillis()>300000)throw Error("Device code expired or already used. Generate a new one.");
+    if(seatFor(r,q.target))throw Error("That device already controls a player in this game.");
+    tx.update(ref,{controllers:{...r.controllers,[seat]:q.target},lastTransfer:{seat,key},updated:serverTimestamp()});
+    tx.update(ticket,{room:code,seat,approved:serverTimestamp()});
+  });
+}
 const room = (code) => {
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw Error("Invalid room code");
   return doc(db, "tables", code);
@@ -170,9 +199,9 @@ export async function submit(code, rev, command, next, finished) {
     throw Error("Action too long. Reopen the panel and retry.");
   return runTransaction(db, async (tx) => {
     const r = check((await tx.get(ref)).data());
-    if (r.status !== "playing" || r.actor !== uid || r.rev !== rev)
+    if (r.status !== "playing" || r.actor !== seatFor(r,uid) || r.rev !== rev)
       throw Error("Game state updated. Review before retrying.");
-    const move = { rev: rev + 1, by: uid, next, command, finished };
+    const move = { rev: rev + 1, by: r.actor, next, command, finished };
     tx.set(event(code, rev + 1), move);
     tx.update(ref, {
       rev: rev + 1,
@@ -197,7 +226,7 @@ export async function activity(code, rev, hint) {
     if (
       r.status === "playing" &&
       r.rev === rev &&
-      r.actor === uid &&
+      r.actor === seatFor(r,uid) &&
       (r.hint !== hint ||
         r.hintRev !== rev ||
         Date.now() - r.hintAt.toMillis() > 30000)
@@ -207,8 +236,8 @@ export async function activity(code, rev, hint) {
 }
 
 // Ephemeral spectator view; never part of a confirmed move.
-export function publishView(code, rev, view) { return setDoc(doc(room(code),"live","view"), {rev, by:auth.currentUser.uid, view, updated:serverTimestamp()}); }
+export function publishView(code, rev, view, seat=auth.currentUser.uid) { return setDoc(doc(room(code),"live","view"), {rev, by:seat, view, updated:serverTimestamp()}); }
 export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error); }
 
-export function nudge(code,rev,to){return setDoc(doc(room(code),"live","nudge"),{rev,by:auth.currentUser.uid,to,updated:serverTimestamp()});}
+export function nudge(code,rev,to,seat=auth.currentUser.uid){return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
 export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}

@@ -118,6 +118,11 @@ export function openOnline(g, mode, autoCode = '') {
   let uid,
     api,
     code,
+    device,
+    stopRequest,
+    requestExpiry,
+    listenerRetry,
+    listenerDelay=1000,
     stop,
     closed = false,
     pending = false,
@@ -125,7 +130,7 @@ export function openOnline(g, mode, autoCode = '') {
     queue = Promise.resolve();
   function exit() {
     closed = true;
-    stop?.();
+    stop?.();stopRequest?.();clearTimeout(requestExpiry);clearTimeout(listenerRetry);
     game?.destroy();
     dialog.close();
     dialog.remove();
@@ -254,12 +259,15 @@ export function openOnline(g, mode, autoCode = '') {
       game?.offline();
       return;
     }
-    if (!r.members.includes(uid)) {
+    clearTimeout(listenerRetry);listenerRetry=null;listenerDelay=1000;
+    const seat=api.seatFor(r,device);
+    if (!seat) {
       stop?.();
-      msg.textContent =
-        "No player found for this browser. Use the original browser or join an open lobby.";
+      if(game){if(game.transferring)return;exit();alert("This player is now on another device. Continue there, or transfer back.");return;}
+      msg.textContent="No player found for this device. Use Switch from another device to transfer your place.";
       return;
     }
+    uid=seat;
     try { localStorage.setItem("dd-e1-last-room", code); } catch {}
     rememberProfile(r.profiles[uid]);
     if(typeof location!=="undefined" && typeof history!=="undefined"){
@@ -269,7 +277,7 @@ export function openOnline(g, mode, autoCode = '') {
     if (game && r.status === "lobby") return;
     if (r.status !== "lobby") {
       dialog.close();
-      if (!game) game = new Session(g, uid, code, api, exit, received);
+      if (!game) game = new Session(g, uid, code, api, exit, received, subscribe);
       game.latestSeen = Math.max(game.latestSeen || 0, r.rev);
       queue = queue
         .then(() => !closed && game.receive(r))
@@ -410,6 +418,44 @@ export function openOnline(g, mode, autoCode = '') {
         ),
       );
   }
+  function subscribe(){
+    if(closed)return;
+    stop?.();
+    clearTimeout(listenerRetry);listenerRetry=null;
+    stop=api.listen(code,received,e=>{
+      if(closed)return;
+      if(e.code==="permission-denied"||e.code==="resource-exhausted"){
+        if(game){if(!game.transferring)game.fail(e);}
+        else msg.textContent=errorText(e);
+        return;
+      }
+      if(game)game.offline();else msg.textContent="Connection lost · reconnecting…";
+      listenerRetry=setTimeout(subscribe,listenerDelay);
+      listenerDelay=Math.min(listenerDelay*2,60000);
+    });
+  }
+  async function startDeviceRequest(){
+    stopRequest?.();clearTimeout(requestExpiry);
+    api=await import("./firebase-online.js?v=066ed-live2");
+    device=await api.identity();
+    const key=await api.requestDevice();
+    if(closed)return;
+    body.replaceChildren(el("h2","Continue on this device"),el("p","On your old device, open Switch device and enter this code:"),el("h2",key),el("p","The code expires in five minutes. Keep this screen open."));
+    stopRequest=api.listenDevice(key,q=>{
+      if(closed||!q.room)return;
+      clearTimeout(requestExpiry);stopRequest?.();
+      room.value=q.room;code=q.room;try{localStorage.setItem("dd-e1-last-room",code)}catch{}
+      msg.textContent="Device approved · restoring your game…";
+      subscribe();
+    },e=>{msg.textContent=errorText(e)});
+    requestExpiry=setTimeout(()=>{
+      stopRequest?.();
+      msg.textContent="Code expired. Generate a new one.";
+      body.append(control("New code",()=>run(startDeviceRequest)));
+    },300000);
+    msg.textContent="Waiting for approval on your old device…";
+  }
+  if(mode==="resume")body.append(control("Switch from another device",()=>run(startDeviceRequest)));
   const connectButton = control(
       mode === "host"
         ? "Create room"
@@ -434,18 +480,15 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ed-live1");
+          api = await import("./firebase-online.js?v=066ed-live2");
           requireValid(api.build === "066ed", "Update the app.");
-          uid = await api.identity();
+          device = await api.identity();
+          uid=device;
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
           if (mode === "join") await api.lobby(code, "join", profile);
           if (closed) return;
-          stop?.();
-          stop = api.listen(code, received, (e) => {
-            if (game) game.fail(e);
-            else msg.textContent = errorText(e);
-          });
+          subscribe();
         }),
     );
   body.append(connectButton);
@@ -511,7 +554,7 @@ async function historyPage(api,uid,code,from,until){
   return page.length?page:api.history(code,from,until);
 }
 class Session {
-  constructor(g, uid, code, api, exit, receiveRoom) {
+  constructor(g, uid, code, api, exit, receiveRoom, subscribe) {
     Object.assign(this, {
       g,
       uid,
@@ -519,6 +562,7 @@ class Session {
       api,
       exit,
       receiveRoom,
+      subscribe,
       rev: 0,
       chain: [],
       path: [],
@@ -531,7 +575,7 @@ class Session {
     // Engine dialogs are rebuilt during replay. Keep them outside the top layer
     // until the confirmed actor is known and any reader has been dismissed.
     detail().showModal = () => {
-      if (this.updating || this.writing || this.preview || $("reader").open)
+      if (this.updating || this.writing || this.preview || this.recoveryPanel || $("reader").open)
         detail().setAttribute("open", "");
       else HTMLDialogElement.prototype.showModal.call(detail());
     };
@@ -540,13 +584,18 @@ class Session {
       if (
         !this.dead &&
         !this.updating &&
+        !this.recoveryPanel &&
         !this.writing &&
         (this.mine || this.s.gameOver)
       )
         this.showDecision();
     };
     this.refreshApp = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reload and recover the last server-confirmed state?"))return; sessionStorage.setItem("dd-e1-refresh-room",this.code); location.reload(); };
-    this.reconnect = () => { if(this.writing && !confirm("A move is awaiting confirmation. Reconnect to recover the server-confirmed state?"))return; const code=this.code; this.exit(); openOnline(g,"resume",code); };
+    this.reconnect = () => {
+      if(this.writing||this.updating||this.transferring)return;
+      if(this.failed){const code=this.code;this.exit();openOnline(g,"resume",code);return;}
+      this.offline();this.beginRecovery("Reconnecting…");this.subscribe?.();this.back();
+    };
     this.lost = () => this.offline();
     window.addEventListener("offline", this.lost);
     this.retryRecovery = () => {
@@ -593,16 +642,17 @@ class Session {
     document.addEventListener("change",this.viewInput);
     this.wake=()=>{if(!document.hidden&&!this.dead){this.back();this.scheduleView()}};
     document.addEventListener("visibilitychange",this.wake);
-    window.addEventListener("pageshow",this.wake);
+    window.addEventListener("pageshow",this.wake);window.addEventListener("focus",this.wake);
   }
   destroy() {
     this.dead = true;
+    this.endRecovery();
     clearTimeout(this.cpuTailTimer);
     clearTimeout(this.nudgeTimer);
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
     clearTimeout(this.recoveryTimer);
-    this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);
+    this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("input",this.viewInput);document.removeEventListener("change",this.viewInput);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -665,12 +715,12 @@ class Session {
     this.showNotice(prefix+nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
   }
   async sendNudge(){
-    if(this.dead||this.mine||this.cpuTail()||this.r?.status!=="playing"||this.updating||this.writing||
+    if(this.dead||this.transferring||this.mine||this.cpuTail()||this.r?.status!=="playing"||this.updating||this.writing||
        this.awaiting||this.disconnected||this.sendingNudge||Date.now()<(this.nudgeUntil||0))return;
     this.sendingNudge=true;
     const target=this.r.actor,rev=this.rev;
     try{
-      await this.api.nudge(this.code,rev,target);
+      await this.api.nudge(this.code,rev,target,this.uid);
       if(this.dead)return;
       this.nudgeUntil=Date.now()+30000;
       this.showNotice("Reminder sent to "+this.r.profiles[target].name+".");
@@ -740,7 +790,7 @@ class Session {
       info.title="Room and connection details";
       this.bar.replaceChildren(
         ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
-        control("Reconnect",this.reconnect),control("Exit",this.exit)
+        control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -759,12 +809,12 @@ class Session {
     if(this.r)this.status(this.describe());
   }
   scheduleView() {
-    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
+    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
     clearTimeout(this.viewTimer);
     this.viewTimer=setTimeout(()=>this.publishView(),180);
   }
   async publishView() {
-    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected)return;
+    if(this.dead||this.failed||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
     if(this.viewBusy){this.viewDirty=true;return;}
     const d=detail();
     // Never publish sealed bids or private draft input.
@@ -787,11 +837,11 @@ class Session {
        !(this.liveView?.rev===this.rev&&this.liveView.by===this.uid&&this.liveView.view!=="[]"))return;
     if(view.length>38000||this.lastView===this.rev+":"+view)return;
     this.viewBusy=true;const rev=this.rev;
-    try{await this.api.publishView(this.code,rev,view);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
+    try{await this.api.publishView(this.code,rev,view,this.uid);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
   }
   showLiveView() {
     const d=this.liveDialog,v=this.liveView;
-    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.writing||this.s.auction){if(d?.open)d.close();return}
+    if(!d||this.dead||!this.follow||!this.r||this.mine||this.updating||this.recoveryPanel||this.writing||this.s.auction){if(d?.open)d.close();return}
     if($("reader").open||detail().open){if(d.open)d.close();return}
     const valid=v&&v.rev===this.rev&&v.by===this.r.actor;
     if(!valid){
@@ -852,6 +902,46 @@ class Session {
     );
     if (!d.open) d.showModal();
   }
+  // No game buttons or input fields: this layer is outside the replay surface.
+  beginRecovery(message){
+    if(!this.recoveryPanel){
+      this.recoveryPanel=this.g.el("div","","game-recovery");
+      this.recoveryPanel.setAttribute("role","status");
+      this.recoveryPanel.setAttribute("aria-live","polite");
+      document.body.append(this.recoveryPanel);
+    }
+    this.liveDialog?.close();$("reader").close();detail().close();this.g.clearCpuSpectator?.();
+    document.body.classList.add("recovering-game");
+    this.recoveryPanel.replaceChildren(this.g.el("h2","Loading game"),this.g.el("p",message),this.g.el("progress"),control("Return to menu",this.exit));
+  }
+  endRecovery(){
+    this.recoveryPanel?.remove();this.recoveryPanel=null;
+    document.body.classList.remove("recovering-game");
+  }
+  canTransfer(){
+    return this.r?.status==="playing"&&!this.dead&&!this.failed&&!this.disconnected&&!this.updating&&!this.writing&&!this.awaiting&&!this.animating&&!this.transferring&&!this.recoveryPanel&&!this.chain.length&&!this.s.auction&&!this.cpuTail();
+  }
+  switchDevice(){
+    if(!this.canTransfer()){this.showNotice("Finish any auction or pending decision and wait for the game to sync before switching.",true);return;}
+    const d=$("reader"),input=this.g.el("input"),msg=this.g.el("p");
+    input.placeholder="10-character device code";input.maxLength=12;input.autocapitalize="characters";input.setAttribute("aria-label","Device code");
+    const approve=control("Transfer my player",async()=>{
+      if(!this.canTransfer())return void(msg.textContent="Game changed. Wait for it to sync and try again.");
+      const key=input.value.replace(/\s/g,"").toUpperCase();
+      if(!/^[A-HJ-NP-Z2-9]{10}$/.test(key))return void(msg.textContent="Enter the code shown on your new device.");
+      this.transferring=true;approve.disabled=true;
+      msg.textContent="Transferring…";
+      try{
+        await this.api.approveDevice(this.code,key,this.rev);
+        this.exit();
+        alert("Player transferred. Continue on your new device.");
+      }catch(e){
+        if(!this.dead){this.transferring=false;approve.disabled=false;msg.textContent=errorText(e);this.back();}
+      }
+    });
+    d.replaceChildren(this.g.el("h2","Switch device"),this.g.el("p","On your new device, open Dice & Dollars → Resume online game → Switch from another device. Enter the code shown there. This device will stop controlling your player."),input,msg,approve,control("Cancel",()=>{if(!this.transferring)d.close()}));
+    if(!d.open)d.showModal();
+  }
   offline() {
     if(this.dead||this.failed)return;
     this.disconnected = true;
@@ -869,6 +959,7 @@ class Session {
     if (this.dead) return;
     this.failed = true;
     this.unlock();
+    this.endRecovery();
     detail().close();
     this.status(errorText(e));
     this.bar.append(control("Return to menu to reconnect", this.exit));
@@ -1037,7 +1128,7 @@ class Session {
     this.to = i;
   }
   async receive(r) {
-    if (this.dead || this.failed) return;
+    if (this.dead || this.failed || this.transferring) return;
     if (this.writing) {
       if (!this.queued || this.queued.rev <= r.rev) this.queued = r;
       return;
@@ -1047,17 +1138,20 @@ class Session {
     this.recoveryTimer=null;
     if(!this.awaiting||r.rev>this.rev)this.retryDelay=0;
     else this.retryRecovery();
-    const live = !!this.r,
+    const live = !!this.r, recovering=!!this.recoveryPanel||this.disconnected||!live||r.rev>this.rev+1||this.latestSeen>r.rev,
       changed = r.rev > this.rev;
     if (live && r.rev === this.rev) {
       this.r = r;
       const wasOffline = this.disconnected;
       this.disconnected = false;
+      if(this.latestSeen>this.rev)return;
+      this.endRecovery();
       if (!this.awaiting) { if(wasOffline)this.display(); else this.status(this.describe()); }
       this.showLiveView();
       return;
     }
     this.disconnected = false;
+    if(recovering)this.beginRecovery("Restoring your saved game…");
     if (!this.r) {
       this.r = r;
       this.updating = true;
@@ -1071,7 +1165,7 @@ class Session {
       this.lock("Updating game…");
       const single = this.rev + 1 === r.rev;
       while (this.rev + 1 < r.rev) {
-        this.lock("Restoring move " + (this.rev + 1) + " of " + r.rev + "…");
+        if(this.recoveryPanel)this.recoveryPanel.querySelector("p").textContent="Restoring saved moves · "+this.rev+" / "+r.rev;
         const chunk = await historyPage(this.api,this.uid,this.code,this.rev,r.rev);
         requireValid(chunk.length);
         this.replaying = true;
@@ -1084,7 +1178,7 @@ class Session {
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
       if (this.dead) return;
-      await this.apply(r.last, live && single);
+      await this.apply(r.last, live && single && !recovering);
       rememberMove(moveCache(this.uid,this.code),r.last);
       if (this.dead) return;
     }
@@ -1112,13 +1206,15 @@ class Session {
     } catch (e) { console.warn("Game summary could not be saved locally", e); }
     if (changed && live && r.last.by === this.uid) this.saved();
     this.unlock();
+    if(this.latestSeen>this.rev)return;
+    this.endRecovery();
     this.display();
     this.alertOnHandoff(live);
     this.receiveNudge();
     this.scheduleView();this.showLiveView();
-    if(this.cpuTail()&&this.mine&&!this.dead&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine){
+    if(this.cpuTail()&&this.mine&&!this.dead&&!this.transferring&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine){
       clearTimeout(this.cpuTailTimer);
-      this.cpuTailTimer=setTimeout(()=>{if(this.cpuTail()&&this.mine&&!this.dead&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine)this.write({cpuContinue:true})},40);
+      this.cpuTailTimer=setTimeout(()=>{if(this.cpuTail()&&this.mine&&!this.dead&&!this.transferring&&!this.failed&&!this.disconnected&&!this.writing&&!this.awaiting&&!this.updating&&navigator.onLine)this.write({cpuContinue:true})},40);
     }
   }
   async restore() {
@@ -1354,6 +1450,8 @@ class Session {
       !this.updating &&
       !this.awaiting &&
       !this.animating &&
+      !this.transferring &&
+      !this.recoveryPanel &&
       this.mine &&
       !this.s.gameOver &&
       !this.cpuTail() &&

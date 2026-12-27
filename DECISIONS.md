@@ -1,3 +1,9 @@
+## 0.66.29 · Device identity separate from player seat
+- Keep the guest flow. Require approval on the currently connected device rather than giving a room code authority to take over a player.
+- Do not change seat IDs or past move records; authorize each seat using an optional controller mapping. Make request expiry and one-time use server-enforced.
+- Block transfers during blind or other auctions and multi-player pending decisions rather than export private bid secrets.
+- Hide historical replay during recovery. Keep live animations, retry only on connection problems or browser return, and avoid idle polling.
+
 ## 0.66.28 · Property inspection and Court
 - Keep property selection separate from spending decisions; allow direct selection or previous/next without closing the property window. Preserve the selected tab on an active turn.
 - Swap Court and Council Office in new games to remove the extra-short trip from a court penalty to Payday; do not change previously recorded routes.

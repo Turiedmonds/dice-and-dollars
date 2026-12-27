@@ -1,3 +1,6 @@
+## Switching devices in online games
+On the new device choose Resume online game → Switch from another device. Enter the displayed code in Switch device on your old device and approve. Your player and all confirmed progress move across; other players continue. Codes expire after five minutes and work once. Finish auctions or pending approvals before switching. The previous device loses control. Transfer back the same way. Local games remain on their original device.
+
 ## Business shares (0.66.27)
 New games: purchase remaining shares when landing on a business (subject to the doubles rule) or on your own turn before rolling. Existing shareholders do not prevent others buying. Once all bundles have sold, no purchase is offered. Each bundle retains the listed entry price and income/costs. A fixed game with up to 10 laps uses 5% bundles, up to 20 laps uses 2%, longer games use 1%; for fixed turns estimate eight turns per lap. Classic and financial freedom use 1%. More than 50% gives control, including development. Auction lots may contain several bundles (up to 10%, with affordable smaller lots as needed). All previous shareholders keep their holdings. Older rooms and saved games retain their original rules. Full ownership is possible but not guaranteed; do not confuse cash payback with net worth.
 

@@ -1,3 +1,6 @@
+## 0.66.29
+Device switching and quiet reconnect recovery; 12 Node suites and real Firestore rules emulator passed. Existing room protocol 066ed retained. Deploy Hosting and Firestore rules; live deployment and physical device checks pending.
+
 ## 0.66.28
 Property switcher and Court/Council corner swap, tested in 11 automated suites. New games use protocol 066ed; prior games keep their rules and routes. Deploy Hosting and Firestore rules together. Live deployment and device verification pending.
 
