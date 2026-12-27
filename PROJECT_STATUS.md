@@ -1,3 +1,6 @@
+## 0.66.36
+Career setup and gameplay guidance categorised; all promotion costs, waiting times and pay increases exposed. New rooms have differentiated career focuses. Protocol 066f0, client 066f0-live1, cache 066f0-r1. All 13 Node suites and hosting preparation passed; device, live balance and deployment checks pending.
+
 ## 0.66.35
 First shares on eligible landing or auction, later top-ups on the shareholder's pre-roll turn. Protocol 066ef, client 066ef-live1, cache 066ef-r1. Existing games retain their original mechanics. Deployment and physical device checks pending.
 

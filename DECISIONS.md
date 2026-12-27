@@ -1,3 +1,6 @@
+## 0.66.36 · Career clarity and focus trade-offs
+Use clear labels and collapsible detail rather than displaying every figure at once. All career estimates derive from the existing salary, tax, cost and training formulas. Separate salary from cash remaining, training fee from pay increase, and reason for lost pay from its automatic Payday trigger. New focus rates deliberately trade higher salary against higher risk and costs, or accept lower pay in exchange for stability. No fee or new waiting period was added. The rates are initial game-balancing choices; longer live playtesting may justify revision.
+
 ## 0.66.35 · Individual shareholder access
 Reward securing an initial stake by permitting that holder to reinvest before rolling, but do not open the business to all players. Positive current share ownership, not historical ownership or the first owner's identity, controls top-up access. A full sale ends access. Keep landing-triggered auctions and legacy games unchanged.
 

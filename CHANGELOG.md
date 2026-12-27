@@ -1,3 +1,9 @@
+## 0.66.36 · Clear career choices
+- Grouped career information by salary, actual cash left, promotions, lost pay and business options in local setup, online help and in-game career selection.
+- All 60 promotions show requirements, training cost, duration, estimated salary and the increase in pay and cash left.
+- All 20 careers have three comparable focuses with trade-offs in new games; prior saves and rooms retain their original calculations.
+- Protocol 066f0, client 066f0-live1, cache 066f0-r1. Deploy Hosting and Firestore rules together.
+
 ## 0.66.35 · First landing, then shareholder top-ups
 - A player's first direct share purchase requires an eligible landing. Existing shareholders can buy more before rolling on their own turn.
 - Available opportunities and property controls offer top-ups only to players who currently own shares in that business. Cash and eligible loan purchases follow the same rule.

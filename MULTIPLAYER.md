@@ -1,3 +1,6 @@
+## 0.66.36 · Career focus compatibility
+Build 066f0 enables rules36 at authoritative game setup. All previous builds including 066ef remain supported. Existing rooms and local saves keep the original career focus economics. The same stored specialisation selection and existing seeded Payday draw determine income and loss; no extra asynchronous reads, writes or random draws. Guidance adds no replay action controls. Checkpoint format remains unchanged (066ed-live3). Deploy updated Hosting and Firestore rules together.
+
 ## 0.66.35 · Shareholder-only top-ups
 New room build 066ef derives rules34 and rules35 from the room build. 066ee retains its landing-only policy; older builds are unchanged. Share ownership and purchase phase are deterministic, and the new opportunity and purchase checks add no network calls or random draws. Keep existing checkpoint schema and earlier move indices. Firestore build allowlists now also accept 066ef. Deploy Hosting and Firestore rules together.
 

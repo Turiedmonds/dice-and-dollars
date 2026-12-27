@@ -304,7 +304,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef"].includes(r.build)||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -369,7 +369,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -450,7 +450,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066ef-live1");
+    api=await import("./firebase-online.js?v=066f0-live1");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -494,8 +494,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ef-live1");
-          requireValid(api.build === "066ef", "Update the app.");
+          api = await import("./firebase-online.js?v=066f0-live1");
+          requireValid(api.build === "066f0", "Update the app.");
           device = await api.identity();
           uid=device;
           if (closed) return;

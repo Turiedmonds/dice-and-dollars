@@ -1,3 +1,6 @@
+## 0.66.36 verification
+All 13 Node test suites passed, zero failures (24.5 seconds); hosting preparation and git diff whitespace check passed. Added coverage of all 20 local career summaries, 60 focus calculations and 60 promotion pay increases, equal-pay mode, legacy room calculations, state non-mutation and no new replay inputs/buttons, new local rules flag and two-client human/CPU replay with a full cold replay through five laps (226 writes). Existing tests remained passing. Browser responsiveness test attempted but Chromium executable is missing; physical device checks and long-form balance testing remain pending. Firebase CLI/emulator not available.
+
 ## 0.66.35 verification
 All 13 Node suites passed, zero failures (20.7 seconds); hosting preparation passed. New tests exercise first landing for each player, cash and loan top-ups for current shareholders, opportunity list and disabled property buttons for non-shareholders, wrong-player and doubles restrictions, complete sale removes access, auction winner may top up, local setup and saved-state flag. Two-client human/CPU replay and full replay from the beginning passed for new and previous protocols. Firebase CLI/emulator and physical gameplay were not available this turn.
 

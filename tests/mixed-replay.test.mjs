@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -200,7 +200,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -406,7 +406,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -651,3 +651,41 @@ await game('COURTNEW',1,true,5,'066ed','laps')
  rbar.children[2].onclick();assert.equal(reader.children.find(x=>x.tagName==='H2').textContent,g.propertyName(g.board[16]));assert.equal(session.path.length,0)
 }
 console.log('Court corner, summons, deterministic replay and property browsing passed.')
+
+// Career guidance uses the same engine calculations across all 20 roles.
+{
+ const {g,get}=client('FOCUS036',0,false,20,'066f0','laps');
+ const old=client('FOCUSOLD',0,false,20,'066ef','laps').g;
+ assert(g.state.rules36&&g.state.rules35);assert(!old.state.rules36)
+ const settings={careerMode:true},snapshot=structuredClone(g.state);
+ const flatten=node=>[node.textContent,...node.children.flatMap(flatten)].join(' ');
+ get('careerMode').checked=true;
+ for(let career=0;career<20;career++){
+  const local=g.careerProfile({career}),copy=flatten(local);
+  for(const heading of ['Annual salary','Cash left each Payday','Promotions','Risk of losing pay','Starting a business','Salary increase','Training fee','The game checks automatically at Payday','Compare career focuses'])assert(copy.includes(heading),heading);
+  assert.equal(local.querySelectorAll('select,input').length,0);assert.equal(local.querySelectorAll('button').length,0);
+  const stages=g.promotionStages(career);
+  for(const r of stages){assert(r.raise>0);assert(r.netRaise>0)}
+  const p={career,careerLevel:1,laps:6,serviceYears:6},base=g.careerPay(p,7,settings);
+  const rows=g.careerFocusForecast(career,p);
+  assert.equal(rows.length,3);assert.equal(new Set(rows.map(r=>r.gross)).size,3)
+  assert.equal(new Set(rows.map(r=>r.risk)).size,3);
+  for(let i=0;i<3;i++){
+   const r=rows[i],focused={...p,specialisation:i},actual=g.careerPay(focused,7,settings);
+   for(const key of ['gross','net','risk','loss','professional'])assert.equal(r[key],actual[key]);
+   assert.equal(actual.net,actual.gross-actual.tax-actual.professional-actual.living);
+   const initial={...focused,careerLevel:0};assert.deepEqual(g.careerPay(initial,7,settings),g.careerPay({...initial,specialisation:undefined},7,settings));
+   assert.deepEqual(g.careerPay(focused,7,{careerMode:false}),g.careerPay(p,7,{careerMode:false}));
+   const legacy=old.careerPay(focused,7,settings);
+   assert.deepEqual(legacy,g.careerPay(focused,7,settings,false));
+   if(career!==5)assert.deepEqual(legacy,old.careerPay(p,7,settings));
+   if(r.type==='Steady pay'){assert(r.gross<base.gross);assert(r.risk<base.risk);assert(r.loss<base.loss)}
+   if(r.type==='Higher pay, higher risk'){assert(r.gross>base.gross);assert(r.risk>base.risk);assert(r.loss>base.loss);assert(r.professional>base.professional)}
+   if(r.type==='Balanced')assert.equal(r.net,base.net)
+  }
+ }
+ assert.deepEqual(g.state,snapshot);
+ const local=structuredClone(g.state);let n=0;g.prepareOpening(local,()=>((n++%6)+.1)/6);assert(local.rules36);
+}
+await game('FOCUSCPU',2,true,5,'066f0','laps')
+console.log('All 20 career summaries, 60 focus forecasts, promotion increases, equal pay, legacy calculations and new room replay passed.')
