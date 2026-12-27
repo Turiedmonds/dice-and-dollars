@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerPay})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -91,6 +91,27 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   }
  }
  return {session,g,get,move,motion,buttons,fields,value,persistCheckpoint,readCheckpoint,toggle:()=>get('watchCpu').onclick()}
+}
+// Exercise the real career helper in both host and join modes.
+{
+ const {g,get}=client('CAREER32',0,false,20,'066ed');
+ const select=new Element('select');select.value='3';get('careerMode').checked=true;
+ const flatten=node=>[node.textContent,...node.children.flatMap(flatten)];
+ const helper=g.careerComparison(select);
+ const rows=helper.children.at(-1).children[1].children[1].children;
+ assert.equal(rows.length,20);
+ const values=rows.map(row=>row.children.map(cell=>cell.children[1].textContent));
+ assert.deepEqual(values[3],['Lawyer','$85,000','$180,000','8%','Start after 4 yr · $14,000 · Takes 2 yr']);
+ assert(flatten(helper).join(' ').includes('Chance of losing pay: 8% each Payday. If it happens, you lose $8,000'));
+ assert(flatten(helper).join(' ').includes('Money left from your job each Payday: $25,372'));
+ get('careerMode').checked=false;
+ const equal=g.careerComparison(select);
+ const equalRows=equal.children.at(-1).children[1].children[1].children;
+ assert(equalRows.every(row=>row.children.slice(1).map(cell=>cell.children[1].textContent).join('|')==='$100,000|$100,000|0%|Off'));
+ const join=g.careerComparison(select,true);
+ assert(flatten(join).join(' ').includes('The host chooses the rules'));
+ assert(flatten(join).join(' ').includes('Starting salary: $85,000'));
+ console.log('Career comparison: all 20 careers, real pay and risk, equal pay and host rules passed.');
 }
 async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  const create=()=>client(code,count,autoEnd,turns,build,mode)

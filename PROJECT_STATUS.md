@@ -1,3 +1,6 @@
+## 0.66.32
+Responsive dialog widths, readable help and mobile career comparison cards. No rules, save or multiplayer changes. Client 066ed-live5, service worker 066ed-r5. Hosting deployment and real device visual confirmation pending.
+
 ## 0.66.31
 Game-styled prompts and custom select hardening, career selection and progression help, and grouped Payday cash report. Gameplay and room protocol unchanged. Client 066ed-live4, service worker 066ed-r4. Deploy Hosting; physical device verification remains outstanding.
 

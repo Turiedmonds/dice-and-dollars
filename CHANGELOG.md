@@ -1,3 +1,8 @@
+## 0.66.32 · Readable, responsive pop-ups
+- Increase modal width as screen space allows; the online career comparison can use up to 1040 CSS pixels. Narrow comparisons become labelled cards with no fixed table minimum width.
+- Use dark, full-size helper text in pop-ups/local setup. Explain starting pay, money left at Payday, lost-pay chance and amount, and training start, fee and duration in plain language.
+- Presentation only: keep game mechanics, saved games, protocol 066ed and checkpoint schema. Client 066ed-live5, cache 066ed-r5.
+
 ## 0.66.31 · Styled prompts, career help and clearer Payday
 - Replaced browser-generated confirmation and alert boxes in the live app with game-styled dialogs. Cancel, Escape and confirmation preserve the intended action. Native selects remain hidden and use custom controls; OS sharing and keyboard are intentionally unchanged.
 - Setup helpers cover player identity, appearance, computer seats, rules, room codes and VPN compatibility. All 20 careers can be compared using actual starting salary, ceiling, risk and first promotion cost/service. Career selection also shows estimated cash after employment deductions.

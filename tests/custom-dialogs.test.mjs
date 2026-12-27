@@ -50,3 +50,12 @@ assert.match(html,/Compare all 20 careers/);
 assert.match(html,/Estimated annual salary:/);
 assert.match(html,/Normal profitable year:/);
 console.log('Styled prompt cancellation and acceptance, no native popup calls, career help, and Payday reconciliation passed.');
+
+// CSS contract: small layouts default to labelled cards; only a sufficiently
+// wide actual comparison container opts into the horizontal table.
+assert.match(html,/#onlineRoom:has\(\.setup-help-content:not\(\[hidden\]\) \.career-comparison\)\{width:min\(94vw,1040px\)\}/);
+assert.match(html,/\.career-comparison\{container-type:inline-size;min-width:0\}/);
+assert.match(html,/\.career-comparison tbody tr\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+assert.match(html,/@container \(min-width:720px\)\{\s*\.career-comparison table\{display:table\}/);
+assert.match(html,/dialog small,dialog \.field-label[^{}]+\{font-size:1rem;color:var\(--ink\)/);
+assert(!html.includes('min-width:390px'),'No fixed minimum width on career comparison');

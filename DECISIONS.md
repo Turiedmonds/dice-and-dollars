@@ -1,3 +1,6 @@
+## 0.66.32 · Accessible responsive help
+Use dark normal-size explanatory text, plain wording and responsive modal widths. Do not reduce text size to fit a wide table. On small containers use visible labels beside every career figure; restore columns when there is enough room. Keep simple confirmations compact. Don't change financial values or replay rules for a presentation fix.
+
 ## 0.66.31 · Keep all game prompts game-styled
 Replace native browser alerts and confirms throughout the hosted app, retain system sharing/permissions and keyboard when the OS supplies them. Custom select controls must never expose the browser picker. Setup help is optional and expandable. Use actual career tables, show salary projections as estimates, and present Payday cash flows from the existing recorded fields without changing replay state.
 

@@ -1,3 +1,6 @@
+## 0.66.32 · Presentation update
+Existing 066ed rooms, local checkpoints (066ed-live3) and replay remain compatible. Asset client revision 066ed-live5 and cache 066ed-r5; no Firebase rule changes or additional database requests.
+
 ## 0.66.31 · Presentation-only compatibility
 Client revision 066ed-live4 uses the existing 066ed protocol and existing checkpoint schema 066ed-live3. Game-styled confirmations and expandable setup helpers are outside replay controls. Keep the existing select fields for command replay; custom buttons are presentation only. Payday sections and promotion explanations read existing receipt/state data; no network or security changes.
 

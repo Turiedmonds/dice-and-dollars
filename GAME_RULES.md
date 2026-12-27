@@ -1,3 +1,6 @@
+## 0.66.32 · Career help
+Career comparison explains the money left from employment after tax, living and work costs; investments and unexpected events are separate. The first promotion requires starting training after the stated service years, paying the fee and completing the stated training years. A career may lose pay at Payday; the helper shows the starting chance and loss amount. Actual amounts may change during the game. No gameplay changes in this release.
+
 ## 0.66.31 · Career and Payday explanations
 Career choice shows the base salary, maximum salary, likely remaining cash from employment and risk; the maximum salary requires promotions. Training costs cash, requires completed service and takes Paydays to finish. After completion the higher salary applies; after the first promotion, a career business can become available subject to property, cash and debt conditions. A business can return a profit or loss. Payday now groups income, expenses and repayments, net cash movement and cash after Payday. Repaying principal reduces cash and debt, rather than necessarily reducing net worth. No gameplay rules or values changed.
 
