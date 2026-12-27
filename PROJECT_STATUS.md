@@ -1,3 +1,6 @@
+## 0.66.46
+Optional temporary notifications dismissible with ×; incoming chat unread counts preserved. Enter sends in Chat/Penny, Shift+Enter adds a line break, Space remains text. Same protocol 066f3; client 066f3-live2/cache 066f3-r2. All 18 Node suites and Hosting preparation passed; physical device testing pending. Hosting-only if current rules deployed.
+
 ## 0.66.45
 Accommodation first-choice and guest-fit-out opportunities, clearer options/confirmation and Penny property-specific comparisons, real ownership dots and majority outline. New-build auction chance and round/decliner limits; older games keep original auction rules but receive presentation updates. Protocol 066f3, client 066f3-live1, cache 066f3-r1. Hosting and Firestore rules deploy together. All 17 Node suites and Hosting preparation passed; physical device and live rules checks pending. See TESTING.md.
 

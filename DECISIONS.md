@@ -1,3 +1,6 @@
+## 0.66.46 · Optional dismiss and message composer
+Add an accessible × to temporary reminders, chat arrivals and success notices; leave auto-save status, card countdown and required decision controls unchanged. Keep existing expiry and unread behavior. Use Enter to send and Shift+Enter for newline; never use Spacebar to send while typing.
+
 ## 0.66.45 · Accommodation clarity and auction fairness
 Expose the first meaningful accommodation choice and affordable guest preparation without forcing a change, and keep unlocked existing choices visible. Avoid listing every optional minor renovation individually. Compare real game terms, show explicit success once confirmed, and keep Penny advisory. Display every shareholder with a dot and mark actual control, not the original recorded owner. At Turi's direction, new games have a 25% auction trigger after the first decline, maximum one auction per property per round, and each eligible decliner has one entry to an auction triggered by their own decline per property per game (normal bidding thereafter). Players may bid when another player triggers an auction; the cap is for exploiting one's own decline. Preserve old rooms' rules with protocol 066f3 isolation.
 

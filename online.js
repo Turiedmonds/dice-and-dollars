@@ -461,7 +461,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f3-live1");
+    api=await import("./firebase-online.js?v=066f3-live2");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -484,7 +484,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f3-live1");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f3-live2");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -529,7 +529,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f3-live1");
+          api = await import("./firebase-online.js?v=066f3-live2");
           requireValid(api.build === "066f3", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -743,10 +743,9 @@ class Session {
     this.endRecovery();
     clearTimeout(this.cpuTailTimer);
     clearTimeout(this.nudgeTimer);
-    clearTimeout(this.noticeTimer);
-    this.notice?.remove();
+    this.notice?.dismissNotice();
     clearTimeout(this.recoveryTimer);
-    this.stopChat?.();this.stopChat=null;clearTimeout(this.chatNoticeTimer);this.chatNotice?.remove();this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.stopChat?.();this.stopChat=null;this.chatNotice?.dismissNotice();this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -769,18 +768,8 @@ class Session {
   }
   showNotice(message,centered=false) {
     if(this.dead)return;
-    clearTimeout(this.noticeTimer);
-    this.notice?.remove();
-    const n=this.notice=this.g.el("div",message,"room-notice"+(centered?" reminder":""));
-    n.setAttribute("role","alert");
-    if(n.showPopover){
-      n.setAttribute("popover","manual");
-      document.body.append(n);
-      n.showPopover();
-    }else{
-      (document.querySelector("dialog[open]")||document.body).append(n);
-    }
-    this.noticeTimer=setTimeout(()=>n.remove(),centered?8000:6000);
+    this.notice?.dismissNotice();
+    this.notice=this.g.temporaryNotice(message,"room-notice"+(centered?" reminder":""),centered?8000:6000,"alert",n=>{if(this.notice===n)this.notice=null});
   }
   alertOnHandoff(live){
     const key=this.g.promptKey(this.confirmed,this.actor,this.chain.length);
@@ -887,12 +876,9 @@ class Session {
     this.chatState().unread.delete(route||"");this.updateChatBadges();
   }
   showChatArrival(message){
-    clearTimeout(this.chatNoticeTimer);this.chatNotice?.remove();
-    const n=this.g.el("div",message,"chat-arrival");n.setAttribute("role","status");n.setAttribute("aria-live","polite");
-    document.body.append(n);this.chatNotice=n;
-    // Non-blocking toast above a card or auction, when supported.
-    try{if(n.showPopover){n.setAttribute("popover","manual");n.showPopover()}}catch{}
-    this.chatNoticeTimer=setTimeout(()=>{n.remove();if(this.chatNotice===n)this.chatNotice=null},5000);
+    if(this.dead||this.failed)return;
+    this.chatNotice?.dismissNotice();
+    this.chatNotice=this.g.temporaryNotice(message,"chat-arrival",5000,"status",n=>{if(this.chatNotice===n)this.chatNotice=null});
   }
   receiveChat(kind,messages){
     if(this.dead||this.failed||this.transferring)return;
@@ -961,6 +947,7 @@ class Session {
       catch(e){if(d.open)status.textContent="Could not send. "+errorText(e)}
       finally{busy=false;send.disabled=false}
     });
+    g.bindMessageEnter(input,send);
     const header=g.el("div","","communication-header"),compose=g.el("div","","communication-compose");header.append(g.el("strong","Chat"),...(g.assistantMode?.()!=="off"?[control("Penny",()=>g.openAssistant())]:[]),control("Minimise",()=>this.closeChat()));compose.append(input,send);d.replaceChildren(header,tabs,list,compose,status);
     this.chatPaint=render;
     if(document.querySelector("dialog:modal"))d.showModal();else d.show();g.communicationLayout?.();
@@ -1022,7 +1009,7 @@ class Session {
     const walk=n=>{
       if(++count>600)return null;
       if(n.nodeType===3)return ["text",n.textContent.slice(0,2000)];
-      if(n.nodeType!==1||n.hidden||(n.classList.contains("private-tools")||n.classList.contains("held-cards-private"))||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
+      if(n.nodeType!==1||n.hidden||(n.classList.contains("private-tools")||n.classList.contains("held-cards-private")||n.classList.contains("dismissible-notice")||n.classList.contains("room-notice")||n.classList.contains("chat-arrival"))||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
       if(n.tagName==="IMG")return null;
       const children=[...n.childNodes].map(walk).filter(Boolean);
       return ["node",n.tagName.toLowerCase(),String(n.className||"").slice(0,200),children];
@@ -1049,7 +1036,7 @@ class Session {
         const copy=local.cloneNode(true);
         for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
         for(const e of copy.querySelectorAll("button,input,select,textarea,a,summary,[tabindex]")){e.setAttribute("tabindex","-1");if("disabled" in e)e.disabled=true;}
-        for(const e of copy.querySelectorAll(".private-tools,.held-cards-private"))e.remove();
+        for(const e of copy.querySelectorAll(".private-tools,.held-cards-private,.dismissible-notice,.room-notice,.chat-arrival"))e.remove();
         copy.removeAttribute("id");copy.removeAttribute("open");
         const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
         d.replaceChildren(this.spectatorHeader(this.s.players[this.actor]?.name||"Current player"),body);this.updateNudgeButtons();
@@ -1067,7 +1054,7 @@ class Session {
     const build=(row,depth=0)=>{
       if(!Array.isArray(row)||++count>600||depth>30)return null;
       if(row[0]==="text"&&typeof row[1]==="string")return document.createTextNode(this.g.displayPropertyText(row[1].slice(0,2000)));
-      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3]))return null;
+      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3])||typeof row[2]==="string"&&/(?:^|\s)(?:dismissible-notice|room-notice|chat-arrival)(?:\s|$)/.test(row[2]))return null;
       const e=document.createElement(row[1]);
       if(typeof row[2]==="string")e.className=row[2].replace(/[^a-zA-Z0-9_ -]/g,"").slice(0,200);
       if(e.tagName==="BUTTON")e.disabled=true;
@@ -1201,7 +1188,7 @@ class Session {
   }
   fail(e) {
     if (this.dead) return;
-    this.failed = true;this.stopChat?.();this.stopChat=null;clearTimeout(this.chatNoticeTimer);this.chatNotice?.remove();this.closeChat();
+    this.failed = true;this.stopChat?.();this.stopChat=null;this.chatNotice?.dismissNotice();this.closeChat();
     if(e.code==="resource-exhausted"){
       this.saveCheckpoint(true);this.pauseRoom?.();this.stopView?.();this.stopView=null;this.stopNudge?.();this.stopNudge=null;
       clearTimeout(this.recoveryTimer);clearTimeout(this.confirmTimer);clearTimeout(this.viewTimer);clearTimeout(this.timer);
@@ -1463,7 +1450,7 @@ class Session {
     clearTimeout(this.confirmTimer);
     this.confirmedRev=this.rev;
     this.saveCheckpoint();
-    if(changed)this.notice?.remove();
+    if(changed)this.notice?.dismissNotice();
     const priorConfirmed=this.confirmed;
     this.confirmed = structuredClone(this.s);
     try {

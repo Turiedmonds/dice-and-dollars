@@ -1,3 +1,8 @@
+## 0.66.46 · Dismissible notifications and keyboard messaging
+- Nudge reminders, incoming chat notifications and temporary confirmations have a touch-sized × close control. They still expire automatically, and dismissal is local: chat unread counts, game decisions and history remain intact. Notices mounted above a modal are explicitly excluded from public live views and cloned decision previews.
+- Enter sends a message in Chat and Penny; Shift+Enter inserts a new line, and Spacebar continues to type spaces. Use the existing send button and validation; ignore held/repeated Enter, IME composition and modified keys.
+- Presentation only; same protocol 066f3 and Firestore rules, client 066f3-live2/cache 066f3-r2. Hosting-only update if the 0.66.45 rules are already deployed.
+
 ## 0.66.45 · Accommodation choices, ownership markers and fairer auctions
 - My opportunities now includes a free initial accommodation choice once an eligible independently owned property can accept holiday guests, including completed residential development and renovations. An affordable guest fit-out is suggested when needed. Existing unlocked rental changes remain available, and the extra links open the original Management or Development controls without changing the recorded action list.
 - Accommodation compares long-term, holiday and mixed options using actual income, running costs, visitor charges, one-off costs and commitment length. Confirm is inactive if there is no change; the current arrangement and countdown stay visible. Local success is shown after saving; online success appears only on server confirmation. Penny explains the same terms and actual property figures without making the decision.

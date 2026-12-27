@@ -1,3 +1,6 @@
+## 0.66.46 · Local notices and chat Enter
+Manual dismissal never acknowledges a game decision, modifies read counts, ends a turn or writes to Firestore. Notifications are excluded from public/spectator copies even when mounted in a modal. Chat keyboard send goes through the same private/public sender and in-flight guard as the Send button. Existing saves/replay unchanged; Hosting only if 0.66.45 rules are present.
+
 ## 0.66.45 · Accommodation UI and auction versioning
 The initial accommodation and guest-fit-out opportunities are UI-only; use the existing Session.browseProperty and Management/Development paths. The original rental select values and recorded action/field order remain. Show accommodation success only after a live confirmed own receipt by comparing prior and new rental records. Dots and ownership text are presentation only. New rooms 066f3 enable rules45 and seeded auction trigger/round/decliner history. Persisted state and replay derive these from actions, not extra network calls. Retain 066f2 and older rules/replay behavior; old clients cannot join 066f3. New protocol allowlists cover room creation/join/start, host actions, device and seat takeover. Deploy Hosting and Firestore rules together.
 
