@@ -65,7 +65,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -200,7 +200,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -406,7 +406,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -570,6 +570,46 @@ console.log('Share size, partial ownership landing, multi-unit auctions, limits,
 }
 await game('LANDCPU1',2,true,5,'066ee','laps')
 console.log('Landing-only direct shares, existing shareholders, auctions, doubles and CPU replay passed.')
+
+// First investment requires a landing for each player, but current shareholders can add to it before rolling.
+{
+ const {g,get,session}=client('TOPUP035',0,false,10,'066ef','laps')
+ const s=g.state,a=g.board[35],b=g.board[39],p=s.players[0],q=s.players[1]
+ assert(s.rules34&&s.rules35);assert.equal(s.regionalRoute,'compass-court')
+ p.cash=q.cash=3000000;s.turn=0;s.phase='roll';s.doubles=0
+ const land=(player,asset)=>{
+  s.phase='roll';s.doubles=0;s.pending=null;player.pos=g.spaceAt(s,(g.trackIndex(s,asset.id)+60-3)%60);g.roll([1,2])
+ }
+ assert(!g.buyStake(s,p,a,1));assert(!g.buyStake(s,p,a,1,true))
+ land(p,a);assert(g.buyStake(s,p,a,1));assert.equal(g.ownership(s,a.id)[0],5)
+ assert(!g.buyStake(s,p,a,1)); // no buying after a completed move
+ s.phase='roll';p.pos=b.id
+ assert(g.opportunities(p).some(o=>o.id==='shares'+a.id));assert(!g.opportunities(p).some(o=>o.id==='shares'+b.id))
+ g.detail(a);let buttons=get('detail').querySelectorAll('button')
+ assert(buttons.filter(x=>/^Buy shares/.test(x.textContent)).every(x=>!x.disabled));get('detail').close()
+ assert(g.buyStake(s,p,a,1));assert.equal(s.phase,'roll');assert.equal(g.ownership(s,a.id)[0],10)
+ assert(g.shareQuote(s,p,a,1,true).allowed);assert(!g.buyStake(s,p,b,1))
+ assert(!g.buyStake(s,q,a,1));s.doubles=1;assert(!g.buyStake(s,p,a,1));s.doubles=0
+ s.turn=1;q.pos=a.id
+ assert(!g.opportunities(q).some(o=>o.id==='shares'+a.id))
+ assert(!g.buyStake(s,q,a,1));assert(!g.buyStake(s,q,a,1,true))
+ g.detail(a);buttons=get('detail').querySelectorAll('button')
+ assert(buttons.filter(x=>/^Buy shares/.test(x.textContent)).every(x=>x.disabled));get('detail').close()
+ land(q,a);assert(g.buyStake(s,q,a,1));assert.equal(g.ownership(s,a.id)[1],5)
+ s.phase='roll';q.pos=b.id;assert(g.buyStake(s,q,a,1,true));assert(q.loans.some(l=>l.asset===a.id&&l.balance>0))
+ // Sell all of the first player's holding; access is lost even though the other investor remains.
+ s.turn=0;assert(g.sellStake(s,p,a,2));assert(!p.assets.includes(a.id));assert(g.remainingShares(s,a)>0)
+ assert(!g.buyStake(s,p,a,1));assert(!g.opportunities(p).some(o=>o.id==='shares'+a.id))
+ land(p,a);assert(g.buyStake(s,p,a,1))
+ // Auction winner also becomes a shareholder; no board position requirement for the top-up.
+ land(p,b);session.random=()=>0;g.startAuction('open')
+ const bidder=s.auction.bidder;assert(g.auctionAction(s.auction.reserve));assert(g.auctionAction(null))
+ s.turn=bidder;s.phase='roll';s.doubles=0;assert(g.buyStake(s,s.players[bidder],b,1))
+ const saved=structuredClone(s);g.state=saved;assert(saved.rules35)
+ let n=0;g.prepareOpening(saved,()=>((n++%6)+.1)/6);assert(saved.rules35)
+}
+await game('TOPUPCPU',2,true,5,'066ef','laps')
+console.log('Shareholder-only top-ups, initial landing, finance, sale of all shares, auction eligibility and replay passed.')
 
 // Court relocation preserves old rooms and requires nearly a full circuit to Payday.
 for(const build of ['066ec','066ed']){

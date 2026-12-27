@@ -1,3 +1,6 @@
+## 0.66.35 verification
+All 13 Node suites passed, zero failures (20.7 seconds); hosting preparation passed. New tests exercise first landing for each player, cash and loan top-ups for current shareholders, opportunity list and disabled property buttons for non-shareholders, wrong-player and doubles restrictions, complete sale removes access, auction winner may top up, local setup and saved-state flag. Two-client human/CPU replay and full replay from the beginning passed for new and previous protocols. Firebase CLI/emulator and physical gameplay were not available this turn.
+
 ## 0.66.34 verification
 13 Node test suites passed, zero failures (18.3 seconds); hosting preparation passed. New regression exercises no pre-roll share purchases by existing or new investors, no opportunity list entry, disabled cash and loan buttons during inspection, landing with existing shareholders, purchase funding by cash or loan, no second purchase after the offer closes, doubles policy, auction awards, share sales, full ownership, new local setup, stored rules flag and two-client human/CPU replay through five laps. Existing legacy replay tests remain. Firestore allowlists were extended only; the Firebase CLI/emulator was not available this turn. Physical browser gameplay and deployment remain pending.
 

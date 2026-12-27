@@ -52,7 +52,7 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066ee";
+export const build = "066ef";
 const metrics={roomUpdates:0,historyQueries:0,historyDocs:0,receiptReads:0,refreshes:0,hints:0,viewWrites:0,viewUpdates:0};
 export function connectionStats(){return {"room updates":metrics.roomUpdates,"history queries":metrics.historyQueries,"history actions":metrics.historyDocs,"recovery checks":metrics.receiptReads,"connection checks":metrics.refreshes,"activity updates":metrics.hints,"live panels sent":metrics.viewWrites,"live panels received":metrics.viewUpdates}}
 // A member ID is the permanent seat used by move history; device IDs may change.
@@ -91,7 +91,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build && r.build !== "066ed" && r.build !== "066ec" && r.build !== "066eb" && r.build !== "066ea" && r.build !== "066e9" && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
+  if (r.build !== build && r.build !== "066ee" && r.build !== "066ed" && r.build !== "066ec" && r.build !== "066eb" && r.build !== "066ea" && r.build !== "066e9" && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );
@@ -140,11 +140,11 @@ export async function lobby(code, op, profile, target) {
       patch.members = [...r.members, uid];
       patch.profiles = { ...r.profiles, [uid]: profile };
     } else if(op==="approve"){
-      if(!["066ea","066eb","066ec","066ed","066ee"].includes(r.build)||uid!==r.host||!r.members.includes(target)||r.approved.includes(target))throw Error("Only the host can approve a waiting player.");
+      if(!["066ea","066eb","066ec","066ed","066ee","066ef"].includes(r.build)||uid!==r.host||!r.members.includes(target)||r.approved.includes(target))throw Error("Only the host can approve a waiting player.");
       patch.approved=[...r.approved,target];
     } else if (op === "remove") {
       if(!r.members.includes(target)||target===r.host||(uid!==r.host&&uid!==target))throw Error("Cannot remove this player.");
-      if(["066ea","066eb","066ec","066ed","066ee"].includes(r.build))patch.approved=r.approved.filter(x=>x!==target);
+      if(["066ea","066eb","066ec","066ed","066ee","066ef"].includes(r.build))patch.approved=r.approved.filter(x=>x!==target);
       patch.members = r.members.filter((x) => x !== target);
       patch.profiles = { ...r.profiles };
       delete patch.profiles[target];
@@ -155,9 +155,9 @@ export async function lobby(code, op, profile, target) {
         : [...r.ready, uid];
     else if (op === "start") {
       if(uid!==r.host||r.members.length<2||!r.members.every(id=>r.ready.includes(id)))throw Error("All players must be ready.");
-      if(["066ea","066eb","066ec","066ed","066ee"].includes(r.build)&&!r.members.every(id=>r.approved.includes(id)))throw Error("Approve all players before starting.");
+      if(["066ea","066eb","066ec","066ed","066ee","066ef"].includes(r.build)&&!r.members.every(id=>r.approved.includes(id)))throw Error("Approve all players before starting.");
       patch.status = "playing";
-      if(["066e7","066e8","066e9","066ea","066eb","066ec","066ed","066ee"].includes(r.build)){
+      if(["066e7","066e8","066e9","066ea","066eb","066ec","066ed","066ee","066ef"].includes(r.build)){
         if(typeof profile!=="string"||profile.length>4000)throw Error("Invalid opening setup");
         patch.setup=profile;
       }

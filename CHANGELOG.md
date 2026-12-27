@@ -1,3 +1,9 @@
+## 0.66.35 · First landing, then shareholder top-ups
+- A player's first direct share purchase requires an eligible landing. Existing shareholders can buy more before rolling on their own turn.
+- Available opportunities and property controls offer top-ups only to players who currently own shares in that business. Cash and eligible loan purchases follow the same rule.
+- Selling the entire stake removes top-up access until another landing or auction win. Auctions, prices, income, bundle sizes and doubles rules remain unchanged.
+- Protocol 066ef, client 066ef-live1, cache 066ef-r1. Deploy Hosting and Firestore rules together.
+
 ## 0.66.34 · Land on a business to buy shares
 - New local and online games offer direct share purchases only on a fresh eligible landing, including businesses already partly owned by any player.
 - Remove general share purchases from Available opportunities; property browsing cannot buy shares outside a landing. Cash and loan purchases use the same rule.

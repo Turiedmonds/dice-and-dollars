@@ -1,3 +1,6 @@
+## 0.66.35 · Shareholder-only top-ups
+New room build 066ef derives rules34 and rules35 from the room build. 066ee retains its landing-only policy; older builds are unchanged. Share ownership and purchase phase are deterministic, and the new opportunity and purchase checks add no network calls or random draws. Keep existing checkpoint schema and earlier move indices. Firestore build allowlists now also accept 066ef. Deploy Hosting and Firestore rules together.
+
 ## 0.66.34 · Landing-only share purchases
 New rooms use 066ee and derive rules34 from the immutable build at reconstruction. Keep all previous room builds, opening setup, action indices, share quantities and local checkpoint schema. New rooms still use compass-court and rules27 bundles. The purchase eligibility gate is deterministic; no additional random draws or Firestore requests. Firebase rules extend existing build allowlists to 066ee. Deploy Hosting and rules together.
 

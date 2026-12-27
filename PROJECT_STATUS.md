@@ -1,3 +1,6 @@
+## 0.66.35
+First shares on eligible landing or auction, later top-ups on the shareholder's pre-roll turn. Protocol 066ef, client 066ef-live1, cache 066ef-r1. Existing games retain their original mechanics. Deployment and physical device checks pending.
+
 ## 0.66.34
 Landing-only direct share purchases for new games; older games keep prior gameplay. Protocol 066ee, client 066ee-live1, service worker 066ee-r1. Deploy Hosting and Firestore rules together. Live deployment and physical-device checks pending.
 

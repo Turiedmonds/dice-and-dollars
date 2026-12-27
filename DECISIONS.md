@@ -1,3 +1,6 @@
+## 0.66.35 · Individual shareholder access
+Reward securing an initial stake by permitting that holder to reinvest before rolling, but do not open the business to all players. Positive current share ownership, not historical ownership or the first owner's identity, controls top-up access. A full sale ends access. Keep landing-triggered auctions and legacy games unchanged.
+
 ## 0.66.34 · Shares require a landing
 The first buyer does not open an unrestricted market. Any later visitor can buy remaining shares on an eligible landing, but browsing and pre-roll opportunities are not purchase permission. Keep competitive auctions as the existing landing-triggered exception; share sales and management are separate. Gate at the purchase quote, not just presentation. Version new games separately to protect old replay histories.
 
