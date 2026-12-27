@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const html=readFileSync('index.html','utf8')
-const source=html.slice(html.indexOf('function declineProperty(){'),html.indexOf('function auctionDialog(){'))
+const source=html.slice(html.indexOf('function declineProperty(){'),html.indexOf('function auctionDialog(){'))+html.slice(html.indexOf('function statLedger('),html.indexOf('function statRoll('))+html.slice(html.indexOf('function statAcquisition('),html.indexOf('function cardUseMessages('))
 const board=[{id:0,name:'Test rental',price:100000},{id:1,name:'Another rental',price:100000}]
 function fixture(newRules=true,count=3){
  let draws=[],drawCount=0

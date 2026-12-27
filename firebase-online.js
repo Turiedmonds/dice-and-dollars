@@ -233,11 +233,12 @@ export async function refresh(code) {
   return check((await getDocFromServer(room(code))).data());
 }
 
-// Short-lived categories only. Never send draft terms, bids or input values.
-export async function activity(code, rev, hint) {
+// Short-lived public categories plus an optional board id/tab. Never send draft terms, bids or input values.
+export async function activity(code, rev, hint, asset, tab) {
   await identity();
   // Rules verify the current actor and revision atomically, so no preflight read.
-  await updateDoc(room(code),{hint,hintRev:rev,hintAt:serverTimestamp()});
+  const context=asset===undefined?{}:{hintAsset:asset,hintTab:tab??null,hintContextAt:serverTimestamp()};
+  await updateDoc(room(code),{hint,hintRev:rev,hintAt:serverTimestamp(),...context});
   metrics.hints++;
 }
 

@@ -1,3 +1,6 @@
+## 0.66.49 · Public context and private cards/statistics
+Keep Reconnect labelled and move connection status out of the actions. Publish only property name and public tab context rather than speculative development decisions or amounts. Property chooser shows name. My cards and Stats are non-gameplay actions. Use actual counters for earnings, dice, court outcomes, cards and visitor payments; do not infer missing historical totals. Show partial coverage explicitly. Keep other players' financial totals hidden during auctions and held cards private; announce only a consumed card. No gameplay/rule balance changes.
+
 ## 0.66.48 · Minimise symbol and dashboard reconnect
 Replace only actual Minimise buttons (Penny, Chat, live view) with a consistent drawn minus. Keep Close, Cancel and game decisions labelled; retain accessible names and callbacks.
 Restore Reconnect to the dashboard as a recognisable circular arrow, with tooltip/accessible name; replace the misleading Connected button with a read-only indicator. Keep diagnostics in Menu and retry on recovery screen. Do not interrupt an in-progress move.

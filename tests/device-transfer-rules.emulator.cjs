@@ -36,6 +36,14 @@ const assert=require('node:assert/strict');
   const hint=(d,rev)=>updateDoc(r(d),{hint:'property',hintRev:rev,hintAt:serverTimestamp()});
   await assertSucceeds(hint(phone,1));await assertFails(hint(phone,0));
   await assertFails(hint(laptop,1));await assertFails(hint(other,1));
+  const contextualHint=(d,rev,asset,tab,extra={})=>updateDoc(r(d),{hint:'property',hintRev:rev,hintAt:serverTimestamp(),hintContextAt:serverTimestamp(),hintAsset:asset,hintTab:tab,...extra});
+  await assertSucceeds(contextualHint(phone,1,1,'Development'));
+  await assertFails(contextualHint(phone,0,1,'Development'));
+  await assertFails(contextualHint(other,1,1,'Development'));
+  await assertFails(contextualHint(phone,1,60,'Development'));
+  await assertFails(contextualHint(phone,1,1,'Private bid'));
+  await assertFails(contextualHint(phone,1,1,'Management',{draft:15000}));
+  await assertSucceeds(hint(phone,1)); // legacy writer leaves old context timestamps stale
   const newRoom=(await getDoc(r(phone))).data();
   assert.equal(newRoom.rev,1);assert.equal(newRoom.actor,'laptop');
   assert.deepEqual(newRoom.members,['laptop','other']);

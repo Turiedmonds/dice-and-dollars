@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -920,4 +920,35 @@ await game('AUCTION45',2,false,5,'066f3','rounds')
  const result=await session.execute(path)
  assert.equal(result.actor,0);assert.equal(g.state.rentals[a.id].mode,'holiday');assert.equal(g.state.players[0].cash,p.cash)
  console.log('Legacy rental replay, including a no-change confirmation step, passed.')
+}
+
+{
+ const {g,session,get}=client('STATSTST',0,false,40,'066f3')
+ const s=g.state,p=s.players[0],q=s.players[1]
+ s.turn=0;s.phase='roll';s.doubles=0;p.cash=1000000
+ const a=g.board[55]
+ p.pos=g.spaceAt(s,g.trackIndex(s,a.id)-7);q.assets=[a.id];s.owners[a.id]=1
+ g.engineRoll(s,[3,4])
+ const row=s.gameStats.players[0],receiver=s.gameStats.players[1]
+ assert.equal(row.rolls,1);assert.equal(row.diceTotal,7);assert.equal(row.dice7,1)
+ assert.equal(row.landings,1);assert(s.visitorNotice?.amount>0)
+ assert.equal(row.visitorPaid,1);assert.equal(row.visitorPaidValue,s.visitorNotice.amount)
+ assert.equal(receiver.visitorReceived,1);assert.equal(receiver.visitorReceivedValue,s.visitorNotice.recipients[0].amount)
+ delete s.visitorNotice;s.phase='roll';p.pos=45;p.courtTrial=true;p.offence=0
+ g.engineRoll(s,[1,2])
+ assert.equal(row.casesHeard,1);assert.equal(row.guilty,1);assert(row.courtFines>0);assert(row.courtPaid>0)
+ delete s.hearing;s.phase='roll';p.courtTrial=true
+ g.engineRoll(s,[2,2]);assert.equal(row.acquitted,1);assert.equal(row.casesHeard,2);assert.equal(row.rolls,3);assert.equal(row.diceTotal,14);assert.equal(row.doubles,1)
+ g.statPayday(s,p,{gross:60000,side:10000,tax:10000,living:8000,professional:1000},5000,1500,1000,500,1000,-250,200,43550)
+ assert.equal(row.salary,59000);assert.equal(row.secondJob,9500);assert.equal(row.employmentLost,1500);assert.equal(row.propertyIncome,5000);assert.equal(row.ventureLoss,250);assert.equal(row.paydayNet,43550)
+ const card={kind:'government',id:0},before=structuredClone(s)
+ p.cards=[card];g.consumeDevelopmentCards(s,p,a,{card})
+ assert.equal(row.cardsUsed,1);assert.equal(p.cards.length,0);assert.deepEqual(g.cardUseMessages(before,s),[p.name+' · Used card: '+g.decks.government[0][0]+' at '+g.propertyName(a)])
+ assert.deepEqual(g.cardUseMessages(s,s),[])
+ const prior=structuredClone(s);delete prior.gameStats;assert.equal(g.statLedger(prior).fromStart,false);assert.equal(g.statLedger(prior).players.length,2)
+ const nav=g.propertyNavigator({assets:[1,2]},2,()=>{});assert.equal(nav.children[1].children[0].textContent,g.propertyName(g.board[2]))
+ session.uid=session.r.members[0];session.confirmed=structuredClone(s)
+ g.openPrivateGamePanel('Stats');const lines=get('reader').querySelectorAll('*')
+ assert(lines.some(e=>e.textContent==='Average roll'));assert(lines.some(e=>e.textContent==='4.67'));assert(lines.some(e=>e.textContent==='Court fines paid'))
+ console.log('Actual dice, visitor payments, court outcomes, Payday ledger, card use, legacy coverage and Stats panel passed.')
 }

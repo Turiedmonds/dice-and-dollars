@@ -138,8 +138,12 @@ service cloud.firestore {
     && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
    function activity(){
     return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'] && old().status=='playing' && controlled(old(),old().actor)
-      && only(['hint','hintRev','hintAt']) && fresh().hintRev==old().rev
-      && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio'];
+      && only(['hint','hintRev','hintAt','hintAsset','hintTab','hintContextAt']) && fresh().hintRev==old().rev
+      && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio']
+      && (!fresh().diff(old()).affectedKeys().hasAny(['hintAsset','hintTab','hintContextAt']) ||
+       (fresh().hintContextAt==request.time && ((fresh().get('hintAsset',null)==null && fresh().get('hintTab',null)==null) ||
+       (fresh().hint=='property' && fresh().hintAsset is int && fresh().hintAsset>=0 && fresh().hintAsset<60
+        && fresh().hintTab in ['Overview','Finances','Development','Management']))));
    }
    function transfer(){
     let t=fresh().lastTransfer;

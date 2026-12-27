@@ -25,15 +25,10 @@ window.layoutFixture=(watch,longLog=false)=>{
  for(let i=0;i<(longLog?9:1);i++)activity.append(el('p','A much longer activity log entry that wraps across the width of the dashboard.'));
  const signal=document.querySelector('#signal');signal.hidden=false;
  const row=el('div','','netline');
- const connection=el('div','','connection-tools'),status=el('span','Connected','connection-status'),reconnect=el('button','','reconnect-control');
- status.dataset.state='connected';reconnect.setAttribute('aria-label','Reconnect');reconnect.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 4" stroke="currentColor" fill="none"/></svg>';
- connection.append(status,reconnect);row.append(connection);
- for(const title of ['Follow player','Nudge player','Chat']){
-  if(title==='Nudge player'&&!watch)continue;
-  const b=el('button',title,title==='Nudge player'?'nudge-control':'');
-  if(title==='Nudge player')b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 16V8a6 6 0 0 1 12 0v8Z" stroke="currentColor" fill="none"/></svg>';
-  row.append(b);
- }
+ const text=el('div','','toolbar-text'),icons=el('div','','toolbar-icons');
+ for(const title of ['Follow player','Chat','Reconnect'])text.append(el('button',title));
+ if(watch){const b=el('button','','nudge-control');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 16V8a6 6 0 0 1 12 0v8Z" stroke="currentColor" fill="none"/></svg>';icons.append(b)}
+ row.append(text,icons);
  signal.replaceChildren(row);
  const shortcuts=document.querySelector('#shortcuts');
  shortcuts.replaceChildren(...(watch?['Penny','My opportunities','Career','Players','My properties','My finances','History','Trade','Menu']:['Penny','My opportunities','Career','Players']).map(t=>el('button',t)));

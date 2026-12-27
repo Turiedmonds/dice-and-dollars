@@ -55,17 +55,7 @@ function nudgeControl(action){
   b.setAttribute("aria-label","Nudge player");
   return b;
 }
-// Familiar circular refresh arrow; text remains available to assistive technology.
-const reconnectArrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4v6h-6"/><path d="M20 10a8 8 0 1 0 .1 4"/></svg>';
-function reconnectControl(action){
- const b=control("Reconnect",action);
- b.className="reconnect-control";
- b.type="button";
- b.title="Reconnect to the game";b.dataset.iconTooltip="Reconnect";
- b.setAttribute("aria-label","Reconnect");
- b.innerHTML=reconnectArrow;
- return b;
-}
+function reconnectControl(action){const b=control("Reconnect",action);b.type="button";b.title="Reconnect to the game";return b}
 function nudgeMessage(s,actor,pending,required){
   const p=s.players[actor];
   if(pending)return "Please respond to the pending decision. Other players are waiting.";
@@ -473,7 +463,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f3-live4");
+    api=await import("./firebase-online.js?v=066f3-live5");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -496,7 +486,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f3-live4");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f3-live5");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -541,7 +531,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f3-live4");
+          api = await import("./firebase-online.js?v=066f3-live5");
           requireValid(api.build === "066f3", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -971,19 +961,17 @@ class Session {
     const warning=/reconnect|lost|limit|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
     const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
     const label=this.failed||offline?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
+    this.connectionLabel=label;this.g.updateConnectionBadge?.(label);
+    this.boardActivity=!this.mine&&!warning&&this.s?.phase==="roll"&&!this.g.requiredDecision?.()?text:null;
+    if(this.boardActivity)this.g.updateObservedActivity?.(this.boardActivity);
     // Keep focused controls mounted across repeated status updates.
     const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen,this.cpuTail(),this.r?.assistantMode]);
     if(this.statusKey!==key){
       this.statusKey=key;
-      const info=this.g.el("span",label,"connection-status");
-      info.dataset.state=label.toLowerCase();
-      info.title=label==="Connected"?"Connection available. Details in Menu → Game session.":label==="Disconnected"?"Connection unavailable. Use Reconnect to try again.":"Trying to resume the saved game.";
-      const connection=this.g.el("div","","connection-tools");
-      connection.append(info,reconnectControl(()=>this.requestReconnect()));
-      // Keep frequent actions on the board. Room details and host controls remain in Menu.
-      this.bar.replaceChildren(
-        ...(warning?[this.g.el("strong",warning)]:[]),connection,this.viewControls(false),this.chatButton()
-      );
+      const views=this.viewControls(false),textControls=this.g.el("div","","toolbar-text"),icons=this.g.el("div","","toolbar-icons");
+      for(const b of [...views.children]){if(b.dataset.nudge)icons.append(b);else textControls.append(b)}
+      textControls.append(this.chatButton(),reconnectControl(()=>this.requestReconnect()));
+      this.bar.replaceChildren(...(warning?[this.g.el("strong",warning)]:[]),textControls,icons);
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
     this.updateNudgeButtons();
@@ -1225,27 +1213,26 @@ class Session {
   get s() {
     return this.g.state;
   }
-  hint(kind) {
-    if (
-      !this.mine ||
-      this.writing ||
-      this.chain.length ||
-      this.g.requiredDecision() ||
-      this.s.auction
-    )
-      return;
+  hint(kind,asset=null,tab=null) {
+    if(!this.mine||this.writing||this.chain.length||this.g.requiredDecision()||this.s.auction)return;
     clearTimeout(this.timer);
-    const rev = this.rev;
-    if (kind === "idle" && !this.announced) return;
-    this.timer = setTimeout(
-      () => {
-        if (this.dead || !this.allowed() || rev !== this.rev) return;
-        this.announced = kind !== "idle";
-        if(this.lastHint===rev+":"+kind||(this.r.hintRev===rev&&this.r.hint===kind))return;
-        this.api.activity(this.code, rev, kind).then(()=>{this.lastHint=rev+":"+kind}).catch(()=>{});
-      },
-      kind === "idle" ? 100 : 1200,
-    );
+    const rev=this.rev;
+    if(kind==="idle"&&!this.announced&&!this.hintPending&&!(this.r.hintRev===rev&&this.r.hint!=="idle"))return;
+    this.hintPending=kind!=="idle";
+    const key=JSON.stringify([rev,kind,asset,tab]);
+    this.timer=setTimeout(()=>{
+      this.hintPending=false;
+      if(this.dead||!this.allowed()||rev!==this.rev)return;
+      this.announced=kind!=="idle";
+      const age=Date.now()-(this.r.hintAt?.toMillis?.()||0);
+      if(this.lastHint===key&&Date.now()-(this.lastHintTime||0)<60000)return;
+      if(this.r.hintRev===rev&&this.r.hint===kind&&(this.r.hintAsset??null)===asset&&(this.r.hintTab??null)===tab&&age<60000)return;
+      this.api.activity(this.code,rev,kind,asset,tab).then(()=>{this.lastHint=key;this.lastHintTime=Date.now()}).catch(()=>{
+        // If a host has not yet deployed the new rules, the generic old hint
+        // still works. A separate legacy call cannot publish property details.
+        if(!this.dead&&rev===this.rev)this.api.activity(this.code,rev,kind).catch(()=>{});
+      });
+    },kind==="idle"?100:700);
   }
   describe() {
     if (this.disconnected) return "Reconnecting…";
@@ -1289,26 +1276,20 @@ class Session {
       return this.mine ? "Your decision · " + task : name + " is " + task;
     const r = this.r;
     clearTimeout(this.expiry);
-    if (!this.mine && r.hintRev === this.rev && r.hint !== "idle") {
-      const left = Math.min(30000, r.hintAt.toMillis() + 30000 - Date.now());
+    if (!this.mine && r.hintRev === this.rev && r.hint && r.hint !== "idle") {
+      const left = Math.min(120000, (r.hintAt?.toMillis?.()||0) + 120000 - Date.now());
       if (left > 0) {
         this.expiry = setTimeout(() => {
           if (!this.dead && !this.updating && !this.failed)
             this.status(this.describe());
         }, left + 50);
-        return (
-          name +
-          " is " +
-          {
-            property: "reviewing a property",
-            financing: "considering financing options",
-            career: "reviewing career choices",
-            trade: "considering a trade",
-            opportunity: "reviewing business opportunities",
-            portfolio: "reviewing properties",
-            tender: "considering a tender",
-          }[r.hint]
-        );
+        const contextFresh=r.hintContextAt?.toMillis?.()===r.hintAt?.toMillis?.()&&!!r.hintContextAt;
+        const property=r.hint==="property"&&contextFresh&&Number.isInteger(r.hintAsset)?this.g.board[r.hintAsset]:null;
+        if(property?.price){
+          const what={Overview:"reviewing",Development:"reviewing development options for",Management:"reviewing management options for",Finances:"reviewing finances for"}[r.hintTab]||"reviewing";
+          return name+" is "+what+" "+this.g.propertyName(property);
+        }
+        return name+" is "+({property:"reviewing a property",financing:"considering financing options",career:"reviewing career choices",trade:"considering a trade",opportunity:"reviewing business opportunities",portfolio:"reviewing properties",tender:"considering a tender"}[r.hint]||"reviewing options");
       }
     }
     if (s.phase === "end")
@@ -1493,6 +1474,7 @@ class Session {
     this.endRecovery();
     this.display();
     if(changed&&live&&r.last.by===this.uid){const message=this.g.rentalConfirmation?.(priorConfirmed,this.confirmed,this.r.members.indexOf(this.uid));if(message)this.showNotice(message)}
+    if(changed&&live){const messages=this.g.cardUseMessages?.(priorConfirmed,this.confirmed)||[];if(messages.length)this.g.temporaryNotice(messages.join(" · "),"room-notice card-use-confirmation",7500,"status")}
     this.startChatListener();
     this.alertOnHandoff(live);
     this.receiveNudge();
@@ -1714,7 +1696,10 @@ class Session {
         const label = b.textContent;
         const title = detail().querySelector("h2")?.textContent || "";
         if (!detail().open && !this.chain.length) this.path = [];
-        this.hint(
+        const property=detail().open?this.g.board.find(a=>a.price&&(this.g.propertyName(a)===title||a.name===title)):null;
+        const tab=detail().querySelector(".finance-tabs .selected")?.textContent;
+        if(property)this.hint("property",property.id,["Overview","Finances","Development","Management"].includes(tab)?tab:"Overview");
+        else this.hint(
           !detail().open
             ? "idle"
             : /Commercial tenders/.test(detail().textContent) &&

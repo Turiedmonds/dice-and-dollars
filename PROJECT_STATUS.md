@@ -1,3 +1,6 @@
+## 0.66.49
+Text Reconnect, connection indicator in player card, grouped toolbar, named property chooser, public property/tab activity and permanent My cards / Stats. Live actual-action totals and public confirmed development-card use. Existing save coverage is labelled; no change to game balance. Same protocol 066f3, client 066f3-live5/cache 066f3-r5. Deploy Hosting and Firestore rules together. Physical-device and Firestore emulator testing pending.
+
 ## 0.66.48
 Shared custom minus icon on Penny, Chat and live view. No gameplay or rule change; client 066f3-live4/cache 066f3-r4. Hosting only if current rules deployed. Physical-device testing pending.
 Dedicated dashboard Reconnect and read-only connection status, aligned 44px controls and recovery retry.

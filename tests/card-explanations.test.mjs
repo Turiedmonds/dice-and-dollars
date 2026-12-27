@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const html=readFileSync('index.html','utf8')
-const code=html.slice(html.indexOf('const decks='),html.indexOf('function eventArt('))
+const code=html.slice(html.indexOf('const decks='),html.indexOf('function eventArt('))+html.slice(html.indexOf('function statLedger('),html.indexOf('function statRoll('))
 function el(tag,textContent='',className=''){
  return {tag,textContent,className,children:[],style:{},dataset:{},append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x},addEventListener(){},showModal(){this.open=true},close(){this.open=false},querySelector(q){return flatten(this).find(e=>e.tag==='button')}}
 }

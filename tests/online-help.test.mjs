@@ -48,39 +48,30 @@ await s.sendNudge()
 assert.equal(sent,2) // simultaneous taps coalesce; a subsequent deliberate nudge sends again
 clearTimeout(s.nudgeTimer)
 
-// The toolbar contains status, dedicated reconnect, follow/browse, bell reminder and chat.
-const toolbar=el('div'),persistent=Object.assign(Object.create(Session.prototype),{
+// Text controls grouped, then bell. Connection state is supplied to the personal card.
+const toolbar=el('div'),labels=[],observed=[],persistent=Object.assign(Object.create(Session.prototype),{
  uid:'b',rev:4,actor:0,follow:true,chain:[],confirmed:state,r:s.r,bar:toolbar,
- liveDialog:{querySelectorAll:()=>[]},g:{el,state},chatButton:()=>el('button','Chat'),updateNudgeButtons(){},
+ liveDialog:{querySelectorAll:()=>[]},g:{el,state,updateConnectionBadge:l=>labels.push(l),updateObservedActivity:t=>observed.push(t)},chatButton:()=>el('button','Chat'),updateNudgeButtons(){},
 });
 persistent.status('Ready to roll');
-const connection=toolbar.children[0],status=connection.children[0],reconnect=connection.children[1]
-assert.equal(connection.className,'connection-tools')
-assert.equal(status.tag,'span');assert.equal(status.textContent,'Connected');assert(!status.onclick)
-assert.equal(status.className,'connection-status');assert.equal(status.dataset.state,'connected')
-assert.equal(reconnect.className,'reconnect-control');assert.equal(reconnect['aria-label'],'Reconnect');assert.equal(reconnect.dataset.iconTooltip,'Reconnect');assert.match(reconnect.title,/Reconnect/)
-assert.match(reconnect.innerHTML,/<svg[^>]*viewBox=/);assert.match(reconnect.innerHTML,/<path/)
-assert(!reconnect.gameAction);assert.equal(reconnect.type,'button')
+const text=toolbar.children[0],icons=toolbar.children[1],reconnect=text.children[2]
+assert.equal(text.className,'toolbar-text');assert.equal(icons.className,'toolbar-icons')
+assert.deepEqual(text.children.map(b=>b.textContent),['Browse board','Chat','Reconnect'])
+assert.equal(labels.at(-1),'Connected');assert.equal(persistent.connectionLabel,'Connected')
+assert.equal(icons.children.length,1);assert(icons.children[0].dataset.nudge)
+assert.match(reconnect.title,/Reconnect/);assert(!reconnect.gameAction);assert.equal(reconnect.type,'button')
 let reconnects=0;const notices=[];persistent.reconnect=()=>reconnects++;persistent.showNotice=t=>notices.push(t)
 reconnect.onclick();assert.equal(reconnects,1)
 persistent.writing=true;reconnect.onclick();assert.equal(reconnects,1);assert.match(notices.at(-1),/finish/)
 persistent.writing=false;reconnect.onclick();assert.equal(reconnects,2)
-persistent.recovering=true;reconnect.onclick();assert.equal(reconnects,3);persistent.recovering=false
-persistent.status('Ready to roll');assert.equal(toolbar.children[0].children[1],reconnect,'keep focused button mounted on repeat status')
-assert(toolbar.children[1].children.some(b=>b.dataset.nudge))
-assert(!toolbar.children.some(b=>/Penny settings|Manage players|Switch device|Reconnect|Exit/.test(b.textContent||'')))
+persistent.status('Ready to roll');assert.equal(toolbar.children[0].children[2],reconnect)
 persistent.disconnected=true;persistent.status('Connection lost · reconnecting')
-assert.equal(toolbar.children[1].children[0].dataset.state,'reconnecting')
-assert.equal(toolbar.children[1].children[1].className,'reconnect-control')
-network.onLine=false;persistent.status('Connection lost · reconnecting')
-assert.equal(toolbar.children[1].children[0].dataset.state,'disconnected')
-network.onLine=true;persistent.status('Connection lost · reconnecting')
-assert.equal(toolbar.children[1].children[0].dataset.state,'reconnecting')
-persistent.failed=true;persistent.status('Network failed')
-assert.equal(toolbar.children[1].children[0].dataset.state,'disconnected')
-assert.equal(toolbar.children[1].children[1].className,'reconnect-control')
+assert.equal(labels.at(-1),'Reconnecting')
+network.onLine=false;persistent.status('Connection lost · reconnecting');assert.equal(labels.at(-1),'Disconnected')
+network.onLine=true;persistent.status('Connection lost · reconnecting');assert.equal(labels.at(-1),'Reconnecting')
+persistent.failed=true;persistent.status('Network failed');assert.equal(labels.at(-1),'Disconnected')
 persistent.failed=false;persistent.status('Connection lost · reconnecting')
-const icon=toolbar.children[2].children.find(b=>b.dataset.nudge)
+const icon=toolbar.children[2].children[0]
 persistent.bar.querySelectorAll=()=>[icon]
 const svg=icon.innerHTML
 persistent.sendingNudge=true;Session.prototype.updateNudgeButtons.call(persistent)
@@ -126,7 +117,7 @@ for(const make of [plain,control]){
  assert.equal(make('Close',()=>{}).textContent,'Close')
 }
 assert.match(html,/#activityPanel \.netline button\{[^}]*height:44px;min-height:44px/)
-assert.match(html,/#activityPanel \.netline button\.reconnect-control\{[^}]*min-width:44px[^}]*min-height:44px/)
+assert.match(html,/card.append\(connectionBadge\(\)\)/)
 assert.match(source,/control\("Retry connection",\(\)=>this\.requestReconnect\(\)\)/)
 assert.match(html,/button\.minimise-control\{[^}]*min-width:44px[^}]*min-height:44px/)
 assert.match(html,/button\.minimise-control::before\{content:"";[^}]*background:currentColor/)
@@ -134,3 +125,15 @@ assert.match(html,/plain\('Minimise',\(\)=>d\.close\(\)\)/)
 assert.match(source,/control\("Minimise",\(\)=>this\.closeChat\(\)\)/)
 assert.match(source,/control\("Minimise",\(\)=>this\.toggleFollow\(false\)\)/)
 console.log('Custom accessible minimise icon on Penny, Chat and spectator view retains each original action.')
+
+
+// Spectators get the public property name and tab, never draft values.
+const activityStamp=Date.now(),time={toMillis:()=>activityStamp}
+const activity=Object.assign(Object.create(Session.prototype),{uid:'b',rev:4,actor:0,chain:[],confirmed:{players:[{name:'Alice'}, {name:'Charn'}],turn:0,phase:'roll'},r:{members:['a','b'],actor:'a',status:'playing',hint:'property',hintRev:4,hintAsset:1,hintTab:'Development',hintAt:time,hintContextAt:time},g:{state:{players:[{name:'Alice'}, {name:'Charn'}],turn:0,phase:'roll'},board:[{}, {price:100000,name:'Kaitaia section'}],propertyName:a=>a.name,requiredDecision:()=>false}})
+assert.equal(activity.describe(),'Alice is reviewing development options for Kaitaia section')
+activity.r.hintContextAt={toMillis:()=>activityStamp-1}
+assert.equal(activity.describe(),'Alice is reviewing a property')
+activity.r.hintAt={toMillis:()=>activityStamp-121000}
+assert.doesNotMatch(activity.describe(),/reviewing/)
+clearTimeout(activity.expiry)
+console.log('Property activity label, legacy fallback and expiry verified.')

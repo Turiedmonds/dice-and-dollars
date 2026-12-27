@@ -1,3 +1,6 @@
+## 0.66.49 · Live property activity and statistics
+The acting controller may publish a property id and allowlisted tab using the existing advisory activity write. Revision, matching server timestamps, actor permission and 120-second expiry guard the context; legacy clients publish generic hints. No financial drafts or bids. Stats and card panels read confirmed state independently of Follow. Card use confirmation derives from newly confirmed history entries, not speculative local actions. Existing saves without a statistics ledger can have partial coverage depending on the checkpoint. No new game protocol; deploy Hosting and Firestore rules together.
+
 ## 0.66.48 · Dashboard reconnect
 Reconnect uses the existing recovery/resume flow from a dedicated SVG control; the indicator reports session/browser state and no longer opens diagnostics. Menu still offers connection details. A retry action is available on the recovery screen. Guard writes, updating, transfer and animation; no new command, database rules or changes to protocol 066f3.
 

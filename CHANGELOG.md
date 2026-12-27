@@ -1,3 +1,9 @@
+## 0.66.49 · Game statistics, cards and dashboard
+- Connection indicator moves into the player information card; Reconnect is a labelled text button. Text controls are grouped before the bell icon.
+- Property navigation displays the selected property name. Browse-board observers can see the active player's public property name and selected tab, without draft amounts or private bids.
+- Permanent My cards and Stats shortcuts work for active and watching players. Cards include the existing explanations and expiry countdown. Consuming held development cards adds a public confirmed notice and history entry.
+- Game statistics track actual dice, rounds, Paydays, visitor payments, earnings, expenses, purchases, development, auctions, court outcomes and card events. Older saves/checkpoints without the ledger label partial coverage. No change to economic rules or dice. Same protocol 066f3, client 066f3-live5/cache 066f3-r5. Deploy Hosting and Firestore rules together.
+
 ## 0.66.48 · Minimise icon and dashboard reconnect
 - Penny, Chat and live spectator panels now use a consistent custom-drawn horizontal minus icon instead of the word Minimise. The 44-pixel button retains its tooltip, accessible name, keyboard focus, press feedback and original action. Close and decision buttons are unchanged.
 - Presentation only. Same protocol 066f3, client 066f3-live4/cache 066f3-r4. Hosting only if 0.66.45 rules already deployed.
