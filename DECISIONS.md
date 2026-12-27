@@ -1,3 +1,6 @@
+## 0.66.34 · Shares require a landing
+The first buyer does not open an unrestricted market. Any later visitor can buy remaining shares on an eligible landing, but browsing and pre-roll opportunities are not purchase permission. Keep competitive auctions as the existing landing-triggered exception; share sales and management are separate. Gate at the purchase quote, not just presentation. Version new games separately to protect old replay histories.
+
 ## 0.66.33 · Explain the actual investment options
 Show all promotion stages and actual training values rather than assuming all careers operate similarly. Show actual normal property income/costs and explain the distinct staffing models. Forecast optional hires with existing ventureTerms, including downside and expected average, never imply more employees guarantee higher profit. Keep information in expandable sections, with no changes to actions, financial balance or replay.
 

@@ -1,3 +1,6 @@
+## 0.66.34 · Landing-only share purchases
+New rooms use 066ee and derive rules34 from the immutable build at reconstruction. Keep all previous room builds, opening setup, action indices, share quantities and local checkpoint schema. New rooms still use compass-court and rules27 bundles. The purchase eligibility gate is deterministic; no additional random draws or Firestore requests. Firebase rules extend existing build allowlists to 066ee. Deploy Hosting and rules together.
+
 ## 0.66.33 · Presentation-only help
 New property, career and staff details use no replay buttons or form inputs and no network operations. Online blind auction also uses the property helper; sealed bid workflow and history remain unchanged. Protocol 066ed and checkpoint schema 066ed-live3 remain compatible; asset client revision 066ed-live6, cache 066ed-r6. No Firebase rule changes.
 

@@ -1,3 +1,9 @@
+## 0.66.34 · Land on a business to buy shares
+- New local and online games offer direct share purchases only on a fresh eligible landing, including businesses already partly owned by any player.
+- Remove general share purchases from Available opportunities; property browsing cannot buy shares outside a landing. Cash and loan purchases use the same rule.
+- Retain auctions after a landing, share sales, ownership, prices, bundle sizes and doubles rules. Older rooms and saved games keep their original rules to protect replay.
+- Protocol 066ee, client 066ee-live1, cache 066ee-r1. Deploy Hosting and Firestore rules together.
+
 ## 0.66.33 · Full career paths and property/business help
 - Show all three promotions for each of 20 careers: role, service requirement, training fee and duration, earliest completion, estimated salary and job income after costs. Show total training fees, current progression and the career business startup option.
 - Explain every purchasable property type and the difference between whole-property ownership, shares, a separate career business and contracts. Help appears in overview, read-only inspection, share/loan and auction screens.

@@ -1,3 +1,6 @@
+## 0.66.34
+Landing-only direct share purchases for new games; older games keep prior gameplay. Protocol 066ee, client 066ee-live1, service worker 066ee-r1. Deploy Hosting and Firestore rules together. Live deployment and physical-device checks pending.
+
 ## 0.66.33
 Complete career progression help, property type help and staffing forecasts with existing mechanics. Client 066ed-live6, service worker 066ed-r6. Hosting deployment and physical device visual checks pending.
 

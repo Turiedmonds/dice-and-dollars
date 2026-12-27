@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -200,7 +200,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -406,7 +406,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -527,6 +527,49 @@ for(const [build,length,unit] of [['066eb',10,1],['066ec',10,5],['066ec',20,2],[
  assert.equal(g.remainingShares(s,a),0)
 }
 console.log('Share size, partial ownership landing, multi-unit auctions, limits, sales and legacy rules passed.')
+
+// New games require a real landing offer for all direct share purchases.
+{
+ const {g,session,get}=client('LANDONLY',0,false,10,'066ee','laps')
+ const s=g.state,a=g.board[35],b=g.board[39],p=s.players[0],q=s.players[1]
+ assert(s.rules34);assert(s.rules27);assert.equal(s.shareUnit,5)
+ p.cash=q.cash=3000000;s.turn=0;s.phase='roll';s.doubles=0
+ const land=(player,asset,dice=[1,2])=>{
+  s.phase='roll';s.doubles=0;s.pending=null;player.pos=g.spaceAt(s,(g.trackIndex(s,asset.id)+60-dice[0]-dice[1])%60);g.roll(dice)
+ }
+ const before=structuredClone(s)
+ assert(!g.buyStake(s,p,a,1));assert(!g.buyStake(s,p,a,1,true));assert.deepEqual(s,before)
+ land(p,a);assert.equal(s.phase,'purchase');assert.equal(s.pending,a.id)
+ assert(!g.buyStake(s,p,b,1));assert(g.buyStake(s,p,a,2));assert.equal(g.ownership(s,a.id)[0],10)
+ s.phase='roll';s.doubles=0
+ // Standing on the square from last turn is not a fresh landing.
+ assert.equal(p.pos,a.id);assert(!g.buyStake(s,p,a,1));assert(!g.buyStake(s,p,a,1,true))
+ assert(!g.opportunities(p).some(o=>o.id.startsWith('shares')))
+ g.detail(a);const buttons=get('detail').querySelectorAll('button')
+ assert(buttons.filter(x=>/^Buy shares/.test(x.textContent)).length===2)
+ assert(buttons.filter(x=>/^Buy shares/.test(x.textContent)).every(x=>x.disabled))
+ assert(buttons.some(x=>x.textContent==='Sell shares'&&!x.disabled));get('detail').close()
+ s.turn=1;assert(!g.buyStake(s,q,a,1));assert(!g.opportunities(q).some(o=>o.id.startsWith('shares')))
+ land(q,a);assert.equal(s.pending,a.id);assert(g.shareQuote(s,q,a,1,true).allowed)
+ assert(g.buyStake(s,q,a,1,true));assert(q.loans.some(l=>l.asset===a.id&&l.balance>0));assert.equal(g.ownership(s,a.id)[1],5)
+ assert.equal(s.phase,'end');assert(!g.buyStake(s,q,a,1))
+ // Doubles setting remains authoritative.
+ s.settings.buyOnDoubles=false;land(q,a,[2,2]);assert.equal(s.phase,'roll');assert(!g.buyStake(s,q,a,1))
+ s.settings.buyOnDoubles=true;land(q,a,[2,2]);assert.equal(s.phase,'purchase')
+ assert(g.buyStake(s,q,a,1));assert.equal(s.phase,'roll');assert(!g.buyStake(s,q,a,1))
+ // Later landing can trigger the established auction process.
+ land(q,a);session.random=()=>0;g.startAuction('open');assert(s.auction)
+ const bidder=s.auction.bidder,prior=s.stakes[a.id][bidder]||0,lot=s.auction.units
+ assert(g.auctionAction(s.auction.reserve));assert(g.auctionAction(null));assert.equal(s.stakes[a.id][bidder],prior+lot)
+ s.turn=0;s.phase='roll';s.doubles=0;assert(g.sellStake(s,p,a,1))
+ land(p,a);assert(g.buyStake(s,p,a,g.remainingShares(s,a)));assert.equal(g.remainingShares(s,a),0)
+ land(q,a);assert.notEqual(s.phase,'purchase')
+ const saved=structuredClone(s);g.state=saved;assert(g.state.rules34)
+ // Local new-game setup uses the same rule without changing its saved-state format.
+ let n=0;g.prepareOpening(saved,()=>((n++%6)+.1)/6);assert(saved.rules34)
+}
+await game('LANDCPU1',2,true,5,'066ee','laps')
+console.log('Landing-only direct shares, existing shareholders, auctions, doubles and CPU replay passed.')
 
 // Court relocation preserves old rooms and requires nearly a full circuit to Payday.
 for(const build of ['066ec','066ed']){
