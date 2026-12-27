@@ -450,7 +450,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066ed-live5");
+    api=await import("./firebase-online.js?v=066ed-live6");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -494,7 +494,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ed-live5");
+          api = await import("./firebase-online.js?v=066ed-live6");
           requireValid(api.build === "066ed", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -1612,6 +1612,7 @@ class Session {
       ...(q.units?[el("p",this.g.auctionLabel(this.s,q))]:[]),
       el("p", p.name + " · Minimum " + money(min) + " · Cash " + money(p.cash)),
     );
+    if(this.g.propertyGuide)d.append(this.g.propertyGuide(board[q.id],this.s,p));
     const error = el("p");
     const send = async (amount) => {
       if (!this.allowed() || this.sealing) return;

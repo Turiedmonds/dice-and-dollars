@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerPay})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -111,7 +111,53 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
  const join=g.careerComparison(select,true);
  assert(flatten(join).join(' ').includes('The host chooses the rules'));
  assert(flatten(join).join(' ').includes('Starting salary: $85,000'));
- console.log('Career comparison: all 20 careers, real pay and risk, equal pay and host rules passed.');
+ // Every career has exactly three promotions, using the untouched training table.
+ for(let i=0;i<20;i++){
+  const stages=g.promotionStages(i);assert.equal(stages.length,3);
+  let prior=0;
+  for(const [j,r] of stages.entries()){
+   assert.equal(r.role,g.careerPaths[i][j]);
+   assert.equal(r.required,g.careerTraining[i][j]);
+   assert.equal(r.fee,g.careerTraining[i][j+3]);
+   assert.equal(r.duration,g.careerTraining[i][j+6]);
+   assert.equal(r.start,Math.max(prior,r.required));
+   assert.equal(r.completed,r.start+r.duration);
+   const pay=g.careerPay({career:i,careerLevel:j+1,laps:r.completed,serviceYears:r.completed},r.completed,{careerMode:true});
+   assert.equal(r.salary,pay.gross);assert.equal(r.net,pay.net);prior=r.completed;
+  }
+  const forecasts=g.staffForecast(i);assert.equal(forecasts.length,9);
+  forecasts.forEach((t,staff)=>{
+   const actual=g.ventureTerms({career:i,venture:{capital:t.capital,staff}});
+   assert.deepEqual({...actual,average:Math.round(actual.profit*(1-actual.risk)-actual.loss*actual.risk)},t);
+  });
+ }
+ const lawyer=g.promotionStages(3);
+ assert.deepEqual(lawyer.map(r=>r.completed),[6,11,16]);assert.deepEqual(lawyer.map(r=>r.salary),[109000,140000,180000]);
+ assert.deepEqual(lawyer.map(r=>r.fee),[14000,28000,55000]);
+ assert(flatten(helper).join(' ').includes('Law firm partner'));
+ assert(flatten(helper).join(' ').includes('All 3 promotions · $97,000'));
+ assert(flatten(helper).join(' ').includes('Legal practice'));
+ assert(!flatten(equal).join(' ').includes('Law firm partner'));
+ const forecast=g.staffForecast(3);
+ assert.equal(forecast[0].profit,12600);assert.equal(forecast[1].profit,24100);
+ assert.equal(forecast[0].loss,6300);assert.equal(forecast[1].loss,12800);
+ assert(forecast[8].average<forecast[1].average);
+ assert(flatten(g.staffGuide({career:3})).join(' ').includes('$6,500'));
+ const snapshot=structuredClone(g.state);
+ for(const a of g.board.filter(a=>a.price)){
+  const help=g.propertyGuide(a,g.state,g.state.players[0]),copy=flatten(help).join(' ');
+  assert(copy.includes('About this property and its costs'));
+  assert(copy.includes('Current income: '+g.money(g.assetIncome(g.state,a))));
+  assert(copy.includes('Running costs: '+g.money(g.assetCost(g.state,a))));
+  assert(!help.querySelectorAll('select,input').length);
+  assert(!help.querySelectorAll('button').length);
+ }
+ assert(flatten(g.propertyGuide(g.board[13],g.state)).join(' ').includes('do not hire staff simply by buying shares'));
+ assert(flatten(g.propertyGuide(g.board[5],g.state)).join(' ').includes('$55,000 in wages'));
+ assert(flatten(g.propertyGuide(g.board[1],g.state)).join(' ').includes('empty section normally earns no income'));
+ assert.deepEqual(g.state,snapshot);
+ console.log('All 60 promotions, staff forecasts for 20 careers, and all purchasable properties verified against live game calculations.');
+
 }
 async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  const create=()=>client(code,count,autoEnd,turns,build,mode)

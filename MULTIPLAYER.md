@@ -1,3 +1,6 @@
+## 0.66.33 · Presentation-only help
+New property, career and staff details use no replay buttons or form inputs and no network operations. Online blind auction also uses the property helper; sealed bid workflow and history remain unchanged. Protocol 066ed and checkpoint schema 066ed-live3 remain compatible; asset client revision 066ed-live6, cache 066ed-r6. No Firebase rule changes.
+
 ## 0.66.32 · Presentation update
 Existing 066ed rooms, local checkpoints (066ed-live3) and replay remain compatible. Asset client revision 066ed-live5 and cache 066ed-r5; no Firebase rule changes or additional database requests.
 

@@ -1,3 +1,6 @@
+## 0.66.33 · Explain the actual investment options
+Show all promotion stages and actual training values rather than assuming all careers operate similarly. Show actual normal property income/costs and explain the distinct staffing models. Forecast optional hires with existing ventureTerms, including downside and expected average, never imply more employees guarantee higher profit. Keep information in expandable sections, with no changes to actions, financial balance or replay.
+
 ## 0.66.32 · Accessible responsive help
 Use dark normal-size explanatory text, plain wording and responsive modal widths. Do not reduce text size to fit a wide table. On small containers use visible labels beside every career figure; restore columns when there is enough room. Keep simple confirmations compact. Don't change financial values or replay rules for a presentation fix.
 

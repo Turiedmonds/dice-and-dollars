@@ -1,3 +1,6 @@
+## 0.66.33
+Complete career progression help, property type help and staffing forecasts with existing mechanics. Client 066ed-live6, service worker 066ed-r6. Hosting deployment and physical device visual checks pending.
+
 ## 0.66.32
 Responsive dialog widths, readable help and mobile career comparison cards. No rules, save or multiplayer changes. Client 066ed-live5, service worker 066ed-r5. Hosting deployment and real device visual confirmation pending.
 

@@ -1,3 +1,9 @@
+## 0.66.33 · Full career paths and property/business help
+- Show all three promotions for each of 20 careers: role, service requirement, training fee and duration, earliest completion, estimated salary and job income after costs. Show total training fees, current progression and the career business startup option.
+- Explain every purchasable property type and the difference between whole-property ownership, shares, a separate career business and contracts. Help appears in overview, read-only inspection, share/loan and auction screens.
+- Compare the actual good year, loss year, risk, wages and average result for 0 to 8 career-business staff; preview the next hire before spending. Explain contract employee costs separately.
+- Presentation only; unchanged financial mechanics, replay protocol 066ed and checkpoint schema. Client 066ed-live6, cache 066ed-r6.
+
 ## 0.66.32 · Readable, responsive pop-ups
 - Increase modal width as screen space allows; the online career comparison can use up to 1040 CSS pixels. Narrow comparisons become labelled cards with no fixed table minimum width.
 - Use dark, full-size helper text in pop-ups/local setup. Explain starting pay, money left at Payday, lost-pay chance and amount, and training start, fee and duration in plain language.

@@ -1,3 +1,6 @@
+## 0.66.33 · Promotion and staffing help
+Each career has three training stages. You must meet the service requirement, complete the previous training and afford the fee. Training takes the stated number of Paydays; higher pay starts at completion. The guide shows the earliest possible finish assuming no delays. A career business is separate from the normal property income and begins without staff. Each hire costs $5,000 today; each staff member adds $6,500 to the annual cost, increases earning capacity with diminishing returns and increases the chance and size of a loss. Eight staff maximum. Profitable-year and loss-year estimates already include wages. Business contracts are separate and cost $55,000 wages plus $5,000 other staff costs per employee per Payday, plus other contract costs. Buying shares or property itself does not require separately hiring staff. No rules changed.
+
 ## 0.66.32 · Career help
 Career comparison explains the money left from employment after tax, living and work costs; investments and unexpected events are separate. The first promotion requires starting training after the stated service years, paying the fee and completing the stated training years. A career may lose pay at Payday; the helper shows the starting chance and loss amount. Actual amounts may change during the game. No gameplay changes in this release.
 
