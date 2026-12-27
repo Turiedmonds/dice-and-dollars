@@ -1,3 +1,6 @@
+## 0.66.45 · Accommodation UI and auction versioning
+The initial accommodation and guest-fit-out opportunities are UI-only; use the existing Session.browseProperty and Management/Development paths. The original rental select values and recorded action/field order remain. Show accommodation success only after a live confirmed own receipt by comparing prior and new rental records. Dots and ownership text are presentation only. New rooms 066f3 enable rules45 and seeded auction trigger/round/decliner history. Persisted state and replay derive these from actions, not extra network calls. Retain 066f2 and older rules/replay behavior; old clients cannot join 066f3. New protocol allowlists cover room creation/join/start, host actions, device and seat takeover. Deploy Hosting and Firestore rules together.
+
 ## 0.66.44 · Keyboard controls
 Bindings and enabled flags remain per browser in localStorage; no network preference sync. Roll/end dispatch the unchanged canonical controls through Session.tap only on a permitted human turn with the matching phase and no required decision. Penny/chat and read-only spectator finances/properties use the existing UI permission paths. The out-of-root settings UI introduces no action or field indices. Same protocol 066f2, room/checkpoint compatibility. Hosting only.
 

@@ -1,3 +1,6 @@
+## 0.66.45
+Accommodation first-choice and guest-fit-out opportunities, clearer options/confirmation and Penny property-specific comparisons, real ownership dots and majority outline. New-build auction chance and round/decliner limits; older games keep original auction rules but receive presentation updates. Protocol 066f3, client 066f3-live1, cache 066f3-r1. Hosting and Firestore rules deploy together. All 17 Node suites and Hosting preparation passed; physical device and live rules checks pending. See TESTING.md.
+
 ## 0.66.44
 Custom device-local keyboard shortcuts with per-action assignment, conflict checks, master switch, individual Off and reset. Roll, End turn, Penny, Chat, finances and properties. All 16 Node suites and Hosting preparation passed; physical keyboard/browser testing is still pending. Protocol 066f2, client 066f2-live5/cache 066f2-r5. Hosting only.
 

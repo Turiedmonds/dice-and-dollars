@@ -1,3 +1,8 @@
+## 0.66.45 · Accommodation and auctions
+Independent rental owners can choose long-term rental (regular Payday income, no visitor charge), holiday accommodation (lower regular income, possible extra payments from visiting players), or mixed accommodation (split available units). Holiday stays require a suitable standard. The first actual change is free, later changes cost 2% of property value. All-holiday choices commit for two Paydays, other choices for three. Choose before rolling after the commitment expires. Eligible first choices, guest preparation and unlocked changes appear in My opportunities; they are optional.
+
+For games started in 0.66.45 or later, the first decline never auctions. Each later eligible decline has a 25% trigger chance; the auction needs at least two bidders able to afford the selected reserve. An auction can actually start at most once per property per round (all active players have completed one additional turn). Each player can participate in an auction triggered by their own decline once per property during the game. Normal open bidding and blind bidding rules apply; auctions triggered by other players remain open to eligible bidders. Older saved games keep their previous auction rules.
+
 ## Event cards (0.66.42)
 The implemented game has 60 event cards: 20 Life Events, 20 Government Events and 20 Opportunities. Each deck shuffles separately when first drawn and recycles when exhausted. Ineligible cards are skipped, and currently held cards are excluded even when the deck reshuffles. An existing saved online game preserves the same deterministic draw sequence for every player. The older proposed deck sizes later in this document are design notes, not current counts.
 

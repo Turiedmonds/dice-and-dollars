@@ -1,3 +1,6 @@
+## 0.66.45 · Accommodation clarity and auction fairness
+Expose the first meaningful accommodation choice and affordable guest preparation without forcing a change, and keep unlocked existing choices visible. Avoid listing every optional minor renovation individually. Compare real game terms, show explicit success once confirmed, and keep Penny advisory. Display every shareholder with a dot and mark actual control, not the original recorded owner. At Turi's direction, new games have a 25% auction trigger after the first decline, maximum one auction per property per round, and each eligible decliner has one entry to an auction triggered by their own decline per property per game (normal bidding thereafter). Players may bid when another player triggers an auction; the cap is for exploiting one's own decline. Preserve old rooms' rules with protocol 066f3 isolation.
+
 ## 0.66.44 · Reassignable keyboard controls
 Use Spacebar for roll, E for end, P for Penny, C for Chat, F for finances and M for properties. Keep each binding optional and device-local. Do not bind purchase, loan, bid or decline by default: those choices require deliberate selection. Keep reserved navigation keys and ordinary focused control activation intact. Reuse canonical controls rather than invoke game mutations or RNG directly; no extra replay fields.
 

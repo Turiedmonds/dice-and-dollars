@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:['066f1','066f2'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2','066f3'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -224,7 +224,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -430,7 +430,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -765,6 +765,7 @@ await game('TAKECPU1',2,true,5,'066f1','laps')
 }
 
 await game('PENNY040',2,true,5,'066f2','laps')
+await game('AUCTION45',2,false,5,'066f3','rounds')
 
 {
  const {g}=client('PENNYQA1',0,false,20,'066f2','laps')
@@ -800,4 +801,87 @@ await game('PENNY040',2,true,5,'066f2','laps')
  }
  state.minorImprovements[land.id]=[['Fencing']];assert.match(g.propertyArtDescription(state,land),/Fencing/)
  console.log('Penny decision intents, follow-up context, access modes, privacy, affordability, objective skip and artwork progression passed.')
+}
+
+// The accommodation UI reuses the legacy select and canonical confirmation;
+// its first-time opportunities are presentation-only even in old rooms.
+{
+ const {g,session,get,buttons,fields}=client('RENTAL45',0,false,20,'066f2','rounds')
+ const s=g.state,p=s.players[0],home=g.board.find(a=>a.type==='home'&&/rental/i.test(a.name)),section=g.board.find(a=>a.type==='land')
+ assert(home&&section)
+ s.turn=0;s.phase='roll';s.doubles=0;p.cash=1000000;p.laps=0;p.assets=[home.id];s.owners[home.id]=0
+ assert(g.accommodationOpportunities(p).some(o=>o.id==='rental-ready-'+home.id))
+ s.minorImprovements={[home.id]:[g.accommodationUpgrades[0]]}
+ const extra=g.accommodationOpportunities(p).find(o=>o.asset===home.id);assert(extra?.id.startsWith('rental-first'))
+ assert(!g.opportunities(p).some(o=>o.id.startsWith('rental')),'legacy action list stays unchanged')
+ session.replaying=false
+ g.opportunityPanel()
+ const firstRow=get('detail').querySelectorAll('button').find(b=>b.textContent.includes('Choose accommodation type'))
+ assert(firstRow&&!firstRow.gameAction,'initial choice is presentation only')
+ assert(!buttons().includes(firstRow));get('detail').close()
+ let browsed;session.allowed=()=>true;session.browseProperty=async(id,tab)=>{browsed=[id,tab]}
+ await g.openAccommodationOpportunity(extra,p);assert.deepEqual(browsed,[home.id,'Management'])
+ session.replaying=true
+ const before=structuredClone(s)
+ session.preview=true;g.detail(home,'Management');session.preview=false
+ const select=fields().find(f=>f.tagName==='SELECT'&&f.children.some(o=>/Holiday accommodation/.test(o.textContent)))
+ const confirm=buttons().find(b=>b.textContent==='Confirm rental choice')
+ assert(select&&confirm);assert(confirm.disabled,'unchanged choice is disabled on the live UI')
+ const capacity=g.rentalCapacity(s,home),long=g.rentalTerms(s,home,0),holiday=g.rentalTerms(s,home,1)
+ assert.equal(long.income,g.assetIncome(s,home));assert(holiday.income<long.income);assert(holiday.visitor>0);assert.equal(holiday.fee,0)
+ select.value=capacity;select.onchange();assert.equal(confirm.disabled,false)
+ confirm.gameAction();assert.equal(s.rentals[home.id].mode,'holiday');assert.equal(s.rentals[home.id].until,2);assert.equal(p.cash,before.players[0].cash)
+ assert.match(g.rentalConfirmation(before,s,0),/Accommodation updated successfully/);assert.equal(g.rentalConfirmation(s,s,0),null)
+ assert.equal(g.rentalConfirmation(before,s,1),null)
+ assert.match(g.rentalCurrentText(s,p,home),/2 more Paydays/)
+ assert(!g.opportunities(p).some(o=>o.id.startsWith('rental')),'locked choices cannot appear as actionable')
+ p.laps=2;assert(g.opportunities(p).some(o=>o.id.startsWith('rental')))
+ const fee=Math.round(g.assetValue(s,home)*.02),cash=p.cash
+ session.preview=true;g.detail(home,'Management');session.preview=false
+ const sel2=fields().find(f=>f.tagName==='SELECT'&&f.children.some(o=>/Holiday accommodation/.test(o.textContent)))
+ const confirm2=buttons().find(b=>b.textContent==='Confirm rental choice');assert(confirm2.disabled)
+ sel2.value=0;sel2.onchange();assert(!confirm2.disabled);confirm2.gameAction()
+ assert.equal(s.rentals[home.id].mode,'long');assert.equal(s.rentals[home.id].until,5);assert.equal(p.cash,cash-fee)
+ const quoteBefore=JSON.stringify(s),context={}
+ const answer=g.assistantAnswer('Compare accommodation types at '+g.propertyName(home),s,0,context)
+ assert.match(answer,/Long-term rental/);assert.match(answer,/Holiday accommodation/);assert.match(answer,/Change fee/);assert.match(answer,/Wait 3 more Payday/);assert.equal(JSON.stringify(s),quoteBefore)
+ assert.match(g.assistantAnswer('What about the commitment?',s,0,context),/commitment/i)
+ const rules=g.assistantAnswer('What is holiday accommodation?',s,0,{},'rules')
+ assert.match(rules,/Rules only/);assert(!rules.includes(g.propertyName(home)))
+ p.assets.push(section.id);s.owners[section.id]=0;p.laps=5
+ assert(!g.accommodationOpportunities(p).some(o=>o.asset===section.id))
+ s.upgrades={[section.id]:2};assert(g.accommodationOpportunities(p).some(o=>o.asset===section.id&&o.id.startsWith('rental-first')))
+ // A later shareholder can control a business without altering the original owner index.
+ const a=g.board[5];s.shareUnit=1;s.owners[a.id]=0;s.stakes={[a.id]:{0:10,1:60}};p.assets.push(a.id);s.players[1].assets.push(a.id)
+ const holdings=g.ownershipEntries(s,a.id);assert.deepEqual(holdings,[{seat:1,percent:60},{seat:0,percent:10}])
+ assert.equal(g.ownershipMarker(s,a).children.length,2);assert.match(g.ownershipMarker(s,a).children[0].className,/majority/)
+ assert(!g.ownershipMarker(s,a).children[1].className.includes('majority'))
+ assert.match(g.ownershipSummary(s,a),/60% \(control\)/);assert.match(g.ownershipSummary(s,a),/30% available/)
+ s.stakes[a.id]={0:40,1:40};assert(g.ownershipMarker(s,a).children.every(dot=>!dot.className.includes('majority')))
+ assert.match(g.ownershipSummary(s,a),/No controlling shareholder/)
+ s.stakes[a.id]={0:20};assert.equal(g.ownershipMarker(s,a).children.length,1)
+ assert.equal(s.owners[a.id],0,'rendering holdings never mutates ownership')
+ console.log('Accommodation eligibility, free and paid changes, confirmation, Penny, and real shareholder markers passed.')
+}
+// Verify the unchanged canonical tile → Management → existing select → Confirm
+// path, including an old harmless no-change click. No additional recorded fields.
+{
+ const {g,session,get,buttons,fields,value}=client('RENTREPL',0,false,20,'066f2','rounds')
+ Object.defineProperty(Element.prototype,'options',{configurable:true,get(){return this.children.map(x=>({value:String(x.value),disabled:x.disabled}))}})
+ Element.prototype.dispatchEvent=function(e){this['on'+e.type]?.(e)}
+ const a=g.board.find(x=>x.type==='home'&&/rental/i.test(x.name)),s=g.state,p=s.players[0]
+ s.turn=0;s.phase='roll';s.doubles=0;p.cash=1000000;p.assets=[a.id];s.owners[a.id]=0;s.minorImprovements={[a.id]:[g.accommodationUpgrades[0]]}
+ g.render()
+ const initial=structuredClone(s),path=[]
+ const record=(b,invoke=true)=>{assert(b&&!b.disabled);path.push([buttons().indexOf(b),fields().map(value)]);if(invoke)assert.equal(session.invoke(b),undefined)}
+ record(buttons().find(b=>b.dataset.space===a.id))
+ record(buttons().find(b=>b.textContent==='Management'))
+ const confirm=buttons().find(b=>b.textContent==='Confirm rental choice')
+ record(confirm) // legacy no-op is valid within an old recorded sequence
+ const select=fields().find(f=>f.tagName==='SELECT'&&f.children.some(o=>/Holiday accommodation/.test(o.textContent)))
+ select.value=String(g.rentalCapacity(s,a));record(confirm,false)
+ get('detail').close();g.state=structuredClone(initial);g.render()
+ const result=await session.execute(path)
+ assert.equal(result.actor,0);assert.equal(g.state.rentals[a.id].mode,'holiday');assert.equal(g.state.players[0].cash,p.cash)
+ console.log('Legacy rental replay, including a no-change confirmation step, passed.')
 }

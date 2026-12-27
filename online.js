@@ -314,7 +314,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2"].includes(r.build)||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2","066f3"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -380,7 +380,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -461,7 +461,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f2-live5");
+    api=await import("./firebase-online.js?v=066f3-live1");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -484,7 +484,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f2-live5");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f3-live1");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -529,8 +529,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f2-live5");
-          requireValid(api.build === "066f2", "Update the app.");
+          api = await import("./firebase-online.js?v=066f3-live1");
+          requireValid(api.build === "066f3", "Update the app.");
           device = await api.identity();
           uid=device;
           if (closed) return;
@@ -1122,7 +1122,7 @@ class Session {
     document.body.classList.remove("recovering-game");
   }
   canManageSeats(){
-    return ['066f1','066f2'].includes(this.r?.build)&&this.uid===this.r.host&&this.allowed()&&!this.chain.length&&!this.path.length&&!this.g.requiredDecision()&&this.g.seatChangeSafe(this.confirmed||this.s);
+    return ['066f1','066f2','066f3'].includes(this.r?.build)&&this.uid===this.r.host&&this.allowed()&&!this.chain.length&&!this.path.length&&!this.g.requiredDecision()&&this.g.seatChangeSafe(this.confirmed||this.s);
   }
   manageSeats(){
     if(!this.canManageSeats()){this.showNotice("Manage players on the host’s turn before rolling, with no pending actions.",true);return}
@@ -1464,6 +1464,7 @@ class Session {
     this.confirmedRev=this.rev;
     this.saveCheckpoint();
     if(changed)this.notice?.remove();
+    const priorConfirmed=this.confirmed;
     this.confirmed = structuredClone(this.s);
     try {
       const lead = this.s.players[this.cpuTail()?this.s.turn:this.actor];
@@ -1484,6 +1485,7 @@ class Session {
     if(this.latestSeen>this.rev)return;
     this.endRecovery();
     this.display();
+    if(changed&&live&&r.last.by===this.uid){const message=this.g.rentalConfirmation?.(priorConfirmed,this.confirmed,this.r.members.indexOf(this.uid));if(message)this.showNotice(message)}
     this.startChatListener();
     this.alertOnHandoff(live);
     this.receiveNudge();
@@ -1574,7 +1576,7 @@ class Session {
     this.resetSeed();
     if(cmd?.seatChange){
       const c=cmd.seatChange,seat=this.r.members[c.index],p=this.s.players[c.index];
-      requireValid(['066f1','066f2'].includes(this.r.build)&&this.r.members[this.actor]===this.r.host&&seat!==this.r.host&&Object.keys(cmd).length===1&&Object.keys(c).length===3&&typeof c.cpu==="boolean"&&this.g.seatChangeSafe(this.s)&&!this.chain.length&&p);
+      requireValid(['066f1','066f2','066f3'].includes(this.r.build)&&this.r.members[this.actor]===this.r.host&&seat!==this.r.host&&Object.keys(cmd).length===1&&Object.keys(c).length===3&&typeof c.cpu==="boolean"&&this.g.seatChangeSafe(this.s)&&!this.chain.length&&p);
       if(c.profile!==null){
         requireValid(!c.cpu&&p.cpu&&/^CPU[0-3]$/.test(seat)&&!p.claimedHuman&&Object.keys(c.profile).length===3);
       }else requireValid(!/^CPU[0-3]$/.test(seat)||p.claimedHuman);
@@ -1602,7 +1604,7 @@ class Session {
   // Replay the entire automatic sequence within the originating revision.
   // No extra client writes, clocks or random seeds. Stop at every human bid.
   async afterComputers(result,live) {
-    if (!result || result.pending || !(['066f1','066f2'].includes(this.r.build)?this.s.players.some(p=>p.cpu):this.r.settings.cpuCount)) return result;
+    if (!result || result.pending || !(['066f1','066f2','066f3'].includes(this.r.build)?this.s.players.some(p=>p.cpu):this.r.settings.cpuCount)) return result;
     const {chooseCpuAction}=await import("./cpu-player.mjs?v=1");
     let steps=0;
     while (!this.s.gameOver && this.s.players[result.actor]?.cpu) {
