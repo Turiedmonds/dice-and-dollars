@@ -1,3 +1,6 @@
+## 0.66.37
+Responsive career card spacing and wider local setup. No gameplay changes. Protocol 066f0, client 066f0-live2, cache 066f0-r2. All 13 Node suites and hosting preparation passed; rendered viewport checks and deployment pending.
+
 ## 0.66.36
 Career setup and gameplay guidance categorised; all promotion costs, waiting times and pay increases exposed. New rooms have differentiated career focuses. Protocol 066f0, client 066f0-live1, cache 066f0-r1. All 13 Node suites and hosting preparation passed; device, live balance and deployment checks pending.
 

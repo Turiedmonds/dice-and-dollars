@@ -450,7 +450,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f0-live1");
+    api=await import("./firebase-online.js?v=066f0-live2");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -494,7 +494,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f0-live1");
+          api = await import("./firebase-online.js?v=066f0-live2");
           requireValid(api.build === "066f0", "Update the app.");
           device = await api.identity();
           uid=device;

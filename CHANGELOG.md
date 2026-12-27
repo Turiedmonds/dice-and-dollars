@@ -1,3 +1,8 @@
+## 0.66.37 · Responsive career card spacing
+- Restored 12–20 CSS px of padding on all sides of career sections, with consistent card spacing and dark readable text.
+- Player setup can grow to 1040 CSS px on wider screens. Compact outer spacing on phones preserves reading width; career tables adapt to actual container width.
+- No gameplay or save changes. Protocol 066f0, client 066f0-live2, cache 066f0-r2.
+
 ## 0.66.36 · Clear career choices
 - Grouped career information by salary, actual cash left, promotions, lost pay and business options in local setup, online help and in-game career selection.
 - All 60 promotions show requirements, training cost, duration, estimated salary and the increase in pay and cash left.

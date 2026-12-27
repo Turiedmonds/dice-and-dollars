@@ -59,3 +59,13 @@ assert.match(html,/\.career-comparison tbody tr\{display:grid;grid-template-colu
 assert.match(html,/@container \(min-width:720px\)\{\s*\.career-comparison table\{display:table\}/);
 assert.match(html,/dialog small,dialog \.field-label[^{}]+\{font-size:1rem;color:var\(--ink\)/);
 assert(!html.includes('min-width:390px'),'No fixed minimum width on career comparison');
+
+
+// Career cards must retain real horizontal padding, even on narrow screens.
+// The old padding:10px 0 overrode the generic section's side padding.
+assert.match(html,/\.career-section\{[^{}]*padding:clamp\(12px,2vw,20px\)[^{}]*min-width:0;max-width:100%/);
+assert.match(html,/\.career-overview\{display:grid;grid-template-columns:minmax\(0,1fr\);gap:clamp\(10px,1.5vw,16px\)/);
+assert.match(html,/#setup:has\(#playersetup:not\(\[hidden\]\)\)\{width:100%;max-width:1040px\}/);
+assert.match(html,/@container \(max-width:360px\)\{\.career-comparison tbody tr\{grid-template-columns:1fr\}/);
+assert.match(html,/\.career-overview \.info-details summary,\.career-comparison \.info-details summary\{min-height:44px/);
+console.log('Career card padding, flexible setup width and narrow-container layout contracts passed.');

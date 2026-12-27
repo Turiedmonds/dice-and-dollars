@@ -1,3 +1,6 @@
+## 0.66.37 verification
+All 13 Node test suites passed, zero failures (21.3 seconds), including career card CSS spacing and narrow-container layout contracts, and existing game/replay tests. Hosting preparation and git diff whitespace check passed. Extended tests/responsive-dialogs.py to inspect expanded local and online career help across nine viewport sizes, including 320 px phone and 1024×1366 iPad portrait/rotation. Tests check side padding, text size and overflow. Browser run attempted but Chromium executable was missing, so rendered-device verification is pending.
+
 ## 0.66.36 verification
 All 13 Node test suites passed, zero failures (24.5 seconds); hosting preparation and git diff whitespace check passed. Added coverage of all 20 local career summaries, 60 focus calculations and 60 promotion pay increases, equal-pay mode, legacy room calculations, state non-mutation and no new replay inputs/buttons, new local rules flag and two-client human/CPU replay with a full cold replay through five laps (226 writes). Existing tests remained passing. Browser responsiveness test attempted but Chromium executable is missing; physical device checks and long-form balance testing remain pending. Firebase CLI/emulator not available.
 
