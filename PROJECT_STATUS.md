@@ -1,3 +1,6 @@
+## 0.66.28
+Property switcher and Court/Council corner swap, tested in 11 automated suites. New games use protocol 066ed; prior games keep their rules and routes. Deploy Hosting and Firestore rules together. Live deployment and device verification pending.
+
 ## 0.66.27 · Business share accessibility
 New-game ownership sizing, remaining-share landing offers, accessible pre-roll purchases and multi-bundle auctions. Return/payback balancing deferred. Hosting and Firestore deployment and real-device play testing pending.
 

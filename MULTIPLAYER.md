@@ -1,3 +1,6 @@
+## 0.66.28 compatibility
+Build 066ed uses the swapped Court/Council corners from initial game setup. Build 066ec and earlier retain their original routes. Asset IDs and existing replay command format remain stable. The editable property navigator reconstructs the ordinary board tile and selected tab actions; previous/next and chooser controls themselves are not replay commands. Other players may browse their holdings independently in the read-only reader. All prior room admission, opening setup and share-bundle rules remain supported.
+
 ## 0.66.27 · Business share offers
 Build 066ec adds rules27 and deterministic shareUnit from the original room settings. Existing numerical share stakes are counts of bundles. The auction stores units and listedPrice, including for sealed bid/reveal and CPU decisions; bidder eligibility and lot size depend only on confirmed game state. Earlier builds retain single-share purchases and prior landing behaviour. Deploy Hosting and Firestore rules together. No new room fields, security policy or polling.
 

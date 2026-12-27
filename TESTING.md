@@ -1,3 +1,6 @@
+## 0.66.28 verification
+11 Node test suites passed (0 failures, about 15 seconds). Route tests cover all 60 positions and 2–12 space rolls with adjacent tiles and stable IDs, both compass layouts and prior routes. Mixed replay tests cover Court relocation after three doubles, normal release without Payday, summons at the correct corner, new 066ed human/CPU fixed-lap replay and recovery, navigating forward/back and via selector on Development, unchanged holdings/cash, replaying the chosen property path, and read-only inspection. Hosting preparation passed. Physical-device layout, actual Firebase deployment and live room tests remain to be verified.
+
 ## 0.66.27 · Business shares
 All 11 Node test suites passed (zero failures, approximately 14 seconds). Tests exercise 5/2/1% bundle sizes, unchanged per-bundle return, shared purchases after landing, previous protocol landing behaviour, open and blind auctions of outstanding shares, 100% cap, majority and sale, previous room access, and two-client deterministic replay/recovery for new 066ec fixed-lap and fixed-turn games. Hosting preparation passed. Physical devices and actual Firebase deployment remain to be verified. Payback/return balancing is deliberately deferred.
 

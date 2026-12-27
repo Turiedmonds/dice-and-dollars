@@ -282,7 +282,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>!["066ea","066eb","066ec"].includes(r.build)||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb","066ec","066ed"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -347,7 +347,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea','066eb','066ec'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -434,8 +434,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066ec-live1");
-          requireValid(api.build === "066ec", "Update the app.");
+          api = await import("./firebase-online.js?v=066ed-live1");
+          requireValid(api.build === "066ed", "Update the app.");
           uid = await api.identity();
           if (closed) return;
           if (mode === "host") code = await api.create(profile, {...g.readPrefs(),cpuCount});
@@ -1263,6 +1263,27 @@ class Session {
     if (this.to !== null) return { actor: this.to, pending: true };
     if (this.didRender || (this.chain.length && modal && !detail().open))
       return { actor: this.s.auction?.bidder ?? this.s.turn };
+  }
+  async browseProperty(id,tab="Overview") {
+    // Do not interrupt a pending approval, auction, or compulsory decision.
+    const canBrowse=()=>this.allowed()&&!this.chain.length&&!this.g.requiredDecision()&&
+      (this.s.phase==="roll"||(this.s.phase==="end"&&!this.s.settings.autoEnd))&&
+      this.s.players[this.s.turn].assets.includes(id);
+    if(!canBrowse())return this.g.inspect("Property",id);
+    const revision=this.rev;
+    try {
+      // Discard unsent presentation choices and use the canonical, existing
+      // board-tile/tab sequence. Older clients can replay the same command.
+      await this.restore();
+      if(this.rev!==revision||!canBrowse())return this.g.inspect("Property",id);
+      const tile=buttons().find(b=>String(b.dataset.space)===String(id));
+      requireValid(tile,"Property is no longer available.");
+      await this.tap(tile);
+      if(tab!=="Overview"&&this.rev===revision&&this.allowed()&&detail().open){
+        const t=buttons().find(b=>b.textContent===tab);
+        if(t)await this.tap(t);
+      }
+    } catch(e) { this.fail(e); }
   }
   async tap(b) {
     if (!this.allowed()) {

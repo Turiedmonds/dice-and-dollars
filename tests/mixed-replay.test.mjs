@@ -57,14 +57,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator})')
  const {Session,buttons,fields,value}=run(online+';return {Session,buttons,fields,value}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
  const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -89,7 +89,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
    session.invoke(b)
   }
  }
- return {session,g,get,move,motion,toggle:()=>get('watchCpu').onclick()}
+ return {session,g,get,move,motion,buttons,fields,value,toggle:()=>get('watchCpu').onclick()}
 }
 async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  const create=()=>client(code,count,autoEnd,turns,build,mode)
@@ -132,7 +132,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 await game('ABCDEF23',4,false,10,'066e4')
@@ -160,7 +160,7 @@ for(let count=1;count<=4;count++)await game('GAME000'+(count-1),count,count%2===
  let queued,save
  const store={getItem:k=>k==='dice-dollars-066e1'?save:null,setItem:(k,v)=>{if(k==='dice-dollars-066e1')save=v}}
  const script=source.replace("await import('./cpu-player.mjs?v=1')","{chooseCpuAction:policy}").replace("const wait=ms=>new Promise(r=>setTimeout(r,ms))","const wait=async ms=>{}")
- const g=Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy','setTimeout','clearTimeout',script+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake})')(doc,new Element(),store,storage,{},Observer,Observer,chooseCpuAction,fn=>queued=fn,()=>queued=null)
+ const g=Function('document','window','localStorage','sessionStorage','navigator','ResizeObserver','MutationObserver','policy','setTimeout','clearTimeout',script+';return Object.assign(onlineAPI,{shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator})')(doc,new Element(),store,storage,{},Observer,Observer,chooseCpuAction,fn=>queued=fn,()=>queued=null)
  const make=()=>g.start({members:['a'],profiles:{a:{name:'A',colour:0,career:0}},settings:{cpuCount:1,autoEnd:false,animations:false}})
  make()
  g.state.turn=1
@@ -306,7 +306,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -427,3 +427,44 @@ for(const [build,length,unit] of [['066eb',10,1],['066ec',10,5],['066ec',20,2],[
  assert.equal(g.remainingShares(s,a),0)
 }
 console.log('Share size, partial ownership landing, multi-unit auctions, limits, sales and legacy rules passed.')
+
+// Court relocation preserves old rooms and requires nearly a full circuit to Payday.
+for(const build of ['066ec','066ed']){
+ const {g,session}=client('COURT028',0,false,20,build,'laps')
+ const s=g.state,p=s.players[0];s.turn=0;s.phase='roll';p.pos=g.spaceAt(s,5);p.laps=3;s.doubles=2
+ const cash=p.cash;g.roll([2,2])
+ assert.equal(p.pos,45);assert.equal(p.laps,3);assert.equal(p.cash,cash)
+ assert.equal(g.trackIndex(s,45),build==='066ed'?15:45)
+ assert.equal(g.trackIndex(s,15),build==='066ed'?45:15)
+ // Release without collecting a second Payday. Largest possible roll cannot reach it.
+ delete p.prison;s.phase='roll';s.doubles=0;g.roll([6,6]);assert.equal(p.laps,3)
+ // A summons halts at the actual Court corner, not the old location.
+ s.phase='roll';s.doubles=0;s.hearing=null;p.summons=true;p.pos=g.spaceAt(s,g.trackIndex(s,45)-2)
+ g.roll([1,2]);assert.equal(p.pos,45);assert(p.courtTrial);assert.equal(p.laps,3)
+}
+await game('COURTNEW',1,true,5,'066ed','laps')
+
+// The switcher uses only the existing replay actions, and preserves Development.
+{
+ const {g,session,get,buttons,fields,value}=client('NAVPROP1',0,false,20,'066ed','laps')
+ session.uid='A';session.allowed=()=>true;session.hint=()=>{};session.display=()=>{};session.fail=e=>{throw e}
+ const s=g.state,p=s.players[0];s.turn=0;s.phase='roll';p.assets=[1,16,19];p.cash=500000;s.owners={1:0,16:0,19:0}
+ session.base=structuredClone(s);session.confirmed=structuredClone(s);g.render()
+ const d=get('detail'),title=()=>d.children.find(x=>x.tagName==='H2').textContent
+ const bar=()=>d.children.find(x=>x.className==='property-navigator')
+ await session.browseProperty(1,'Development')
+ assert.equal(title(),g.propertyName(g.board[1]));assert.equal(session.path.length,2)
+ assert(buttons().some(b=>b.textContent==='Install upgrade'))
+ await bar().children[2].onclick();assert.equal(title(),g.propertyName(g.board[16]));assert.equal(session.path.length,2)
+ await bar().children[0].onclick();assert.equal(title(),g.propertyName(g.board[1]))
+ await bar().children[1].children[1].children[2].onclick();assert.equal(title(),g.propertyName(g.board[19]));assert.equal(session.path.length,2)
+ const path=structuredClone(session.path);await session.restore();await session.execute(path)
+ assert.equal(title(),g.propertyName(g.board[19]));assert.deepEqual(g.state.players,session.base.players)
+ const upgrade=buttons().find(b=>b.textContent==='Install upgrade'&&!b.disabled)
+ assert(upgrade);session.invoke(upgrade)
+ assert(d.children.some(x=>x.textContent.includes(g.propertyName(g.board[19]))))
+ d.close();session.path=[];g.inspect('Property',1)
+ const reader=get('reader'),rbar=reader.children.find(x=>x.className==='property-navigator')
+ rbar.children[2].onclick();assert.equal(reader.children.find(x=>x.tagName==='H2').textContent,g.propertyName(g.board[16]));assert.equal(session.path.length,0)
+}
+console.log('Court corner, summons, deterministic replay and property browsing passed.')

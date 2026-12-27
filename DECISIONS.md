@@ -1,3 +1,8 @@
+## 0.66.28 · Property inspection and Court
+- Keep property selection separate from spending decisions; allow direct selection or previous/next without closing the property window. Preserve the selected tab on an active turn.
+- Swap Court and Council Office in new games to remove the extra-short trip from a court penalty to Payday; do not change previously recorded routes.
+- Continue to defer investment payback and career balance changes.
+
 ## 0.66.27 · Share accessibility before return rebalancing
 Scale the total business size by changing ownership per bundle rather than artificially inflating its income or discounting every purchase. Keep base returns intact for now; review payback periods and risk separately. Choose 5/2/1% for short/medium/long fixed games (eight turns approximates one lap); no change to career or regional progression in this release. Shared ownership offers remain visible when landing, and auction lots add to rather than overwrite the share register. Gate all new gameplay with protocol 066ec / rules27.
 

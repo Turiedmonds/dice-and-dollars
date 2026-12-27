@@ -1,3 +1,8 @@
+## 0.66.28 · Property browsing and Court location
+- Switch between owned properties in the existing property window using Previous, Next or Choose property. The selected tab stays open on your turn; read-only online inspection also supports switching. Browsing cannot purchase, renovate or develop anything.
+- New games swap District Court (now bottom left) and Council Office (now top right). The longer route back to Payday removes the short Court-to-Payday shortcut. Summons and animations follow the actual position of Court; property and corner IDs are unchanged.
+- Protocol 066ed, client 066ed-live1, cache 066ed-r1. Existing saves and rooms retain their original routes and rules. Deploy Hosting and Firestore rules together.
+
 ## 0.66.27 · Accessible business shares
 - New games offer unpurchased shares when landing on partly owned businesses, or before rolling through the property and My opportunities screens. Existing share owners remain intact.
 - Fixed games use 5% bundles for up to 10 laps, 2% for up to 20 laps, and 1% for longer games; fixed turns estimate eight turns per lap. Other modes keep 1%. Price and base return per bundle are unchanged; total business value, majority thresholds, expansion costs, repair and insurance apportionment, and contract size follow the bundle size.
