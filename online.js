@@ -29,6 +29,7 @@ function vpnControl(g,reload,canChange=()=>true){
 function control(title, fn, disabled = false) {
   const b = document.createElement("button");
   b.textContent = title;
+  if(/^(Cancel|Close|Back|Pass|Decline|Minimise)(?:$|[ ·-])/.test(title))b.dataset.actionStyle='secondary';
   b.onclick = fn;
   b.disabled = disabled;
   return b;
@@ -36,7 +37,7 @@ function control(title, fn, disabled = false) {
 const roomHelp={
   "Browse board":"Pause the other player’s pop-ups and explore the board yourself. Their turn continues.",
   "Follow player":"Show the current player’s public cards and decisions as they play. You can watch but cannot act for them.",
-  "Nudge player":"Remind the player to roll, finish a decision or end their turn. One reminder per room every 30 seconds."
+  "Nudge player":"Remind the player to roll, finish a decision or end their turn. You can send another once the previous reminder is sent."
 };
 function helpControl(name,action){
   const b=control(name,action);
@@ -304,7 +305,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1"].includes(r.build)||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -336,6 +337,7 @@ export function openOnline(g, mode, autoCode = '') {
       })
     );
     const x = r.settings;
+    body.append(el("p","Penny: "+({full:"Full guidance",rules:"Rules only",off:"Disabled"}[r.assistantMode||"full"])));
     body.append(
       el(
         "p",
@@ -369,7 +371,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -450,7 +452,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f1-live1");
+    api=await import("./firebase-online.js?v=066f2-live1");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -473,7 +475,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f1-live1");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f2-live1");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -518,8 +520,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f1-live1");
-          requireValid(api.build === "066f1", "Update the app.");
+          api = await import("./firebase-online.js?v=066f2-live1");
+          requireValid(api.build === "066f2", "Update the app.");
           device = await api.identity();
           uid=device;
           if (closed) return;
@@ -735,7 +737,7 @@ class Session {
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
     clearTimeout(this.recoveryTimer);
-    this.closeChat();this.chatDialog?.remove();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -799,19 +801,16 @@ class Session {
   }
   async sendNudge(){
     if(this.dead||this.transferring||this.mine||this.cpuTail()||this.r?.status!=="playing"||this.updating||this.writing||
-       this.awaiting||this.disconnected||this.sendingNudge||Date.now()<(this.nudgeUntil||0))return;
-    this.sendingNudge=true;
+       this.awaiting||this.disconnected||this.sendingNudge)return;
+    this.sendingNudge=true;this.updateNudgeButtons();
     const target=this.r.actor,rev=this.rev;
     try{
       await this.api.nudge(this.code,rev,target,this.uid);
       if(this.dead)return;
-      this.nudgeUntil=Date.now()+30000;
       this.showNotice("Reminder sent to "+(this.s.players[this.r.members.indexOf(target)]?.name||"player")+".");
-      clearTimeout(this.nudgeTimer);
-      this.nudgeTimer=setTimeout(()=>this.updateNudgeButtons(),30050);
     }catch(e){
       this.showNotice(e.code==="permission-denied"?
-        "Reminder not sent. Check whose turn it is or wait 30 seconds after the last nudge.":errorText(e));
+        "Reminder not sent. Check whose turn it is.":errorText(e));
     }finally{
       this.sendingNudge=false;
       this.updateNudgeButtons();
@@ -821,9 +820,8 @@ class Session {
     if(this.dead)return;
     for(const root of [this.bar,this.liveDialog]){
       for(const b of root.querySelectorAll("[data-nudge]")){
-        const cooling=Date.now()<(this.nudgeUntil||0);
-        b.disabled=cooling||this.sendingNudge||this.disconnected;
-        b.textContent=cooling?"Nudge sent":"Nudge player";
+        b.disabled=this.sendingNudge||this.disconnected;
+        b.textContent=this.sendingNudge?"Sending…":"Nudge player";
       }
     }
   }
@@ -858,18 +856,18 @@ class Session {
   }
   spectatorHeader(name){
     const header=this.g.el("div","","spectator-header");
-    header.append(this.g.el("small",name+" · Live view"),control("Minimise",()=>this.toggleFollow(false)),control("Assistant",()=>{this.toggleFollow(false);this.g.openAssistant()}),control("Chat",()=>{this.toggleFollow(false);this.openChat()}),this.viewControls());
+    header.append(this.g.el("small",name+" · Live view"),control("Minimise",()=>this.toggleFollow(false)),...(this.g.assistantMode?.()!== "off"?[control("Penny",()=>{this.liveDialog.close();this.g.openAssistant()})]:[]),control("Chat",()=>{this.liveDialog.close();this.openChat()}),this.viewControls());
     return header;
   }
   closeChat(){
     this.stopChat?.();this.stopChat=null;
-    if(this.chatDialog?.open)this.chatDialog.close();
+    if(this.chatDialog?.open)this.chatDialog.close();this.g.communicationLayout?.();this.showLiveView?.();
   }
   openChat(){
     if(this.dead||this.failed||!this.api.listenChat||!this.r?.members.includes(this.uid))return;
-    if(this.chatDialog?.open)return;
+    if(this.chatDialog?.open)return;this.g.closePenny?.();
     const d=this.chatDialog??document.createElement("dialog");this.chatDialog=d;d.id="tableChat";
-    if(!d.isConnected){document.body.append(d);d.addEventListener("close",()=>{if(!d.open){this.stopChat?.();this.stopChat=null}})}
+    if(!d.isConnected){document.body.append(d);d.addEventListener("close",()=>{if(!d.open){this.stopChat?.();this.stopChat=null;this.g.communicationLayout?.()}})}
     const g=this.g,tabs=g.el("div","","chat-tabs"),list=g.el("div","","chat-list"),input=g.el("textarea"),status=g.el("p","Loading messages…","chat-status");
     input.maxLength=500;input.placeholder="Write a message";input.setAttribute("aria-label","Message");
     list.setAttribute("aria-live","polite");status.setAttribute("role","status");
@@ -897,8 +895,8 @@ class Session {
       catch(e){if(!ended)status.textContent="Could not send. "+errorText(e)}
       finally{busy=false;send.disabled=ended}
     });
-    d.replaceChildren(g.el("h2","Table chat"),control("Close",()=>this.closeChat()),g.el("p","Choose Everyone or a player. Private messages are visible only to the two players in that conversation. Chat does not create trades."),tabs,list,input,send,status);
-    choose(null);d.showModal();
+    const header=g.el("div","","communication-header"),compose=g.el("div","","communication-compose");header.append(g.el("strong","Chat"),...(g.assistantMode?.()!=="off"?[control("Penny",()=>g.openAssistant())]:[]),control("Minimise",()=>this.closeChat()));compose.append(input,send);d.replaceChildren(header,tabs,list,compose,status);
+    choose(null);if(document.querySelector("dialog:modal"))d.showModal();else d.show();g.communicationLayout?.();
     const stop=this.api.listenChat(this.code,this.uid,(kind,messages)=>{
       if(ended||!d.open)return;rows[kind]=messages;loaded.add(kind);render();if(loaded.size===2&&!busy)status.textContent="";
     },e=>{ended=true;rows={public:[],private:[]};render();status.textContent="Chat unavailable. "+errorText(e);send.disabled=true;this.stopChat?.();this.stopChat=null});
@@ -909,14 +907,14 @@ class Session {
     const warning=/reconnect|lost|limit|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
     const label=this.failed?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
     // Keep focused controls mounted across repeated status updates.
-    const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen,this.cpuTail()]);
+    const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen,this.cpuTail(),this.r?.assistantMode]);
     if(this.statusKey!==key){
       this.statusKey=key;
       const info=control(label,()=>this.diagnostics());
       info.title="Room and connection details";
       this.bar.replaceChildren(
         ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
-        control("Chat",()=>this.openChat()),...(this.r?.build==="066f1"&&this.uid===this.r.host?[control("Manage players",()=>this.manageSeats())]:[]),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
+        control("Chat",()=>this.openChat()),...(this.g.assistantMode?.()!=="off"?[control("Penny",()=>this.g.openAssistant())]:[]),...(['066f1','066f2'].includes(this.r?.build)&&this.uid===this.r.host?[control("Manage players",()=>this.manageSeats())]:[]),...(this.uid===this.r?.host?[control("Penny settings",()=>{const d=$("reader");d.replaceChildren(this.g.el("h2","Penny settings"),control("Close",()=>d.close()));this.g.assistantModeControls(d);d.showModal()})]:[]),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -1053,7 +1051,7 @@ class Session {
     document.body.classList.remove("recovering-game");
   }
   canManageSeats(){
-    return this.r?.build==="066f1"&&this.uid===this.r.host&&this.allowed()&&!this.chain.length&&!this.path.length&&!this.g.requiredDecision()&&this.g.seatChangeSafe(this.confirmed||this.s);
+    return ['066f1','066f2'].includes(this.r?.build)&&this.uid===this.r.host&&this.allowed()&&!this.chain.length&&!this.path.length&&!this.g.requiredDecision()&&this.g.seatChangeSafe(this.confirmed||this.s);
   }
   manageSeats(){
     if(!this.canManageSeats()){this.showNotice("Manage players on the host’s turn before rolling, with no pending actions.",true);return}
@@ -1267,6 +1265,7 @@ class Session {
     this.status(this.describe());
     this.scheduleView();this.showLiveView();
     const viewer = this.r.members.indexOf(this.uid);
+    this.g.updateAssistantAccess?.();
     this.g.personal(viewer, watch || viewer !== this.s.turn);
     for (const b of document.querySelectorAll(
       ".center .actions button,.center .dice",
@@ -1329,7 +1328,8 @@ class Session {
     const live = !!this.r, recovering=!!this.recoveryPanel||this.disconnected||!live||r.rev>this.rev+1||this.latestSeen>r.rev,
       changed = r.rev > this.rev;
     if (live && r.rev === this.rev) {
-      this.r = r;
+      const prevMode=this.r.assistantMode||"full";this.r = r;
+      if(prevMode!==(r.assistantMode||"full")){this.g.updateAssistantAccess?.();this.g.personal(this.r.members.indexOf(this.uid),!this.mine||this.r.members.indexOf(this.uid)!==this.s.turn);this.showNotice("Host changed Penny to "+(r.assistantMode||"full")+".");}
       const wasOffline = this.disconnected;
       this.disconnected = false;
       if(this.latestSeen>this.rev)return;
@@ -1502,7 +1502,7 @@ class Session {
     this.resetSeed();
     if(cmd?.seatChange){
       const c=cmd.seatChange,seat=this.r.members[c.index],p=this.s.players[c.index];
-      requireValid(this.r.build==="066f1"&&this.r.members[this.actor]===this.r.host&&seat!==this.r.host&&Object.keys(cmd).length===1&&Object.keys(c).length===3&&typeof c.cpu==="boolean"&&this.g.seatChangeSafe(this.s)&&!this.chain.length&&p);
+      requireValid(['066f1','066f2'].includes(this.r.build)&&this.r.members[this.actor]===this.r.host&&seat!==this.r.host&&Object.keys(cmd).length===1&&Object.keys(c).length===3&&typeof c.cpu==="boolean"&&this.g.seatChangeSafe(this.s)&&!this.chain.length&&p);
       if(c.profile!==null){
         requireValid(!c.cpu&&p.cpu&&/^CPU[0-3]$/.test(seat)&&!p.claimedHuman&&Object.keys(c.profile).length===3);
       }else requireValid(!/^CPU[0-3]$/.test(seat)||p.claimedHuman);
@@ -1530,7 +1530,7 @@ class Session {
   // Replay the entire automatic sequence within the originating revision.
   // No extra client writes, clocks or random seeds. Stop at every human bid.
   async afterComputers(result,live) {
-    if (!result || result.pending || !(this.r.build==="066f1"?this.s.players.some(p=>p.cpu):this.r.settings.cpuCount)) return result;
+    if (!result || result.pending || !(['066f1','066f2'].includes(this.r.build)?this.s.players.some(p=>p.cpu):this.r.settings.cpuCount)) return result;
     const {chooseCpuAction}=await import("./cpu-player.mjs?v=1");
     let steps=0;
     while (!this.s.gameOver && this.s.players[result.actor]?.cpu) {
@@ -1734,7 +1734,7 @@ class Session {
       ...(q.units?[el("p",this.g.auctionLabel(this.s,q))]:[]),
       el("p", p.name + " · Minimum " + money(min) + " · Cash " + money(p.cash)),
     );
-    if(this.g.propertyGuide)d.append(this.g.propertyGuide(board[q.id],this.s,p));
+    if(this.g.propertyArt)d.append(this.g.propertyArt(board[q.id]));if(this.g.propertyGuide)d.append(this.g.propertyGuide(board[q.id],this.s,p));
     const error = el("p");
     const send = async (amount) => {
       if (!this.allowed() || this.sealing) return;
@@ -1785,9 +1785,8 @@ class Session {
           "Keep this browser available to reveal your bid after everyone locks in.",
         ),
         input,
-        control("Lock bid", () => send(readNumber(input))),
-        control("Pass", () => send(0)),
       );
+      const actions=el("div","","decision-actions");actions.append(control("Place bid", () => send(readNumber(input))),Object.assign(control("Pass", () => send(0)),{className:"alt"}));d.append(actions,el("small","Bids cannot be withdrawn once placed."));
     }
     d.append(error);
     if (!d.open) d.showModal();

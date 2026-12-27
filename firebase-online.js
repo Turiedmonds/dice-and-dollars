@@ -53,12 +53,12 @@ export async function identity() {
     });
   return pending;
 }
-export const build = "066f1";
+export const build = "066f2";
 const metrics={roomUpdates:0,historyQueries:0,historyDocs:0,receiptReads:0,refreshes:0,hints:0,viewWrites:0,viewUpdates:0};
 export function connectionStats(){return {"room updates":metrics.roomUpdates,"history queries":metrics.historyQueries,"history actions":metrics.historyDocs,"recovery checks":metrics.receiptReads,"connection checks":metrics.refreshes,"activity updates":metrics.hints,"live panels sent":metrics.viewWrites,"live panels received":metrics.viewUpdates}}
 // A member ID is the permanent seat used by move history; device IDs may change.
 export function seatFor(r, device) {
-  return r.members.find(seat => (r.controllers?.[seat] ?? (r.build==="066f1"&&/^CPU[0-3]$/.test(seat)?null:seat)) === device);
+  return r.members.find(seat => (r.controllers?.[seat] ?? (['066f1','066f2'].includes(r.build)&&/^CPU[0-3]$/.test(seat)?null:seat)) === device);
 }
 const deviceRequest = key => {
   if(!/^[A-HJ-NP-Z2-9]{10}$/.test(key))throw Error("Check the 10-character device code.");
@@ -92,7 +92,7 @@ const room = (code) => {
 const event = (code, n) => doc(room(code), "moves", String(n));
 function check(r) {
   if (!r) throw Error("Room not found");
-  if (r.build !== build && r.build !== "066f0" && r.build !== "066ef" && r.build !== "066ee" && r.build !== "066ed" && r.build !== "066ec" && r.build !== "066eb" && r.build !== "066ea" && r.build !== "066e9" && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
+  if (r.build !== build && r.build !== "066f1" && r.build !== "066f0" && r.build !== "066ef" && r.build !== "066ee" && r.build !== "066ed" && r.build !== "066ec" && r.build !== "066eb" && r.build !== "066ea" && r.build !== "066e9" && r.build !== "066e8" && r.build !== "066e7" && r.build !== "066e6" && r.build !== "066e5" && r.build !== "066e4" && r.build !== "066e3")
     throw Error(
       "This room uses a different version. Reopen the original game link in the browser you used to join.",
     );
@@ -102,7 +102,9 @@ export async function create(profile, settings) {
   const uid = await identity();
   const cpuCount=settings.cpuCount??0;
   if(!Number.isInteger(cpuCount)||cpuCount<0||cpuCount>4)throw Error("Invalid computer count");
-  settings={...settings,cpuCount};
+  const {assistantMode="full",...gameSettings}=settings;
+  if(!["full","rules","off"].includes(assistantMode))throw Error("Invalid Penny setting");
+  settings={...gameSettings,cpuCount};
   const code = Array.from(
     crypto.getRandomValues(new Uint8Array(8)),
     (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32],
@@ -118,6 +120,7 @@ export async function create(profile, settings) {
       ready: [],
       approved: [uid],
       settings,
+      assistantMode,
       status: "lobby",
       rev: 0,
       actor: uid,
@@ -141,11 +144,11 @@ export async function lobby(code, op, profile, target) {
       patch.members = [...r.members, uid];
       patch.profiles = { ...r.profiles, [uid]: profile };
     } else if(op==="approve"){
-      if(!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1"].includes(r.build)||uid!==r.host||!r.members.includes(target)||r.approved.includes(target))throw Error("Only the host can approve a waiting player.");
+      if(!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2"].includes(r.build)||uid!==r.host||!r.members.includes(target)||r.approved.includes(target))throw Error("Only the host can approve a waiting player.");
       patch.approved=[...r.approved,target];
     } else if (op === "remove") {
       if(!r.members.includes(target)||target===r.host||(uid!==r.host&&uid!==target))throw Error("Cannot remove this player.");
-      if(["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1"].includes(r.build))patch.approved=r.approved.filter(x=>x!==target);
+      if(["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2"].includes(r.build))patch.approved=r.approved.filter(x=>x!==target);
       patch.members = r.members.filter((x) => x !== target);
       patch.profiles = { ...r.profiles };
       delete patch.profiles[target];
@@ -156,10 +159,10 @@ export async function lobby(code, op, profile, target) {
         : [...r.ready, uid];
     else if (op === "start") {
       if(uid!==r.host||r.members.length<2||!r.members.every(id=>r.ready.includes(id)))throw Error("All players must be ready.");
-      if(["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1"].includes(r.build)&&!r.members.every(id=>r.approved.includes(id)))throw Error("Approve all players before starting.");
+      if(["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2"].includes(r.build)&&!r.members.every(id=>r.approved.includes(id)))throw Error("Approve all players before starting.");
       patch.status = "playing";
-      if(r.build==="066f1")patch.members=[...r.members,...Array.from({length:r.settings.cpuCount||0},(_,i)=>"CPU"+i)];
-      if(["066e7","066e8","066e9","066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1"].includes(r.build)){
+      if(['066f1','066f2'].includes(r.build))patch.members=[...r.members,...Array.from({length:r.settings.cpuCount||0},(_,i)=>"CPU"+i)];
+      if(["066e7","066e8","066e9","066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1","066f2"].includes(r.build)){
         if(typeof profile!=="string"||profile.length>4000)throw Error("Invalid opening setup");
         patch.setup=profile;
       }
@@ -242,6 +245,7 @@ export async function activity(code, rev, hint) {
 export function publishView(code, rev, view, seat=auth.currentUser.uid) { metrics.viewWrites++;return setDoc(doc(room(code),"live","view"), {rev, by:seat, view, updated:serverTimestamp()}); }
 export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache){metrics.viewUpdates++;receive(s.data()||null)}},error); }
 
+export function setAssistantMode(code,mode){if(!["full","rules","off"].includes(mode))throw Error("Invalid Penny setting");return updateDoc(room(code),{assistantMode:mode,updated:serverTimestamp()});}
 export function nudge(code,rev,to,seat=auth.currentUser.uid){return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
 export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}
 
@@ -272,7 +276,7 @@ export async function requestTakeover(profile){
  return key;
 }
 function activeTakeover(q){return q?.kind==="takeover"&&!q.room&&q.created&&Date.now()-q.created.toMillis()<300000}
-function hostAt(r,device,rev){return r.build==="066f1"&&r.status==="playing"&&r.rev===rev&&r.actor===r.host&&seatFor(r,device)===r.host}
+function hostAt(r,device,rev){return ['066f1','066f2'].includes(r.build)&&r.status==="playing"&&r.rev===rev&&r.actor===r.host&&seatFor(r,device)===r.host}
 function freeCPU(r,seat){return /^CPU[0-3]$/.test(seat)&&r.members.includes(seat)&&!r.controllers?.[seat]}
 export async function offerTakeover(code,key,rev,seat,summary){
  const device=await identity(),ref=room(code),ticket=deviceRequest(key);

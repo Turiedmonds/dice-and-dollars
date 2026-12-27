@@ -1,3 +1,10 @@
+## 0.66.40 · Penny, property artwork and decision controls
+- Penny gives short, specific, read-only game guidance with follow-up context, current cash, share control targets, loan affordability, career, lifestyle and fatigue forecasts. No external AI requests or automatic decisions.
+- Full, rules-only or disabled mode is set by the host. Online setting changes are host-authorised and shared; private dialogue stays in memory on the device.
+- Penny and table chat use a compact dock beside/under the board. Fatigue and burnout risk are visible on player summaries. Completed developments, land uses and renovations update board/property artwork; interior work is identified by labels and markers.
+- Unaffordable individual loans are disabled; new games skip landings only when there is no cash, loan, joint purchase or auction option. Auction actions are aligned, differently coloured and shorter; buttons respond on press. Nudge immediately re-enables after sending.
+- New protocol 066f2, cache 066f2-r1, client 066f2-live1. Deploy Hosting and Firestore rules together. Earlier games retain their replay rules.
+
 ## 0.66.39 · Mid-game player takeovers
 - Local games: switch any active player between human and computer control from Manage players before rolling. At least one human must remain.
 - New online games: the host can offer an unused computer seat to a new human using a five-minute request code. The incoming player reviews the financial position and accepts; the host confirms. The seat's finances, career, position and progress are preserved.

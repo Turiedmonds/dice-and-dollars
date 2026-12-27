@@ -1,3 +1,6 @@
+## 0.66.40
+Penny strategy coach, host restrictions, docked conversation, fatigue visibility, early affordability checks, auction layout, button feedback, repeat nudges and state-based property art. Client 066f2-live1 / protocol 066f2 / cache 066f2-r1. Main-only changes; Hosting and rules both require deployment.
+
 ## 0.66.39 · Mid-game takeover
 Local and new online games support human/computer control changes at safe pre-roll boundaries. Online first claim uses a five-minute request, host offer, incoming consent and host confirmation. The host cannot be set to CPU. Earlier online rooms remain resumable. Hosting and Firestore rules must be deployed together. See TESTING.md for actual verification and outstanding checks.
 

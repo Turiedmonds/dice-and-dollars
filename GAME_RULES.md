@@ -1,3 +1,6 @@
+## 0.66.40 · Player guidance and purchases
+Penny is optional advice, not a player. Hosts can select full guidance, rules only or disabled. Fatigue is shown on the board and its existing effect on burnout is explained in Penny. In new games, a purchase landing is skipped only if outright purchase, eligible bank loan, joint purchase and eligible auction are all unavailable. Otherwise the human can decline or choose an available option. Older saves retain their original landing rules.
+
 ## Changing players during a game (0.66.39)
 At a safe point before rolling, use Manage players to switch control without changing the seat's money, assets, loans, career, board position or completed laps. A new human may take an available computer seat, subject to the host's approval online. A human seat may temporarily be played by a computer and restored to its existing player later. Finished or eliminated players cannot be taken over. At least one human must remain; in online games the host remains human. No takeovers during a pending decision or auction. The same victory rules apply.
 

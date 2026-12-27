@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,prepareOpening})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:build==='066f1'?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -82,7 +82,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   const path=[]
   for(let i=0;i<2;i++){
    const list=buttons()
-   const b=get('detail').open?list.find(b=>b.dataset.cpuChoice||/^(Ready to bid|Pass  -)/.test(b.textContent)):
+   const b=get('detail').open?list.find(b=>b.dataset.cpuChoice||/^(Ready to bid|Pass$)/.test(b.textContent)):
     list.find(b=>s.phase==='opening'?b.textContent==='Begin game':s.phase==='roll'?b.gameAction===g.animateRoll:b.textContent===(s.phase==='end'?'End turn':'Decline'))
    assert(b,'Missing action '+s.phase+' '+list.map(b=>b.textContent))
    path.push([list.indexOf(b),fields().map(value)])
@@ -213,7 +213,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -419,7 +419,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -751,4 +751,42 @@ await game('TAKECPU1',2,true,5,'066f1','laps')
  state.auction={};assert(!a.g.seatChangeSafe(state));assert(!a.g.changeSeat(state,2,true));
  assert(!a.g.changeSeat(a.g.state,3,false,{name:'',gender:'male',skin:2}));
  console.log('Mid-game CPU claim, pause/restore, incoming human turn, blocked auction and cold replay passed.');
+}
+
+await game('PENNY040',2,true,5,'066f2','laps')
+
+{
+ const {g}=client('PENNYQA1',0,false,20,'066f2','laps')
+ const state=g.state,p=state.players[0];state.turn=0;state.phase='roll';state.doubles=0;p.cash=80000;p.laps=1
+ const before=JSON.stringify(state),context={}
+ const second=g.assistantAnswer('Should I get a second job?',state,0,context)
+ assert.match(second,/I would consider taking the second job/);assert.match(second,/burnout risk/i)
+ assert.match(g.assistantAnswer('What about fatigue?',state,0,context),/Fatigue/)
+ assert.match(g.assistantAnswer('Should I invest after Payday?',state,0,context),/Projected cash after Payday/)
+ assert.match(g.assistantAnswer('Should I change my lifestyle?',state,0),/modest:.*ordinary setback risk/)
+ assert.match(g.assistantAnswer('Should I get a second job?',state,0,{},'rules'),/Rules only/)
+ assert.match(g.assistantAnswer('Should I get a second job?',state,0,{},'off'),/disabled/)
+ assert.equal(JSON.stringify(state),before)
+ // Stake units in short games are larger than a single percent.
+ const a=g.board.find(a=>a.id===35)
+ p.assets=[a.id];state.owners[a.id]=0;state.stakes={[a.id]:{0:3}};state.shareUnit=5
+ const follow={}
+ assert.match(g.assistantAnswer('Should I buy more shares?',state,0,follow),/You own 15%/)
+ assert.match(g.assistantAnswer('How much more do I need?',state,0,follow),/40 more percentage points/)
+ p.assets=[];state.owners={};state.stakes={};p.cash=0;state.players[1].cash=0
+ const land=g.board[2];state.phase='purchase';state.pending=land.id;p.pos=land.id
+ assert.equal(g.purchaseLoanOptions(p,land).length,0)
+ assert.equal(g.skipUnavailablePurchase(state,p,land),true);assert.equal(state.phase,'end')
+ state.phase='purchase';state.pending=land.id;p.cash=land.price
+ assert.equal(g.skipUnavailablePurchase(state,p,land),false)
+ p.cash=0;state.players[1].cash=0
+ const old=g.propertyArt(land).innerHTML;state.landUses={[land.id]:'parking'}
+ assert.notEqual(old,g.propertyArt(land).innerHTML);assert.match(g.propertyArtDescription(state,land),/Vehicle parking/)
+ state.landUses={};state.upgrades={};state.minorImprovements={}
+ for(const prop of g.board.filter(x=>x.price&&x.max>0)){
+  const base=g.completedArt(state,prop,'base');state.upgrades[prop.id]=1
+  assert.notEqual(g.completedArt(state,prop,'base'),base,prop.name);delete state.upgrades[prop.id]
+ }
+ state.minorImprovements[land.id]=[['Fencing']];assert.match(g.propertyArtDescription(state,land),/Fencing/)
+ console.log('Penny decision intents, follow-up context, access modes, privacy, affordability, objective skip and artwork progression passed.')
 }

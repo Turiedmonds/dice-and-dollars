@@ -43,5 +43,5 @@ let sent=0
 s.api={nudge:async(code,rev,to)=>{sent++;assert.equal(to,'a');assert.equal(rev,4)}}
 await Promise.all([s.sendNudge(),s.sendNudge()])
 await s.sendNudge()
-assert.equal(sent,1)
+assert.equal(sent,2) // simultaneous taps coalesce; a subsequent deliberate nudge sends again
 clearTimeout(s.nudgeTimer)

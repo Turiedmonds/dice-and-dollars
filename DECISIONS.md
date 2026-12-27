@@ -1,3 +1,6 @@
+## 0.66.40 · Player guidance, affordability and artwork
+Keep Penny local, free of network AI calls, and incapable of issuing game actions. Full advice, rules only and disabled apply equally to all human players. Use the same financial and eligibility helpers as the game. A new protocol isolates the automatic skip, preserving historical replay. Do not alter the economic balance or fatigue formulas. Reuse the original property art and generate development/use-specific vector layers, showing interior work via completed-upgrade labels.
+
 ## 0.66.39 · Stable seats and host-approved takeover
 Keep financial ownership by seat index. Never replace a CPU by deleting or adding a player mid-game. New permanent CPU seat IDs allow a controller to be assigned without changing room setup or changing prior moves. Require incoming consent, host confirmation and matching revision; never allow a takeover during an auction or pending action. Host remains human and at least one human remains locally. Existing human seats retain their controlling device during temporary CPU play. Older online games retain their original protocol.
 
