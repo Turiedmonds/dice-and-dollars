@@ -1,3 +1,9 @@
+## 0.66.48 · Minimise icon and dashboard reconnect
+- Penny, Chat and live spectator panels now use a consistent custom-drawn horizontal minus icon instead of the word Minimise. The 44-pixel button retains its tooltip, accessible name, keyboard focus, press feedback and original action. Close and decision buttons are unchanged.
+- Presentation only. Same protocol 066f3, client 066f3-live4/cache 066f3-r4. Hosting only if 0.66.45 rules already deployed.
+- Restore a dedicated circular-arrow Reconnect action next to a non-clickable connection indicator. Connected, Reconnecting and Disconnected reflect known session/browser status. Connection details remain in Menu. Equal 44px controls wrap left-aligned; recovery screen offers Retry connection.
+- Icon labels appear on mouse hover, keyboard focus and touch/pen press-and-hold. Releasing a held icon does not activate it; a normal tap still works.
+
 ## 0.66.47 · Dismiss individual or all opportunities
 - Each optional opportunity has a maroon × on white. Dismiss all hides every opportunity currently listed; the Dismissed section allows individual restoration or Restore all. Future opportunity IDs still appear normally. The board's New opportunities count excludes dismissed items.
 - Works in the active turn panel and the read-only My opportunities panel while watching. Dismissals are saved locally per room/player seat or local player seat (reset for a new local game). They never remove an investment option, change gameplay, or affect another player.

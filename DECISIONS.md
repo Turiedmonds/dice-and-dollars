@@ -1,3 +1,8 @@
+## 0.66.48 · Minimise symbol and dashboard reconnect
+Replace only actual Minimise buttons (Penny, Chat, live view) with a consistent drawn minus. Keep Close, Cancel and game decisions labelled; retain accessible names and callbacks.
+Restore Reconnect to the dashboard as a recognisable circular arrow, with tooltip/accessible name; replace the misleading Connected button with a read-only indicator. Keep diagnostics in Menu and retry on recovery screen. Do not interrupt an in-progress move.
+Provide native hover labels plus keyboard focus and 550 ms touch/pen hold labels for Minimise, Reconnect, Nudge and × controls. Hold must not trigger the button; a normal tap retains its action.
+
 ## 0.66.47 · Individual and bulk opportunity reminders
 Hide optional reminders individually or all currently available reminders together. Keep a collapsed Dismissed list with individual Restore and Restore all; show newly eligible IDs normally. Remember dismissals on this device by game and seat; clear local game preferences on new local setup. Do not automate decisions or alter the underlying options, action indices, replay or multiplayer permissions.
 

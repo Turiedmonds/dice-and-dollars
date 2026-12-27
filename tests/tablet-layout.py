@@ -25,7 +25,10 @@ window.layoutFixture=(watch,longLog=false)=>{
  for(let i=0;i<(longLog?9:1);i++)activity.append(el('p','A much longer activity log entry that wraps across the width of the dashboard.'));
  const signal=document.querySelector('#signal');signal.hidden=false;
  const row=el('div','','netline');
- for(const title of ['Connected','Follow player','Nudge player','Chat']){
+ const connection=el('div','','connection-tools'),status=el('span','Connected','connection-status'),reconnect=el('button','','reconnect-control');
+ status.dataset.state='connected';reconnect.setAttribute('aria-label','Reconnect');reconnect.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 4" stroke="currentColor" fill="none"/></svg>';
+ connection.append(status,reconnect);row.append(connection);
+ for(const title of ['Follow player','Nudge player','Chat']){
   if(title==='Nudge player'&&!watch)continue;
   const b=el('button',title,title==='Nudge player'?'nudge-control':'');
   if(title==='Nudge player')b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 16V8a6 6 0 0 1 12 0v8Z" stroke="currentColor" fill="none"/></svg>';
@@ -40,7 +43,7 @@ window.layoutRead=()=>{
  fitBoard();
  const b=document.querySelector('#board').getBoundingClientRect(),slot=document.querySelector('#game .layout').getBoundingClientRect();
  const main=document.querySelector('body.playing main'),row=document.querySelector('.netline');
- return {w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
+ return {w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,targetsFit:Array.from(row.querySelectorAll('button')).every(t=>{const r=t.getBoundingClientRect(),parent=row.getBoundingClientRect();return r.height>=43.5&&r.left>=parent.left-1&&r.right<=parent.right+1}),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
 };
 """
 pos = source.rfind("</script>")
@@ -62,6 +65,7 @@ try:
             b=page.evaluate("layoutRead()")
             assert a["toolbarJustify"]==b["toolbarJustify"]=="flex-start",(w,h,a,b)
             assert not a["overflow"] and not b["overflow"],(w,h,a,b)
+            assert a["targetsFit"] and b["targetsFit"],(w,h,a,b)
             if w>700 and h>w:
                 assert a["tablet"] and b["tablet"]
                 assert abs(a["w"]-b["w"])<=1 and abs(a["h"]-b["h"])<=1,(w,h,a,b)

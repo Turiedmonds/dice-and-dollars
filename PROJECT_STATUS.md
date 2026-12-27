@@ -1,3 +1,8 @@
+## 0.66.48
+Shared custom minus icon on Penny, Chat and live view. No gameplay or rule change; client 066f3-live4/cache 066f3-r4. Hosting only if current rules deployed. Physical-device testing pending.
+Dedicated dashboard Reconnect and read-only connection status, aligned 44px controls and recovery retry.
+Hover/focus/press-and-hold icon tooltips; normal tap unchanged.
+
 ## 0.66.47
 Individual ×, Dismiss all, Dismissed list and individual/bulk restoration in both active and watching opportunity panels. Current opportunities only; future IDs remain visible. Local per-game/player preferences; no gameplay or rule change. Protocol 066f3, client 066f3-live3/cache 066f3-r3. Node verification and Hosting preparation described in TESTING.md; physical device test pending.
 

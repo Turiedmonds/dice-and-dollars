@@ -1,3 +1,8 @@
+## 0.66.48 verification
+Online help fixture verifies both UI button factories draw an icon with no text, accessible label, tooltip, 44px target and unchanged action; all three panel call sites and unrelated Close controls remain. Manually check Penny, Chat and live view on all screen sizes and keyboard focus; physical-device testing pending.
+Toolbar fixture verifies status is non-interactive, recognisable Reconnect SVG, actual callback on ready state and guard feedback while busy, offline/reconnecting/fatal states, and unchanged controls. Responsive browser fixture covers icon targets and wrapping at phone/tablet/desktop sizes.
+Tooltip fixture checks hover title wiring, normal taps, touch hold and release suppression, movement cancel, keyboard labels, positioning and private view filtering. Rendered browser check cannot launch because the Chromium executable is missing.
+
 ## 0.66.47 verification
 Mixed replay fixture checks individual and bulk dismissal, restored items, reopened panel, local preference storage, seat isolation, read-only controls, unchanged game state, and unchanged canonical button/field order. Public live view fixture excludes private dismissal controls and hidden rows. Existing replay and rules checks retained. On phone/iPad/laptop, open My opportunities both on and off your turn, dismiss one with the maroon ×, dismiss all, reload, restore one/all, and check the board badge, property management and subsequent turns. Physical-device testing remains pending.
 

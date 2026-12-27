@@ -30,6 +30,7 @@ function control(title, fn, disabled = false) {
   const b = document.createElement("button");
   b.textContent = title;
   if(/^(Cancel|Close|Back|Pass|Decline|Minimise)(?:$|[ ·-])/.test(title))b.dataset.actionStyle='secondary';
+  if(title==='Minimise'){b.textContent='';b.className='minimise-control';b.type='button';b.title=title;b.dataset.iconTooltip=title;b.setAttribute('aria-label',title)}
   b.onclick = fn;
   b.disabled = disabled;
   return b;
@@ -49,10 +50,21 @@ const nudgeBell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function nudgeControl(action){
   const b=helpControl("Nudge player",action);
   b.className="nudge-control";
-  b.dataset.nudge="1";
+  b.dataset.nudge="1";b.dataset.iconTooltip="Nudge player";b.title="Nudge player · "+roomHelp["Nudge player"];
   b.innerHTML=nudgeBell;
   b.setAttribute("aria-label","Nudge player");
   return b;
+}
+// Familiar circular refresh arrow; text remains available to assistive technology.
+const reconnectArrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4v6h-6"/><path d="M20 10a8 8 0 1 0 .1 4"/></svg>';
+function reconnectControl(action){
+ const b=control("Reconnect",action);
+ b.className="reconnect-control";
+ b.type="button";
+ b.title="Reconnect to the game";b.dataset.iconTooltip="Reconnect";
+ b.setAttribute("aria-label","Reconnect");
+ b.innerHTML=reconnectArrow;
+ return b;
 }
 function nudgeMessage(s,actor,pending,required){
   const p=s.players[actor];
@@ -461,7 +473,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f3-live3");
+    api=await import("./firebase-online.js?v=066f3-live4");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -484,7 +496,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066f3-live3");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066f3-live4");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -529,7 +541,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f3-live3");
+          api = await import("./firebase-online.js?v=066f3-live4");
           requireValid(api.build === "066f3", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -957,20 +969,20 @@ class Session {
   status(text) {
     if (this.dead) return;
     const warning=/reconnect|lost|limit|reject|error|failed|reset|retry|saving|sync|loading/i.test(text)||this.failed||this.disconnected ? text : "";
-    const label=this.failed?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
+    const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
+    const label=this.failed||offline?"Disconnected":this.disconnected||/reconnect/i.test(text)?"Reconnecting":"Connected";
     // Keep focused controls mounted across repeated status updates.
     const key=JSON.stringify([warning,label,this.follow,this.mine,this.r?.status,this.actor,this.helpOpen,this.cpuTail(),this.r?.assistantMode]);
     if(this.statusKey!==key){
       this.statusKey=key;
-      const info=control(label,()=>this.diagnostics());
-      info.className="connection-status";
+      const info=this.g.el("span",label,"connection-status");
       info.dataset.state=label.toLowerCase();
-      info.title="Room and connection details";
-      info.setAttribute("aria-label",label+" · Room and connection details");
-      // Only frequent actions on the board. Session tools and host controls
-      // live in the normal Menu; guidance is in Game settings.
+      info.title=label==="Connected"?"Connection available. Details in Menu → Game session.":label==="Disconnected"?"Connection unavailable. Use Reconnect to try again.":"Trying to resume the saved game.";
+      const connection=this.g.el("div","","connection-tools");
+      connection.append(info,reconnectControl(()=>this.requestReconnect()));
+      // Keep frequent actions on the board. Room details and host controls remain in Menu.
       this.bar.replaceChildren(
-        ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),this.chatButton()
+        ...(warning?[this.g.el("strong",warning)]:[]),connection,this.viewControls(false),this.chatButton()
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -1009,7 +1021,7 @@ class Session {
     const walk=n=>{
       if(++count>600)return null;
       if(n.nodeType===3)return ["text",n.textContent.slice(0,2000)];
-      if(n.nodeType!==1||n.hidden||(n.classList.contains("private-tools")||n.classList.contains("held-cards-private")||n.classList.contains("dismissible-notice")||n.classList.contains("room-notice")||n.classList.contains("chat-arrival")||n.classList.contains("op-dismiss-control")||n.classList.contains("op-dismiss-toolbar")||n.classList.contains("op-dismissed")||n.classList.contains("dismissed-opportunities"))||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
+      if(n.nodeType!==1||n.hidden||(n.classList.contains("private-tools")||n.classList.contains("held-cards-private")||n.classList.contains("dismissible-notice")||n.classList.contains("room-notice")||n.classList.contains("chat-arrival")||n.classList.contains("op-dismiss-control")||n.classList.contains("op-dismiss-toolbar")||n.classList.contains("op-dismissed")||n.classList.contains("dismissed-opportunities")||n.classList.contains("icon-tooltip"))||n.getAttribute("aria-hidden")==="true"||!tags.has(n.tagName))return null;
       if(n.tagName==="IMG")return null;
       const children=[...n.childNodes].map(walk).filter(Boolean);
       return ["node",n.tagName.toLowerCase(),String(n.className||"").slice(0,200),children];
@@ -1036,7 +1048,7 @@ class Session {
         const copy=local.cloneNode(true);
         for(const e of copy.querySelectorAll("[id]"))e.removeAttribute("id");
         for(const e of copy.querySelectorAll("button,input,select,textarea,a,summary,[tabindex]")){e.setAttribute("tabindex","-1");if("disabled" in e)e.disabled=true;}
-        for(const e of copy.querySelectorAll(".private-tools,.held-cards-private,.dismissible-notice,.room-notice,.chat-arrival,.op-dismiss-control,.op-dismiss-toolbar,.op-dismissed,.dismissed-opportunities"))e.remove();
+        for(const e of copy.querySelectorAll(".private-tools,.held-cards-private,.dismissible-notice,.room-notice,.chat-arrival,.op-dismiss-control,.op-dismiss-toolbar,.op-dismissed,.dismissed-opportunities,.icon-tooltip"))e.remove();
         copy.removeAttribute("id");copy.removeAttribute("open");
         const body=document.createElement("div");body.className="spectator-card";body.inert=true;body.append(...copy.childNodes);
         d.replaceChildren(this.spectatorHeader(this.s.players[this.actor]?.name||"Current player"),body);this.updateNudgeButtons();
@@ -1054,7 +1066,7 @@ class Session {
     const build=(row,depth=0)=>{
       if(!Array.isArray(row)||++count>600||depth>30)return null;
       if(row[0]==="text"&&typeof row[1]==="string")return document.createTextNode(this.g.displayPropertyText(row[1].slice(0,2000)));
-      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3])||typeof row[2]==="string"&&/(?:^|\s)(?:dismissible-notice|room-notice|chat-arrival|op-dismiss-control|op-dismiss-toolbar|op-dismissed|dismissed-opportunities)(?:\s|$)/.test(row[2]))return null;
+      if(row[0]!=="node"||!tags.has(row[1])||!Array.isArray(row[3])||typeof row[2]==="string"&&/(?:^|\s)(?:dismissible-notice|room-notice|chat-arrival|op-dismiss-control|op-dismiss-toolbar|op-dismissed|dismissed-opportunities|icon-tooltip)(?:\s|$)/.test(row[2]))return null;
       const e=document.createElement(row[1]);
       if(typeof row[2]==="string")e.className=row[2].replace(/[^a-zA-Z0-9_ -]/g,"").slice(0,200);
       if(e.tagName==="BUTTON")e.disabled=true;
@@ -1067,11 +1079,19 @@ class Session {
     if(!d.open){if(document.querySelector("dialog[open]"))return;d.showModal()}
 
   }
+  requestReconnect(){
+    if(this.dead)return;
+    if(this.writing||this.updating||this.transferring||this.animating){
+      this.showNotice("Please wait for the current action to finish, then reconnect.");
+      return;
+    }
+    this.reconnect();
+  }
   diagnostics() {
     const d = $("reader");
     d.replaceChildren(
       this.g.el("h2", "Room " + this.code),
-      this.g.el("p", this.disconnected ? "Reconnecting" : "Connected"),
+      this.g.el("p", this.failed||typeof navigator!=="undefined"&&navigator.onLine===false?"Disconnected":this.disconnected?"Reconnecting":"Connected"),
       this.g.el("p", "Saved actions · " + this.rev),
       this.g.el("p", "Local recovery point: "+(this.checkpointRev||"not saved yet")+(this.restoredCheckpoint?" · restored at "+this.restoredCheckpoint:"")),
       this.g.el("p", "Connection activity on this device: "+Object.entries(this.api.connectionStats?.()||{}).map(([k,v])=>k+" "+v).join(" · ")+". Not a billing total; see Firebase Usage."),
@@ -1086,7 +1106,7 @@ class Session {
         this.diagnostics();
       }),
       this.g.bellControls(),
-      control("Reconnect",()=>{d.close();this.reconnect()}),
+      control("Reconnect",()=>{d.close();this.requestReconnect()}),
       control("Save & exit",()=>{d.close();this.exit()}),
       control("Close", () => d.close()),
     );
@@ -1102,7 +1122,7 @@ class Session {
     }
     this.liveDialog?.close();$("reader").close();detail().close();this.g.clearCpuSpectator?.();
     document.body.classList.add("recovering-game");
-    this.recoveryPanel.replaceChildren(this.g.el("h2","Loading game"),this.g.el("p",message),this.g.el("progress"),control("Return to menu",this.exit));
+    this.recoveryPanel.replaceChildren(this.g.el("h2","Loading game"),this.g.el("p",message),this.g.el("progress"),control("Retry connection",()=>this.requestReconnect()),control("Return to menu",this.exit));
   }
   endRecovery(){
     this.recoveryPanel?.remove();this.recoveryPanel=null;

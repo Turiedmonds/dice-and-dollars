@@ -1,3 +1,6 @@
+## 0.66.48 · Dashboard reconnect
+Reconnect uses the existing recovery/resume flow from a dedicated SVG control; the indicator reports session/browser state and no longer opens diagnostics. Menu still offers connection details. A retry action is available on the recovery screen. Guard writes, updating, transfer and animation; no new command, database rules or changes to protocol 066f3.
+
 ## 0.66.47 · Private opportunity dismissal
 Dismiss individual or all optional opportunity reminders from your active panel or read-only My opportunities while watching. Local browser preferences are room/seat-scoped and do not sync to other devices. Restoring reminders never invokes a game command. Canonical action and field order, both old and current room replay, and protocol 066f3 are unchanged. Hosting only if current rules deployed.
 

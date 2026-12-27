@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const source=readFileSync('online.js','utf8').replace('export function openOnline','function openOnline')
-function el(tag,text){
- return {tag,textContent:text,dataset:{},children:[],classList:{toggle(){},remove(){},add(){}},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(k,v){this[k]=v}}
+function el(tag,text,cls=''){
+ return {tag,textContent:text,className:cls,dataset:{},children:[],classList:{toggle(){},remove(){},add(){}},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(k,v){this[k]=v}}
 }
-const {Session,nudgeMessage}=Function('document',source+';return {Session,nudgeMessage}')({createElement:el})
+const network={onLine:true}
+const {Session,nudgeMessage,control}=Function('document','navigator',source+';return {Session,nudgeMessage,control}')({createElement:el},network)
 const state={players:[{}],phase:'roll'}
 const notes=[],centered=[]
 const s=Object.assign(Object.create(Session.prototype),{
@@ -47,19 +48,38 @@ await s.sendNudge()
 assert.equal(sent,2) // simultaneous taps coalesce; a subsequent deliberate nudge sends again
 clearTimeout(s.nudgeTimer)
 
-// The toolbar is only for connection, follow/browse, bell reminder and chat.
+// The toolbar contains status, dedicated reconnect, follow/browse, bell reminder and chat.
 const toolbar=el('div'),persistent=Object.assign(Object.create(Session.prototype),{
  uid:'b',rev:4,actor:0,follow:true,chain:[],confirmed:state,r:s.r,bar:toolbar,
  liveDialog:{querySelectorAll:()=>[]},g:{el,state},chatButton:()=>el('button','Chat'),updateNudgeButtons(){},
 });
 persistent.status('Ready to roll');
-assert.deepEqual(toolbar.children.map(b=>b.textContent),['Connected','','Chat'])
-assert.equal(toolbar.children[0].className,'connection-status')
-assert.equal(toolbar.children[0].dataset.state,'connected')
+const connection=toolbar.children[0],status=connection.children[0],reconnect=connection.children[1]
+assert.equal(connection.className,'connection-tools')
+assert.equal(status.tag,'span');assert.equal(status.textContent,'Connected');assert(!status.onclick)
+assert.equal(status.className,'connection-status');assert.equal(status.dataset.state,'connected')
+assert.equal(reconnect.className,'reconnect-control');assert.equal(reconnect['aria-label'],'Reconnect');assert.equal(reconnect.dataset.iconTooltip,'Reconnect');assert.match(reconnect.title,/Reconnect/)
+assert.match(reconnect.innerHTML,/<svg[^>]*viewBox=/);assert.match(reconnect.innerHTML,/<path/)
+assert(!reconnect.gameAction);assert.equal(reconnect.type,'button')
+let reconnects=0;const notices=[];persistent.reconnect=()=>reconnects++;persistent.showNotice=t=>notices.push(t)
+reconnect.onclick();assert.equal(reconnects,1)
+persistent.writing=true;reconnect.onclick();assert.equal(reconnects,1);assert.match(notices.at(-1),/finish/)
+persistent.writing=false;reconnect.onclick();assert.equal(reconnects,2)
+persistent.recovering=true;reconnect.onclick();assert.equal(reconnects,3);persistent.recovering=false
+persistent.status('Ready to roll');assert.equal(toolbar.children[0].children[1],reconnect,'keep focused button mounted on repeat status')
 assert(toolbar.children[1].children.some(b=>b.dataset.nudge))
 assert(!toolbar.children.some(b=>/Penny settings|Manage players|Switch device|Reconnect|Exit/.test(b.textContent||'')))
 persistent.disconnected=true;persistent.status('Connection lost · reconnecting')
-assert.equal(toolbar.children[1].dataset.state,'reconnecting')
+assert.equal(toolbar.children[1].children[0].dataset.state,'reconnecting')
+assert.equal(toolbar.children[1].children[1].className,'reconnect-control')
+network.onLine=false;persistent.status('Connection lost · reconnecting')
+assert.equal(toolbar.children[1].children[0].dataset.state,'disconnected')
+network.onLine=true;persistent.status('Connection lost · reconnecting')
+assert.equal(toolbar.children[1].children[0].dataset.state,'reconnecting')
+persistent.failed=true;persistent.status('Network failed')
+assert.equal(toolbar.children[1].children[0].dataset.state,'disconnected')
+assert.equal(toolbar.children[1].children[1].className,'reconnect-control')
+persistent.failed=false;persistent.status('Connection lost · reconnecting')
 const icon=toolbar.children[2].children.find(b=>b.dataset.nudge)
 persistent.bar.querySelectorAll=()=>[icon]
 const svg=icon.innerHTML
@@ -89,3 +109,28 @@ assert.match(html,/if\(name==='Game settings'&&active\).*Player guidance/)
 assert.match(html,/onlineSessionControls\(session,\(\)=>closeSessionMenu\(d\)\)/)
 assert.match(html,/onlineSessionControls\(session,\(\)=>d.close\(\)\)/)
 console.log('Compact toolbar, custom bell, repeated nudge, host menu and canonical Close verified.')
+
+// All existing minimise buttons use an actual drawn minus, not a text/emoji glyph.
+const plain=Function('el',html.slice(html.indexOf('function plain('),html.indexOf('function plain(')+html.slice(html.indexOf('function plain(')).indexOf('\n'))+';return plain')(el)
+for(const make of [plain,control]){
+ let clicked=0
+ const minimise=make('Minimise',()=>clicked++)
+ assert.equal(minimise.className,'minimise-control')
+ assert.equal(minimise.textContent,'')
+ assert.equal(minimise.title,'Minimise');assert.equal(minimise.dataset.iconTooltip,'Minimise')
+ assert.equal(minimise['aria-label'],'Minimise')
+ assert.equal(minimise.type,'button')
+ assert.equal(minimise.dataset.actionStyle,'secondary')
+ assert(!minimise.gameAction)
+ minimise.onclick();assert.equal(clicked,1)
+ assert.equal(make('Close',()=>{}).textContent,'Close')
+}
+assert.match(html,/#activityPanel \.netline button\{[^}]*height:44px;min-height:44px/)
+assert.match(html,/#activityPanel \.netline button\.reconnect-control\{[^}]*min-width:44px[^}]*min-height:44px/)
+assert.match(source,/control\("Retry connection",\(\)=>this\.requestReconnect\(\)\)/)
+assert.match(html,/button\.minimise-control\{[^}]*min-width:44px[^}]*min-height:44px/)
+assert.match(html,/button\.minimise-control::before\{content:"";[^}]*background:currentColor/)
+assert.match(html,/plain\('Minimise',\(\)=>d\.close\(\)\)/)
+assert.match(source,/control\("Minimise",\(\)=>this\.closeChat\(\)\)/)
+assert.match(source,/control\("Minimise",\(\)=>this\.toggleFollow\(false\)\)/)
+console.log('Custom accessible minimise icon on Penny, Chat and spectator view retains each original action.')
