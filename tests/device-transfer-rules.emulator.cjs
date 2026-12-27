@@ -67,6 +67,34 @@ const assert=require('node:assert/strict');
   await assertFails(getDoc(inbox(outsider,'other','pair')));
   await assertFails(getDoc(inbox(phone,'laptop','pair')));
   await assertFails(setDoc(inbox(other,'other','pair'),{...privateMessage,text:'Changed'}));
-  console.log('Firestore emulator: device handoff and chat security passed.');
+  // New room: a vacant CPU seat is not itself an authenticated controller.
+  const newCode='BCDEFGHJ',newKey='EEEEEEEEEE',newProfile={name:'Incoming',skin:2,gender:'female'};
+  const nr=d=>doc(d,'tables',newCode),nm=(d,n)=>doc(nr(d),'moves',String(n));
+  const newcomer=db('newcomer');
+  await env.withSecurityRulesDisabled(async ctx=>{
+   await setDoc(nr(ctx.firestore()),{build:'066f1',status:'playing',members:['laptop','other','CPU0'],host:'laptop',actor:'laptop',settings:{cpuCount:1},rev:1,updated:Timestamp.now()});
+  });
+  await assertFails(getDoc(nr(db('CPU0'))));
+  await assertSucceeds(setDoc(q(newcomer,newKey),{kind:'takeover',target:'newcomer',created:serverTimestamp(),profile:newProfile}));
+  await assertFails(getDoc(nr(newcomer)));
+  const offer={room:newCode,seat:'CPU0',rev:1,summary:'Computer · Cash $100,000'};
+  await assertFails(updateDoc(q(other,newKey),{offer}));
+  await assertSucceeds(updateDoc(q(laptop,newKey),{offer}));
+  await assertFails(updateDoc(q(other,newKey),{accepted:serverTimestamp()}));
+  const claim=(d)=>{
+   const b=writeBatch(d),m={by:'laptop',next:'laptop',rev:2,command:JSON.stringify({seatChange:{index:2,cpu:false,profile:newProfile}}),finished:false,claim:{seat:'CPU0',key:newKey,profile:newProfile}};
+   b.set(nm(d,2),m);
+   b.update(nr(d),{rev:2,actor:'laptop',last:m,controllers:{CPU0:'newcomer'},lastTransfer:{seat:'CPU0',key:newKey},updated:serverTimestamp()});
+   b.update(q(d,newKey),{room:newCode,seat:'CPU0',approved:serverTimestamp()});
+   return b.commit();
+  };
+  await assertFails(claim(laptop));
+  await assertSucceeds(updateDoc(q(newcomer,newKey),{accepted:serverTimestamp()}));
+  await assertFails(getDoc(nr(newcomer)));
+  await assertFails(claim(other));
+  await assertSucceeds(claim(laptop));
+  await assertSucceeds(getDoc(nr(newcomer)));await assertSucceeds(getDoc(nm(newcomer,2)));
+  await assertFails(claim(laptop));
+  console.log('Firestore emulator: device handoff, chat security and CPU takeover passed.');
  }finally{await env.cleanup()}
 })().catch(e=>{console.error(e);process.exitCode=1});

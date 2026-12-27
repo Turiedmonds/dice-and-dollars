@@ -304,7 +304,7 @@ export function openOnline(g, mode, autoCode = '') {
     const host = r.host === uid,
       ready = r.ready.includes(uid);
     rememberRoom({code,players:r.members.map(id=>r.profiles[id].name),status:"lobby",date:new Date().toISOString()});
-    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0"].includes(r.build)||r.approved?.includes(id);
+    const approved=id=>!["066ea","066eb","066ec","066ed","066ee","066ef","066f0","066f1"].includes(r.build)||r.approved?.includes(id);
     const allApproved=r.members.every(approved);
     const all = r.members.length >= 2 && r.members.length === r.ready.length && allApproved;
     msg.textContent =
@@ -369,7 +369,7 @@ export function openOnline(g, mode, autoCode = '') {
       ),
     );
     const people=r.members.map(id=>r.profiles[id]);
-    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
+    const setup=['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(r.build)?g.createGameSetup(people,x.cpuCount||0,code):null;
     const bots=setup?setup.bots:g.cpuProfiles(people,x.cpuCount||0);
     for(const p of bots){
       const row=el("div","","member");
@@ -450,7 +450,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066f0-live3");
+    api=await import("./firebase-online.js?v=066f1-live1");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -469,6 +469,30 @@ export function openOnline(g, mode, autoCode = '') {
     },300000);
     msg.textContent="Waiting for approval on your old device…";
   }
+  async function startTakeoverRequest(){
+    stopRequest?.();clearTimeout(requestExpiry);
+    const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
+    if(!profile.name){msg.textContent="Enter your name first.";return}
+    api=await import("./firebase-online.js?v=066f1-live1");device=await api.identity();uid=device;
+    const key=await api.requestTakeover(profile);
+    if(closed)return;
+    body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
+    let offered=false;
+    stopRequest=api.listenDevice(key,q=>{
+      if(closed)return;
+      if(q.room){clearTimeout(requestExpiry);stopRequest?.();code=q.room;room.value=code;try{localStorage.setItem("dd-e1-last-room",code)}catch{};msg.textContent="Takeover confirmed · restoring your game…";subscribe();return}
+      if(q.offer&&!offered){
+        offered=true;
+        body.append(el("h3","Computer offered to you"),el("p",q.offer.summary),control("Accept takeover",async()=>{
+          try{await api.acceptTakeover(key);msg.textContent="Accepted. Waiting for the host to confirm."}
+          catch(e){msg.textContent=errorText(e)}
+        }),control("Decline",exit));
+      }
+    },e=>{msg.textContent=errorText(e)});
+    requestExpiry=setTimeout(()=>{stopRequest?.();msg.textContent="Request expired. Return to the menu to start a new request."},300000);
+    msg.textContent="Waiting for the host to offer a computer…";
+  }
+  if(mode==="join")body.append(control("Take over a computer in a running game",()=>run(startTakeoverRequest)));
   if(mode==="resume")body.append(control("Switch from another device",()=>run(startDeviceRequest)));
   const connectButton = control(
       mode === "host"
@@ -494,8 +518,8 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066f0-live3");
-          requireValid(api.build === "066f0", "Update the app.");
+          api = await import("./firebase-online.js?v=066f1-live1");
+          requireValid(api.build === "066f1", "Update the app.");
           device = await api.identity();
           uid=device;
           if (closed) return;
@@ -711,7 +735,7 @@ class Session {
     clearTimeout(this.noticeTimer);
     this.notice?.remove();
     clearTimeout(this.recoveryTimer);
-    this.closeChat();this.chatDialog?.remove();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.closeChat();this.chatDialog?.remove();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -769,7 +793,7 @@ class Session {
       sessionStorage.setItem("dd-last-nudge",key);
     }catch{}
     this.g.playAlert?.();
-    const sender=this.r.members.includes(v.by)&&this.r.profiles?.[v.by]?.name;
+    const sender=this.r.members.includes(v.by)&&(this.s?.players?.[this.r.members.indexOf(v.by)]?.name||this.r.profiles?.[v.by]?.name);
     const prefix=sender?sender+" nudged you. ":"A player nudged you. ";
     this.showNotice(prefix+nudgeMessage(this.confirmed,this.actor,this.chain.length,this.g.requiredDecision()),true);
   }
@@ -782,7 +806,7 @@ class Session {
       await this.api.nudge(this.code,rev,target,this.uid);
       if(this.dead)return;
       this.nudgeUntil=Date.now()+30000;
-      this.showNotice("Reminder sent to "+this.r.profiles[target].name+".");
+      this.showNotice("Reminder sent to "+(this.s.players[this.r.members.indexOf(target)]?.name||"player")+".");
       clearTimeout(this.nudgeTimer);
       this.nudgeTimer=setTimeout(()=>this.updateNudgeButtons(),30050);
     }catch(e){
@@ -850,7 +874,7 @@ class Session {
     input.maxLength=500;input.placeholder="Write a message";input.setAttribute("aria-label","Message");
     list.setAttribute("aria-live","polite");status.setAttribute("role","status");
     let selected=null,rows={public:[],private:[]},loaded=new Set(),busy=false,ended=false;
-    const name=seat=>this.r.profiles?.[seat]?.name||"Player";
+    const name=seat=>this.s.players[this.r.members.indexOf(seat)]?.name||this.r.profiles?.[seat]?.name||"Player";
     const render=()=>{
       const messages=selected===null?rows.public:rows.private.filter(m=>m.by===selected||m.to===selected);
       list.replaceChildren();
@@ -861,7 +885,7 @@ class Session {
       list.scrollTop=list.scrollHeight;
     };
     const choose=to=>{selected=to;for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.to===(to||"")));render()};
-    for(const to of [null,...this.r.members.filter(id=>id!==this.uid)]){
+    for(const to of [null,...this.r.members.filter(id=>id!==this.uid&&(!/^CPU[0-3]$/.test(id)||this.r.controllers?.[id]))]){
       const b=control(to===null?"Everyone":name(to),()=>choose(to));b.dataset.to=to||"";tabs.append(b);
     }
     const send=control("Send",async()=>{
@@ -892,7 +916,7 @@ class Session {
       info.title="Room and connection details";
       this.bar.replaceChildren(
         ...(warning?[this.g.el("strong",warning)]:[]),info,this.viewControls(false),
-        control("Chat",()=>this.openChat()),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
+        control("Chat",()=>this.openChat()),...(this.r?.build==="066f1"&&this.uid===this.r.host?[control("Manage players",()=>this.manageSeats())]:[]),control("Reconnect",this.reconnect),control("Switch device",()=>this.switchDevice()),control("Exit",this.exit)
       );
       this.bar.classList.toggle("yours",this.mine&&!this.disconnected&&!this.cpuTail());
     }
@@ -985,7 +1009,7 @@ class Session {
     };
     const nodes=rows.map(row=>build(row)).filter(Boolean);
     if(!nodes.length){if(d.open)d.close();return}
-    d.replaceChildren(this.spectatorHeader(this.r.profiles?.[v.by]?.name||"Current player"),...nodes);this.updateNudgeButtons();
+    d.replaceChildren(this.spectatorHeader(this.s?.players?.[this.r.members.indexOf(v.by)]?.name||this.r.profiles?.[v.by]?.name||"Current player"),...nodes);this.updateNudgeButtons();
     if(!d.open){if(document.querySelector("dialog[open]"))return;d.showModal()}
 
   }
@@ -1027,6 +1051,47 @@ class Session {
   endRecovery(){
     this.recoveryPanel?.remove();this.recoveryPanel=null;
     document.body.classList.remove("recovering-game");
+  }
+  canManageSeats(){
+    return this.r?.build==="066f1"&&this.uid===this.r.host&&this.allowed()&&!this.chain.length&&!this.path.length&&!this.g.requiredDecision()&&this.g.seatChangeSafe(this.confirmed||this.s);
+  }
+  manageSeats(){
+    if(!this.canManageSeats()){this.showNotice("Manage players on the host’s turn before rolling, with no pending actions.",true);return}
+    const d=$("seatManagement"),g=this.g,rev=this.rev;
+    let pendingOffer=false;
+    const still=()=>!this.dead&&this.rev===rev&&this.canManageSeats();
+    const close=()=>{this.stopSeatRequest?.();this.stopSeatRequest=null;d.close()};
+    const submit=async(index,cpu,profile=null,key=null)=>{if(!still())return this.showNotice("The game changed. Open Manage players again.",true);close();await this.write({seatChange:{index,cpu,profile}},key)};
+    d.replaceChildren(g.el("h2","Manage players"),control("Close",close),g.el("p","Change player control before rolling. Finances, career, position and game progress stay with the seat."));
+    d.onclose=()=>{this.stopSeatRequest?.();this.stopSeatRequest=null};
+    for(const [index,seat] of this.r.members.entries()){
+      const p=this.s.players[index];if(seat===this.r.host||!p||p.finished||p.retirement||p.eliminated)continue;
+      const card=g.el("section","","career-section");card.append(g.el("h3",p.name+(p.cpu?" · Computer":" · Human")),g.el("p",g.seatSummary(this.confirmed||this.s,index)));
+      const free=/^CPU[0-3]$/.test(seat)&&!this.r.controllers?.[seat];
+      if(free&&p.cpu){
+        const input=g.el("input"),msg=g.el("p"),offer=control("Offer this computer",async()=>{
+          const key=input.value.replace(/\s/g,"").toUpperCase();
+          if(!still())return void(msg.textContent="The game changed. Reopen Manage players.");
+          if(pendingOffer)return void(msg.textContent="An offer is already waiting. Close and reopen to start another.");
+          pendingOffer=true;offer.disabled=true;
+          try{
+            await this.api.offerTakeover(this.code,key,rev,seat,p.name+" · "+g.seatSummary(this.confirmed||this.s,index));
+            msg.textContent="Offer sent. Waiting for the player to accept.";
+            this.stopSeatRequest?.();
+            this.stopSeatRequest=this.api.listenDevice(key,q=>{
+              if(!d.open||!still())return;
+              if(q.accepted&&!q.room){msg.textContent=q.profile.name+" accepted. Confirm to give them this seat.";if(!card.querySelector(".takeover-confirm")){const b=control("Confirm takeover",()=>submit(index,false,q.profile,key));b.className="takeover-confirm";card.append(b)}}
+            },e=>{msg.textContent=errorText(e)});
+          }catch(e){msg.textContent=errorText(e);offer.disabled=false;pendingOffer=false}
+        });
+        input.placeholder="New player’s 10-character code";input.maxLength=12;input.setAttribute("aria-label","Takeover request code");
+        card.append(input,offer,msg);
+      }else card.append(control(p.cpu?"Return control to player":"Let computer play",async()=>{
+        if(await g.gameConfirm(p.cpu?"Restore human control":"Computer takeover",p.cpu?"Return this seat to its existing player?":"Let a computer continue as "+p.name+" until the host restores control?","Confirm"))await submit(index,!p.cpu);
+      }));
+      d.append(card);
+    }
+    if(!d.open)d.showModal();
   }
   canTransfer(){
     return this.r?.status==="playing"&&!this.dead&&!this.failed&&!this.disconnected&&!this.updating&&!this.writing&&!this.awaiting&&!this.animating&&!this.transferring&&!this.recoveryPanel&&!this.chain.length&&!this.s.auction&&!this.cpuTail();
@@ -1377,6 +1442,9 @@ class Session {
         !this.base.gameOver,
     );
     const cmd = JSON.parse(m.command);
+    if(cmd?.seatChange?.profile){
+      requireValid(m.claim&&m.claim.seat===this.r.members[cmd.seatChange.index]&&canonicalJSON(m.claim.profile)===canonicalJSON(cmd.seatChange.profile),"Invalid takeover receipt.");
+    }else requireValid(!m.claim);
     await this.restore();
     if (
       live &&
@@ -1432,6 +1500,16 @@ class Session {
   }
   async execute(cmd,live=false) {
     this.resetSeed();
+    if(cmd?.seatChange){
+      const c=cmd.seatChange,seat=this.r.members[c.index],p=this.s.players[c.index];
+      requireValid(this.r.build==="066f1"&&this.r.members[this.actor]===this.r.host&&seat!==this.r.host&&Object.keys(cmd).length===1&&Object.keys(c).length===3&&typeof c.cpu==="boolean"&&this.g.seatChangeSafe(this.s)&&!this.chain.length&&p);
+      if(c.profile!==null){
+        requireValid(!c.cpu&&p.cpu&&/^CPU[0-3]$/.test(seat)&&!p.claimedHuman&&Object.keys(c.profile).length===3);
+      }else requireValid(!/^CPU[0-3]$/.test(seat)||p.claimedHuman);
+      requireValid(this.g.changeSeat(this.s,c.index,c.cpu,c.profile),"Player cannot change control now.");
+      if(c.profile)this.s.players[c.index].claimedHuman=true;
+      this.g.render();return {actor:this.actor};
+    }
     if(cmd?.cpuContinue===true){
       requireValid(Object.keys(cmd).length===1&&this.cpuTail());
       return this.afterComputers({actor:this.s.auction?.bidder??this.s.turn},live);
@@ -1452,7 +1530,7 @@ class Session {
   // Replay the entire automatic sequence within the originating revision.
   // No extra client writes, clocks or random seeds. Stop at every human bid.
   async afterComputers(result,live) {
-    if (!result || result.pending || !this.r.settings.cpuCount) return result;
+    if (!result || result.pending || !(this.r.build==="066f1"?this.s.players.some(p=>p.cpu):this.r.settings.cpuCount)) return result;
     const {chooseCpuAction}=await import("./cpu-player.mjs?v=1");
     let steps=0;
     while (!this.s.gameOver && this.s.players[result.actor]?.cpu) {
@@ -1598,7 +1676,7 @@ class Session {
       navigator.onLine
     );
   }
-  async write(cmd) {
+  async write(cmd,takeoverKey=null) {
     this.writing = true;
     clearTimeout(this.timer);
     this.announced = false;
@@ -1610,13 +1688,13 @@ class Session {
       await this.restore();
       this.awaiting = true;
       this.display();
-      const committed = await this.api.submit(
+      const committed = await (takeoverKey?this.api.confirmTakeover(this.code,takeoverKey,this.rev,JSON.stringify(cmd),this.r.members[result.actor],finished):this.api.submit(
         this.code,
         this.rev,
         JSON.stringify(cmd),
         this.r.members[result.actor],
         finished,
-      );
+      ));
       if (this.dead) return;
       if (committed && (!this.queued || committed.rev > this.queued.rev)) this.queued = committed;
       // Only server-confirmed data can expose a successful move.

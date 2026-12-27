@@ -1,3 +1,6 @@
+## 0.66.39 · Mid-game takeover
+Local and new online games support human/computer control changes at safe pre-roll boundaries. Online first claim uses a five-minute request, host offer, incoming consent and host confirmation. The host cannot be set to CPU. Earlier online rooms remain resumable. Hosting and Firestore rules must be deployed together. See TESTING.md for actual verification and outstanding checks.
+
 ## 0.66.38
 Personal game assistant, online group/direct chat, live-view Minimise and five device-local alert sounds. Same protocol 066f0, client 066f0-live3, cache 066f0-r3. Deploy Hosting and Firestore rules together. All 14 Node test suites passed and hosting preparation passed. Firebase emulator and physical device verification pending.
 

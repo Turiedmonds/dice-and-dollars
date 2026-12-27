@@ -16,7 +16,7 @@ for(let count=0;count<=4;count++){
  user='host'
  const code=await api.create({name:'host',colour:0},{cpuCount:count})
  assert.equal(room.settings.cpuCount,count)
- assert.equal(room.build,'066f0')
+ assert.equal(room.build,'066f1')
  assert.deepEqual(room.approved,['host'])
  for(let i=1;i<6-count;i++){
   user='guest'+i
@@ -41,6 +41,8 @@ for(let count=0;count<=4;count++){
  await assert.rejects(api.lobby(code,'start','{}'),/Approve all players/)
  await api.lobby(code,'approve',null,'guest1')
  await api.lobby(code,'start','{"bots":[],"opening":{}}')
+ assert.equal(room.members.length,6)
+ assert.deepEqual(room.members.slice(6-count),Array.from({length:count},(_,i)=>'CPU'+i))
  assert.equal(room.setup,'{"bots":[],"opening":{}}')
  await assert.rejects(api.lobby(code,'remove',null,'guest1'),/already started/)
 }

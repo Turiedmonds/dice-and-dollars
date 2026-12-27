@@ -1,3 +1,6 @@
+## Changing players during a game (0.66.39)
+At a safe point before rolling, use Manage players to switch control without changing the seat's money, assets, loans, career, board position or completed laps. A new human may take an available computer seat, subject to the host's approval online. A human seat may temporarily be played by a computer and restored to its existing player later. Finished or eliminated players cannot be taken over. At least one human must remain; in online games the host remains human. No takeovers during a pending decision or auction. The same victory rules apply.
+
 ## Personal assistant and chat (0.66.38)
 Use Assistant for private game guidance, your estimated Payday, investment income, expenses and debt. Estimates exclude random events; it does not make choices for you. Chat is communication only and does not complete an auction, trade or transfer. Open Chat to see recent public or individual messages. The game uses the same rules regardless of sound selection or spectator view.
 

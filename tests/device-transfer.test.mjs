@@ -6,7 +6,7 @@ const docs=new Map(),stamp={toMillis:()=>Date.now()},copy=o=>o&&({...o,controlle
 let user='phone'
 const path=(...p)=>(typeof p[0]==='string'?p:p.slice(1)).join('/')
 const room='tables/ABCDEFGH'
-const api=Function('identity','db','doc','runTransaction','serverTimestamp','setDoc','crypto',source+';return {seatFor,requestDevice,approveDevice,submit}')(
+const api=Function('identity','db','doc','runTransaction','serverTimestamp','setDoc','crypto',source+';return {seatFor,requestDevice,approveDevice,submit,requestTakeover,offerTakeover,acceptTakeover,confirmTakeover}')(
  async()=>user,{},path,async(_,fn)=>{
   const changes=[]
   const tx={get:async ref=>({data:()=>copy(docs.get(ref))}),update:(ref,data)=>changes.push([ref,{...docs.get(ref),...data}]),set:(ref,data)=>changes.push([ref,data])}
@@ -55,3 +55,24 @@ assert.match(rules,/controlled\(r,r.actor\)/)
 assert.match(rules,/duration.value\(300,'s'\)/)
 assert.match(rules,/fresh\(\).controllers.diff\(old\(\).get\('controllers',\{\}\)\).affectedKeys\(\).hasOnly\(\[t.seat\]\)/)
 console.log('Device request, approval, expired/reused codes, duplicate devices, old controller rejection and stable move identity passed.')
+
+// A new human can claim only an offered, accepted, vacant CPU seat at the same revision.
+docs.set(room,{build:'066f1',members:['laptop','other','CPU0'],profiles:{},host:'laptop',actor:'laptop',rev:4,status:'playing'})
+user='new-device'
+const profile={name:'New player',gender:'female',skin:2}
+const claimKey=await api.requestTakeover(profile)
+assert.equal(api.seatFor(docs.get(room),'CPU0'),undefined)
+const command=JSON.stringify({seatChange:{index:2,cpu:false,profile}})
+const offer=()=>api.offerTakeover('ABCDEFGH',claimKey,4,'CPU0','Computer · $100,000')
+const confirm=()=>api.confirmTakeover('ABCDEFGH',claimKey,4,command,'laptop',false)
+user='other';await assert.rejects(offer(),/changed/)
+user='laptop';await offer();await assert.rejects(confirm(),/no longer available/)
+user='other';await assert.rejects(api.acceptTakeover(claimKey),/expired/)
+user='new-device';await api.acceptTakeover(claimKey)
+assert.equal(api.seatFor(docs.get(room),user),undefined)
+user='laptop';await confirm()
+assert.equal(api.seatFor(docs.get(room),'new-device'),'CPU0')
+assert.deepEqual(docs.get(room+'/moves/5').claim,{seat:'CPU0',key:claimKey,profile})
+assert.equal(docs.get(room).rev,5)
+await assert.rejects(confirm(),/no longer available/)
+console.log('Mid-game takeover offer, consent, atomic claim, and repeated claim rejection passed.')

@@ -62,10 +62,10 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,members:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:build==='066f1'?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -213,7 +213,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -419,7 +419,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -702,3 +702,53 @@ console.log('Court corner, summons, deterministic replay and property browsing p
 }
 await game('FOCUSCPU',2,true,5,'066f0','laps')
 console.log('All 20 career summaries, 60 focus forecasts, promotion increases, equal pay, legacy calculations and new room replay passed.')
+
+await game('TAKECPU1',2,true,5,'066f1','laps')
+
+// A mid-game CPU takeover must be an immutable replay action, not a new player.
+{
+ const make=()=>client('TAKEOVER',2,true,5,'066f1','laps'),a=make(),b=make(),history=[];
+ async function commit(cmd,claim=null){
+  const t=a.session;
+  await t.restore();
+  const result=await t.execute(cmd);
+  const m={rev:t.rev+1,command:JSON.stringify(cmd),by:t.r.members[t.actor],next:t.r.members[result.actor],finished:!!t.s.gameOver,...(claim?{claim}:{})};
+  await t.apply(m);await b.session.apply(m);history.push(m);
+  assert.deepEqual(t.s,b.g.state);
+ }
+ async function hostTurn(){
+  for(let n=0;n<400;n++){
+   if(a.session.actor===0&&a.g.seatChangeSafe(a.g.state)&&!a.session.chain.length)return;
+   assert(!a.g.state.gameOver,'Host must have a safe turn');
+   await commit(await a.move());
+  }
+  assert.fail('No safe host turn');
+ }
+ await hostTurn();
+ // Advance into the game before the new human takes the computer.
+ for(let i=0;i<12;i++)await commit(await a.move());
+ await hostTurn();
+ const index=2,before=structuredClone(a.g.state.players[index]);
+ const profile={name:'New human',gender:'female',skin:3};
+ const cmd={seatChange:{index,cpu:false,profile}};
+ await commit(cmd,{seat:'CPU0',key:'AAAAAAAAAA',profile});
+ assert.deepEqual(a.g.state.players[index],{...before,cpu:false,name:profile.name,gender:profile.gender,skin:profile.skin,claimedHuman:true});
+ await commit({seatChange:{index:1,cpu:true,profile:null}});
+ assert(a.g.state.players[1].cpu);
+ let acted=false;
+ for(let i=0;i<35&&!acted;i++){
+  if(a.session.actor===index)acted=true;
+  await commit(await a.move());
+ }
+ assert(acted,'New human gets a turn');
+ await hostTurn();
+ const paused=structuredClone(a.g.state.players[1]);
+ await commit({seatChange:{index:1,cpu:false,profile:null}});
+ assert.deepEqual(a.g.state.players[1],{...paused,cpu:false});
+ const c=make();for(const m of history)await c.session.apply(m);
+ assert.deepEqual(c.g.state,a.g.state);
+ const state=structuredClone(a.g.state);
+ state.auction={};assert(!a.g.seatChangeSafe(state));assert(!a.g.changeSeat(state,2,true));
+ assert(!a.g.changeSeat(a.g.state,3,false,{name:'',gender:'male',skin:2}));
+ console.log('Mid-game CPU claim, pause/restore, incoming human turn, blocked auction and cold replay passed.');
+}

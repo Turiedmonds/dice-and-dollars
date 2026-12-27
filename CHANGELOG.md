@@ -1,3 +1,9 @@
+## 0.66.39 · Mid-game player takeovers
+- Local games: switch any active player between human and computer control from Manage players before rolling. At least one human must remain.
+- New online games: the host can offer an unused computer seat to a new human using a five-minute request code. The incoming player reviews the financial position and accepts; the host confirms. The seat's finances, career, position and progress are preserved.
+- The host can temporarily let a computer play another human's seat and restore that same player later. The host remains human.
+- New gameplay protocol 066f1, client 066f1-live1, cache 066f1-r1. Existing online games remain resumable without takeover support. Deploy Hosting and Firestore rules together.
+
 ## 0.66.38 · Player chat, personal assistant and alert sounds
 - Added a private, typed game assistant using the existing game guide, personal holdings, cash, debt and expected Payday. No external AI or Firebase requests for questions.
 - Added online table chat for Everyone and one-to-one conversations, with room and seat access checks.

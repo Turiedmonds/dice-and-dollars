@@ -1,3 +1,6 @@
+## 0.66.39 · Stable seats and host-approved takeover
+Keep financial ownership by seat index. Never replace a CPU by deleting or adding a player mid-game. New permanent CPU seat IDs allow a controller to be assigned without changing room setup or changing prior moves. Require incoming consent, host confirmation and matching revision; never allow a takeover during an auction or pending action. Host remains human and at least one human remains locally. Existing human seats retain their controlling device during temporary CPU play. Older online games retain their original protocol.
+
 ## 0.66.38 · Independent player tools
 Use a local rules-and-finance assistant rather than an AI service so answers incur no additional network usage. Keep assistance private and non-prescriptive. Chat uses a public room collection and duplicated private seat inbox messages; use bounded subscriptions only while the dialog is open to limit reads. Do not include private content in the live spectator view. Alert choices reuse the existing browser audio and vibration settings and remain per device. Gameplay protocol and save schema unchanged.
 
