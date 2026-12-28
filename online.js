@@ -463,7 +463,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066fa-live1");
+    api=await import("./firebase-online.js?v=066fa-live2");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -486,7 +486,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066fa-live1");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066fa-live2");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -531,7 +531,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066fa-live1");
+          api = await import("./firebase-online.js?v=066fa-live2");
           requireValid(api.build === "066fa", "Update the app.");
           device = await api.identity();
           uid=device;
@@ -734,7 +734,7 @@ class Session {
     },()=>{});
     this.viewObserver=new MutationObserver(()=>this.scheduleView());
     this.viewObserver.observe(detail(),{subtree:true,childList:true,characterData:true,attributes:true});
-    this.wake=()=>{if(!document.hidden&&!this.dead){this.startViewListener();this.startChatListener();if(this.chatDialog?.open)this.markChatRead(this.chatSelection);this.back();this.scheduleView()}};
+    this.wake=()=>this.handleVisibility();
     document.addEventListener("visibilitychange",this.wake);
     window.addEventListener("pageshow",this.wake);window.addEventListener("focus",this.wake);
     this.flushCheckpoint=()=>this.saveCheckpoint(true);window.addEventListener("pagehide",this.flushCheckpoint);
@@ -747,7 +747,7 @@ class Session {
     clearTimeout(this.nudgeTimer);
     this.notice?.dismissNotice();
     clearTimeout(this.recoveryTimer);
-    this.stopChat?.();this.stopChat=null;this.chatNotice?.dismissNotice();this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
+    this.stopChat?.();this.stopChat=null;this.chatNotice?.dismissNotice();this.closeChat();this.chatDialog?.remove();this.g.clearPenny?.();this.stopSeatRequest?.();$("seatManagement")?.close();$("gameAssistant")?.close();this.stopNudge?.();this.stopView?.();this.viewObserver?.disconnect();this.liveDialog?.remove();clearTimeout(this.viewTimer);clearTimeout(this.hiddenViewTimer);clearTimeout(this.confirmTimer);document.removeEventListener("visibilitychange",this.wake);window.removeEventListener("pageshow",this.wake);window.removeEventListener("focus",this.wake);
     window.removeEventListener("offline", this.lost);
     window.removeEventListener("online", this.back);
     delete detail().showModal;
@@ -982,8 +982,34 @@ class Session {
       this.bar.classList.add("turnStart");
     }
   }
+  handleVisibility(){
+    if(this.dead||this.failed)return;
+    if(document.hidden){
+      if(this.hiddenAt==null){
+        this.hiddenAt=Date.now();
+        this.saveCheckpoint(true);
+        this.hiddenViewTimer=setTimeout(()=>{
+          this.hiddenViewTimer=null;
+          if(!this.dead&&document.hidden){
+            this.stopView?.();this.stopView=null;this.liveView=null;
+          }
+        },30000);
+      }
+      return;
+    }
+    const hiddenAt=this.hiddenAt;
+    this.hiddenAt=null;
+    clearTimeout(this.hiddenViewTimer);this.hiddenViewTimer=null;
+    this.startViewListener();this.startChatListener();
+    if(this.chatDialog?.open)this.markChatRead(this.chatSelection);
+    // A healthy live room listener already delivers committed moves. Check
+    // explicitly after a long absence only if no fresh confirmation arrived.
+    if(this.disconnected||this.awaiting)this.back();
+    else if(hiddenAt!=null&&Date.now()-hiddenAt>=30000&&(this.lastCheck||0)<hiddenAt)this.back();
+    this.scheduleView();
+  }
   startViewListener(){
-    if(!this.follow||this.stopView||this.dead)return;
+    if(!this.follow||this.stopView||this.dead||this.failed||document.hidden||this.r?.status==="finished")return;
     this.stopView=this.api.listenView?.(this.code,v=>{this.liveView=v;this.showLiveView()},e=>{this.viewError=e.message;this.stopView=null});
   }
   toggleFollow(on) {
@@ -993,12 +1019,12 @@ class Session {
     if(this.r)this.status(this.describe());
   }
   scheduleView() {
-    if(this.dead||this.failed||document.hidden||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
+    if(this.dead||this.failed||document.hidden||!this.r||this.r.status==="finished"||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
     clearTimeout(this.viewTimer);
     this.viewTimer=setTimeout(()=>this.publishView(),350);
   }
   async publishView() {
-    if(this.dead||this.failed||document.hidden||!this.r||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
+    if(this.dead||this.failed||document.hidden||!this.r||this.r.status==="finished"||!this.mine||this.writing||this.updating||this.awaiting||this.disconnected||this.transferring)return;
     if(this.viewBusy){this.viewDirty=true;return;}
     const d=detail();
     // Never publish sealed bids or private draft input.
@@ -1020,7 +1046,16 @@ class Session {
     if(!rows.length&&!this.lastView?.startsWith(this.rev+":")&&
        !(this.liveView?.rev===this.rev&&this.liveView.by===this.uid&&this.liveView.view!=="[]"))return;
     if(view.length>38000||this.lastView===this.rev+":"+view||(this.liveView?.rev===this.rev&&this.liveView.by===this.uid&&this.liveView.view===view))return;
-    this.viewBusy=true;const rev=this.rev;
+    // First panels, required decisions and dismissal remain prompt. Coalesce
+    // successive optional tab changes on the same confirmed revision.
+    const rev=this.rev,now=Date.now(),required=this.g.requiredDecision()||this.chain.length>0;
+    if(rows.length&&!required&&this.viewSentRev===rev&&this.lastView!==rev+":[]"&&now-this.viewSentAt<1500){
+      clearTimeout(this.viewTimer);
+      this.viewTimer=setTimeout(()=>this.publishView(),1500-(now-this.viewSentAt));
+      return;
+    }
+    this.viewBusy=true;
+    this.viewSentRev=rev;this.viewSentAt=now;
     try{await this.api.publishView(this.code,rev,view,this.uid);this.lastView=rev+":"+view}catch(e){this.viewError=e.message}finally{this.viewBusy=false;if(this.viewDirty){this.viewDirty=false;this.scheduleView()}}
   }
   showLiveView() {
@@ -1199,7 +1234,7 @@ class Session {
     this.failed = true;this.stopChat?.();this.stopChat=null;this.chatNotice?.dismissNotice();this.closeChat();
     if(e.code==="resource-exhausted"){
       this.saveCheckpoint(true);this.pauseRoom?.();this.stopView?.();this.stopView=null;this.stopNudge?.();this.stopNudge=null;
-      clearTimeout(this.recoveryTimer);clearTimeout(this.confirmTimer);clearTimeout(this.viewTimer);clearTimeout(this.timer);
+      clearTimeout(this.recoveryTimer);clearTimeout(this.confirmTimer);clearTimeout(this.viewTimer);clearTimeout(this.hiddenViewTimer);clearTimeout(this.timer);
     }
     this.unlock();
     this.endRecovery();
@@ -1217,22 +1252,30 @@ class Session {
     if(!this.mine||this.writing||this.chain.length||this.g.requiredDecision()||this.s.auction)return;
     clearTimeout(this.timer);
     const rev=this.rev;
-    if(kind==="idle"&&!this.announced&&!this.hintPending&&!(this.r.hintRev===rev&&this.r.hint!=="idle"))return;
-    this.hintPending=kind!=="idle";
+    // Opening and closing a panel before its debounce ends need not send
+    // either an activity announcement or a redundant idle write.
+    if(kind==="idle"&&this.announcedRev!==rev&&this.hintInFlightRev!==rev&&!(this.r.hintRev===rev&&this.r.hint&&this.r.hint!=="idle"))return;
     const key=JSON.stringify([rev,kind,asset,tab]);
-    this.timer=setTimeout(()=>{
-      this.hintPending=false;
+    const send=()=>{
       if(this.dead||!this.allowed()||rev!==this.rev)return;
-      this.announced=kind!=="idle";
-      const age=Date.now()-(this.r.hintAt?.toMillis?.()||0);
-      if(this.lastHint===key&&Date.now()-(this.lastHintTime||0)<60000)return;
-      if(this.r.hintRev===rev&&this.r.hint===kind&&(this.r.hintAsset??null)===asset&&(this.r.hintTab??null)===tab&&age<60000)return;
-      this.api.activity(this.code,rev,kind,asset,tab).then(()=>{this.lastHint=key;this.lastHintTime=Date.now()}).catch(()=>{
-        // If a host has not yet deployed the new rules, the generic old hint
-        // still works. A separate legacy call cannot publish property details.
-        if(!this.dead&&rev===this.rev)this.api.activity(this.code,rev,kind).catch(()=>{});
-      });
-    },kind==="idle"?100:700);
+      if(this.hintInFlightRev===rev){this.timer=setTimeout(send,200);return;}
+      const now=Date.now(),age=now-(this.r.hintAt?.toMillis?.()||0);
+      if(this.lastHint===key&&now-(this.lastHintTime||0)<60000)return;
+      if(this.r.hintRev===rev&&this.r.hint===kind&&(this.r.hintAsset??null)===asset&&(this.r.hintTab??null)===tab&&age<60000&&!(this.lastHintRev===rev&&this.lastHint!==key&&this.lastHintTime>=(this.r.hintAt?.toMillis?.()||0)))return;
+      if(kind!=="idle"&&this.announcedRev===rev&&this.hintSentRev===rev&&now-this.hintSentAt<2000){
+        this.timer=setTimeout(send,2000-(now-this.hintSentAt));return;
+      }
+      this.hintInFlightRev=rev;this.hintSentRev=rev;this.hintSentAt=now;
+      if(kind!=="idle")this.announcedRev=rev;
+      const done=()=>{if(rev===this.rev){this.lastHint=key;this.lastHintRev=rev;this.lastHintTime=Date.now();this.announcedRev=kind==="idle"?null:rev;}};
+      this.api.activity(this.code,rev,kind,asset,tab).then(done).catch(e=>{
+        // Only legacy rules rejecting property context may need a fallback.
+        // Network, quota and other failures must not double the traffic.
+        if(e.code==="permission-denied"&&asset!=null&&!this.dead&&rev===this.rev&&this.allowed())
+          return this.api.activity(this.code,rev,kind).then(done).catch(()=>{});
+      }).finally(()=>{if(this.hintInFlightRev===rev)this.hintInFlightRev=null;});
+    };
+    this.timer=setTimeout(send,kind==="idle"?100:700);
   }
   describe() {
     if (this.disconnected) return "Reconnecting…";
@@ -1447,6 +1490,7 @@ class Session {
     }
     if(this.dead)return;
     this.r = r;
+    if(r.status==="finished"){this.stopView?.();this.stopView=null;this.liveView=null;}
     this.awaiting = false;
     clearTimeout(this.confirmTimer);
     this.confirmedRev=this.rev;
@@ -1745,7 +1789,7 @@ class Session {
   async write(cmd,takeoverKey=null) {
     this.writing = true;
     clearTimeout(this.timer);
-    this.announced = false;
+    this.announcedRev = null;
     try {
       await this.restore();
       const result = await this.execute(cmd);

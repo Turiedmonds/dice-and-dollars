@@ -1,3 +1,6 @@
+## 0.66.64
+The room and immutable action transaction are unchanged. Ordinary focus changes use the existing confirmed listener rather than a second server request. Long background return with stale confirmation and actual recovery still check the server. Optional live panel listener pauses after 30 seconds hidden; chat and nudge remain active. Repeated optional panel and activity updates coalesce, without delaying committed commands or required panels beyond existing debounce. Older clients/rooms remain supported. Diagnostics count local requests/callbacks, not billing. Hosting only; no rule migration.
+
 ## 0.66.59
 Presentation-only release; room build stays 066f9 and previous rooms retain their existing replay rules. Client cache revision 066f9-live2 / 066f9-r2. No Firestore rule changes.
 

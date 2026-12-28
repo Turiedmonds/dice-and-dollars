@@ -9,7 +9,7 @@ const query=(path,...options)=>({path,options});
 const onSnapshot=(query,options,receive,error)=>{const item={query,options,receive,error,stopped:false};listeners.push(item);return ()=>item.stopped=true};
 const setDoc=async(ref,data)=>writes.push({ref,data});
 const writeBatch=()=>({set(ref,data){docs.push({ref,data})},commit:async()=>writes.push(...docs)});
-const {listenChat,sendChat}=Function('room','collection','doc','query','orderBy','limit','onSnapshot','serverTimestamp','setDoc','writeBatch','db',firebase.slice(firebase.indexOf('export function listenChat')).replaceAll('export ','')+';return {listenChat,sendChat}')(room,collection,doc,query,(...x)=>x,n=>n,onSnapshot,()=>123,setDoc,writeBatch,{});
+const {listenChat,sendChat}=Function('metrics','room','collection','doc','query','orderBy','limit','onSnapshot','serverTimestamp','setDoc','writeBatch','db',firebase.slice(firebase.indexOf('export function listenChat')).replaceAll('export ','')+';return {listenChat,sendChat}')({chatSubscriptions:0,chatSnapshots:0,chatWrites:0},room,collection,doc,query,(...x)=>x,n=>n,onSnapshot,()=>123,setDoc,writeBatch,{});
 const received=[];
 const stop=listenChat('ABCDE234','A',(kind,rows)=>received.push({kind,rows}),()=>{});
 assert.deepEqual(listeners.map(x=>x.query.path.path),['tables/ABCDE234/chatPublic','tables/ABCDE234/chatInbox/A/messages']);

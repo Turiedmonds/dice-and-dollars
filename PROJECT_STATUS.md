@@ -1,3 +1,6 @@
+## 0.66.64
+Optional Firebase traffic reduction, background spectator pause and device-local diagnostics. Existing gameplay, saves, chat, notifications and security rules unchanged. Live cost reduction remains to be measured; see FIREBASE_COST_PLAN.md before reverting to Spark. Hosting only.
+
 ## 0.66.63
 Court simplification, three uniform prison release attempts in new games, reason-specific penalty, Penny court guidance and regional corner joins. Old games preserve existing rules. Deploy Hosting and Firestore rules together.
 

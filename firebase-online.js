@@ -54,8 +54,8 @@ export async function identity() {
   return pending;
 }
 export const build = "066fa";
-const metrics={roomUpdates:0,historyQueries:0,historyDocs:0,receiptReads:0,refreshes:0,hints:0,viewWrites:0,viewUpdates:0};
-export function connectionStats(){return {"room updates":metrics.roomUpdates,"history queries":metrics.historyQueries,"history actions":metrics.historyDocs,"recovery checks":metrics.receiptReads,"connection checks":metrics.refreshes,"activity updates":metrics.hints,"live panels sent":metrics.viewWrites,"live panels received":metrics.viewUpdates}}
+const metrics={roomUpdates:0,historyQueries:0,historyDocs:0,receiptReads:0,refreshes:0,hints:0,viewWrites:0,viewUpdates:0,moveTransactions:0,moveAttempts:0,moveCommits:0,chatSnapshots:0,chatSubscriptions:0,chatWrites:0,nudgeWrites:0,nudgeSnapshots:0};
+export function connectionStats(){return {"room updates":metrics.roomUpdates,"history queries":metrics.historyQueries,"history actions":metrics.historyDocs,"recovery checks":metrics.receiptReads,"connection checks":metrics.refreshes,"activity updates":metrics.hints,"live panels sent":metrics.viewWrites,"live panels received":metrics.viewUpdates,"move transactions":metrics.moveTransactions,"transaction attempts":metrics.moveAttempts,"move commits":metrics.moveCommits,"chat subscriptions":metrics.chatSubscriptions,"chat snapshots":metrics.chatSnapshots,"chat writes":metrics.chatWrites,"nudges sent":metrics.nudgeWrites,"nudge snapshots":metrics.nudgeSnapshots}}
 // A member ID is the permanent seat used by move history; device IDs may change.
 export function seatFor(r, device) {
   return r.members.find(seat => (r.controllers?.[seat] ?? (['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(r.build)&&/^CPU[0-3]$/.test(seat)?null:seat)) === device);
@@ -211,7 +211,9 @@ export async function submit(code, rev, command, next, finished) {
     ref = room(code);
   if (new TextEncoder().encode(command).length > 16000)
     throw Error("Action too long. Reopen the panel and retry.");
-  return runTransaction(db, async (tx) => {
+  metrics.moveTransactions++;
+  const committed=await runTransaction(db, async (tx) => {
+    metrics.moveAttempts++;
     const r = check((await tx.get(ref)).data());
     if (r.status !== "playing" || r.actor !== seatFor(r,uid) || r.rev !== rev)
       throw Error("Game state updated. Review before retrying.");
@@ -226,6 +228,7 @@ export async function submit(code, rev, command, next, finished) {
     });
     return {...r,rev:rev+1,actor:next,last:move,status:finished?'finished':'playing'};
   });
+  metrics.moveCommits++;return committed;
 }
 export async function receipt(code,rev){metrics.receiptReads++;return (await getDocFromServer(event(code,rev))).data()}
 export async function refresh(code) {
@@ -247,14 +250,16 @@ export function publishView(code, rev, view, seat=auth.currentUser.uid) { metric
 export function listenView(code, receive, error) { return onSnapshot(doc(room(code),"live","view"), s=>{if(!s.metadata.fromCache){metrics.viewUpdates++;receive(s.data()||null)}},error); }
 
 export function setAssistantMode(code,mode){if(!["full","rules","off"].includes(mode))throw Error("Invalid Penny setting");return updateDoc(room(code),{assistantMode:mode,updated:serverTimestamp()});}
-export function nudge(code,rev,to,seat=auth.currentUser.uid){return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
-export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache)receive(s.data()||null)},error);}
+export function nudge(code,rev,to,seat=auth.currentUser.uid){metrics.nudgeWrites++;return setDoc(doc(room(code),"live","nudge"),{rev,by:seat,to,updated:serverTimestamp()});}
+export function listenNudge(code,receive,error){return onSnapshot(doc(room(code),"live","nudge"),s=>{if(!s.metadata.fromCache){metrics.nudgeSnapshots++;receive(s.data()||null)}},error);}
 
 // Chat is separate from move history. Two bounded listeners follow the active room, even when chat is minimised.
 export function listenChat(code,seat,receive,error){
  const paths=[['public',collection(room(code),'chatPublic')],['private',collection(room(code),'chatInbox',seat,'messages')]];
+ metrics.chatSubscriptions+=paths.length;
  const stops=paths.map(([kind,path])=>onSnapshot(query(path,orderBy('created','desc'),limit(30)),{includeMetadataChanges:true},snap=>{
   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  metrics.chatSnapshots++;
   receive(kind,snap.docs.map(d=>({...d.data(),id:d.id,created:d.data().created?.toMillis()||0})));
  },error));
  return ()=>{for(const stop of stops)stop()};
@@ -263,6 +268,7 @@ export async function sendChat(code,by,to,text){
  text=String(text).trim();
  if(!text||text.length>500||to===by)throw Error('Enter a message of 1 - 500 characters.');
  const message={by,to,text,created:serverTimestamp()};
+ metrics.chatWrites+=to===null?1:2;
  if(to===null)return setDoc(doc(collection(room(code),'chatPublic')),message);
  const ref=doc(collection(room(code),'chatInbox',by,'messages')),batch=writeBatch(db);
  batch.set(ref,message);

@@ -38,7 +38,7 @@ class Element {
 class Observer{observe(){}}
 const checkpoints=new Map(),opPrefs=new Map();
 const storage={getItem(k){return (k.startsWith('dd-e1-dismissed-ops-')||k.startsWith('dd-e1-read-ops-')?opPrefs:checkpoints).get(k)||null},setItem(k,v){if(k.startsWith('dd-e1-dismissed-ops-')||k.startsWith('dd-e1-read-ops-'))opPrefs.set(k,v);else if(k==="dd-online-checkpoints-v1")checkpoints.set(k,v)},removeItem(k){opPrefs.delete(k)}}
-function client(code,count,autoEnd,turns,build,mode="rounds"){
+function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
  const elements={}
  const get=id=>elements[id]??=new Element()
  get('game').append(...['board','route','gamebar','assets','stats','portfolio','cpuPace','watchCpu'].map(get))
@@ -60,7 +60,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
  }
  const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{courtOffence,courtReason,releaseFee,prisonImpact,courtRulesText,directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
- const people=['A','B']
+ const people=Array.from({length:humanCount},(_,i)=>String.fromCharCode(65+i))
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
  const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
@@ -183,16 +183,16 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
  console.log('All 60 promotions, staff forecasts for 20 careers, and all purchasable properties verified against live game calculations.');
 
 }
-async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
- const create=()=>client(code,count,autoEnd,turns,build,mode)
+async function game(code,count,autoEnd,turns,build="066e6",mode="rounds",humanCount=2){
+ const create=()=>client(code,count,autoEnd,turns,build,mode,humanCount)
  const a=create(),b=create(),history=[]
  // One viewer interrupts the first CPU roll, then opts back in.
  const watch=code==='DDDDDD29'
  if(watch)b.motion.interrupt=true
  let resumed=false
- assert.equal(new Set(a.g.state.players.map(p=>p.colour)).size,count+2)
+ assert.equal(new Set(a.g.state.players.map(p=>p.colour)).size,count+humanCount)
  while(!a.g.state.gameOver){
-  assert(history.length<turns*(mode==="laps"?120:25))
+  assert(history.length<turns*(mode==="laps"?(humanCount===6?250:120):25))
   const cmd=await a.move()
   const t=a.session
   await t.restore()
@@ -773,6 +773,8 @@ await game('GEO0056A',2,false,4,'066f7','laps')
 await game('GEO0057A',2,false,4,'066f8','laps')
 await game('INF0058A',2,false,4,'066f9','laps')
 await game('COURT063',2,false,4,'066fa','laps')
+// Optional full-length six-human deterministic replay; no Firebase traffic.
+if(process.env.DD_LONG_TRAFFIC_TEST==='1')await game('BUDGET64',0,true,40,'066fa','laps',6)
 
 {
  const {g}=client('PENNYQA1',0,false,20,'066f2','laps')

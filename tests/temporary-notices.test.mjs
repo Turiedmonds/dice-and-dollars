@@ -71,7 +71,7 @@ function fireTimer(){const [id,t]=timers.entries().next().value;timers.delete(id
  doc.getElementById=()=>detail;doc.hidden=false
  const {Session}=Function('document',online+';return {Session}')(doc)
  let published
- const session=Object.assign(Object.create(Session.prototype),{g:{state:{}},uid:'A',actor:0,rev:2,code:'ROOM',r:{members:['A','B']},api:{publishView:async(code,rev,view)=>{published=view}}})
+ const session=Object.assign(Object.create(Session.prototype),{g:{state:{},requiredDecision:()=>true},chain:[],uid:'A',actor:0,rev:2,code:'ROOM',r:{members:['A','B']},api:{publishView:async(code,rev,view)=>{published=view}}})
  await session.publishView()
  assert.match(published,/Public decision/);assert(!published.includes('Private sender'));assert(!published.includes('Local nudge'));for(const label of ['Dismissed private opportunity','Dismiss all','Restore all','Private dismiss','Private icon label'])assert(!published.includes(label))
 }

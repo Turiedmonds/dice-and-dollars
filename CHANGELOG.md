@@ -1,3 +1,9 @@
+## 0.66.64 — Lower optional Firebase traffic
+- Avoid redundant room fetches during ordinary focus changes. After a long background period, check the room if no confirmed update arrived; disconnected and unconfirmed moves retain recovery.
+- Coalesce successive optional public panels (1.5 seconds) and activity changes (2 seconds); first panels, compulsory decisions, clears and gameplay actions keep their existing paths. Cancel unsent brief visits; only retry legacy property-context hints on permission rejection.
+- Pause the optional spectator listener after 30 seconds hidden, restore it on return, and save the confirmed checkpoint when hidden. Room, chat and nudge listeners continue. Add local connection counters; these are not billed operation totals.
+- Same protocol 066fa, client 066fa-live2, cache 066fa-r2. No rules, game engine, save format, AI or billing changes. Hosting only; see FIREBASE_COST_PLAN.md.
+
 ## 0.66.63 — Simpler court, prison and regional corners
 - New games: court cards show the reason and potential penalty; verdict totals 7–12 clear the player and 2–6 mean guilty. All prison sentences start with three release attempts. Doubles always release free; three failed rolls mean a compulsory fee. Three consecutive doubles no longer assigns a criminal offence; fee is $1,000 plus 0.5% of net worth, capped at $5,000.
 - Show release attempt, reason, price and projected lost income/costs; Penny provides court-specific personal and rules-only advice and follow-up. Plain-language civil debt review. Join all four inner corners with adjacent regional colours; black playable corners, artwork, routes and asset prices unchanged.

@@ -1,3 +1,6 @@
+## 0.66.64
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. traffic-budget.test.mjs drives a deterministic clock through focus, background, recovery, required/optional panels, rapid open/close, coalescing, quota errors and legacy context fallback. chat-assistant and alerts-recovery verify the retained notification/recovery paths. Optional DD_LONG_TRAFFIC_TEST=1 node --test tests/mixed-replay.test.mjs adds six-human 40-lap replay (no billed operations). The isolated six-human driver completed 6,135 committed commands, with identical live and cold replay state. All 21 regression files passed. Live Firebase and physical devices remain separate: follow FIREBASE_COST_PLAN.md.
+
 ## 0.66.63
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. New 066fa replay and all 36 verdict combinations, free release at attempts 1–3, third failed roll, three doubles and Penny checks supplement existing 066f9 and older rooms. Manually verify the card, court modal, prison panel and regional joins on iPad/phone/laptop and deploy Hosting and Firestore rules together.
 
