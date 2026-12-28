@@ -1,3 +1,6 @@
+## 0.66.57
+Approved grouping and colour correction. All new-game property sets remain consecutive; event squares separated; Alpine/Tax/Fiordland order corrected. Two colour replacements; stable asset IDs, existing saves/rooms and all economics retained. New online protocol 066f8. Hosting and Firestore rules deployment required.
+
 ## 0.66.56
 Geographic board and compact dashboard, new games only for route; older saves retain layout. Full history and CPU settings remain available in their dedicated panels.
 

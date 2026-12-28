@@ -53,6 +53,56 @@ for(let i=0;i<60;i++){
 assert.deepEqual(expected.filter(id=>board[id].type==='tax'),[59,41,25,3])
 assert.deepEqual(expected.slice(48,51),[12,3,11])
 assert.deepEqual([0,45,30,15].map(id=>tileCell(id,geo)),corners)
+// 066f8 approved grouped route. Keep every asset ID/economic group and legacy route.
+const grouped={regionalRoute:'geographic-grouped',rules55:true}
+const approved=[
+ 0,57,58,48,56,55,54,59,52,51,49,50,53,47,46,
+ 45,44,43,42,38,40,39,36,37,41,35,34,33,32,31,
+ 30,29,28,27,25,26,24,23,22,21,20,19,18,17,16,
+ 15,14,13,12,3,11,10,9,8,7,6,5,4,2,1
+]
+const {board:modern,configureBoard55,color,propertyColors}=Function(
+ source.slice(source.indexOf('const board='),source.indexOf('const initial='))+
+ source.slice(source.indexOf('const groups=[...new Set(board.filter'),source.indexOf('const wait=ms'))+
+ 'return {board,configureBoard55,color,propertyColors}')()
+configureBoard55(grouped)
+assert.deepEqual(Array.from({length:60},(_,i)=>spaceAhead(grouped,0,i)),approved)
+assert.equal(new Set(approved).size,60)
+assert.deepEqual([0,45,30,15].map(id=>tileCell(id,grouped)),corners)
+assert.deepEqual([0,1,2,3].map(i=>regions[sideRegion(i,grouped)]),['Lower North Island','Upper North Island','Lower South Island','Upper South Island'])
+for(let i=0;i<60;i++){
+ const id=approved[i],next=approved[(i+1)%60]
+ const [y,x]=tileCell(id,grouped),[ny,nx]=tileCell(next,grouped)
+ assert.equal(Math.abs(y-ny)+Math.abs(x-nx),1)
+ assert.equal(spaceAhead(grouped,next,-1),id)
+ for(let d=2;d<=12;d++)assert.equal(spaceAhead(grouped,id,d),approved[(i+d)%60])
+}
+for(let start=0;start<60;start+=15){
+ const assets=approved.slice(start+1,start+15).map(id=>modern[id])
+ assert.equal(new Set(assets.map(a=>a.region)).size,1)
+ const events=assets.map((a,i)=>a.price?-1:i).filter(i=>i>=0)
+ assert.deepEqual(events.map(i=>assets[i].type).sort(),['government','life','tax'])
+ assert(events.every((i,j)=>j===0||i-events[j-1]>1),'events separated')
+ for(const group of new Set(assets.filter(a=>a.price).map(a=>a.group))){
+  const positions=assets.map((a,i)=>a.group===group?i:-1).filter(i=>i>=0)
+  assert.equal(positions.at(-1)-positions[0]+1,positions.length,group+' contiguous')
+ }
+}
+assert.deepEqual(approved.slice(6,9),[54,59,52])
+assert.deepEqual(approved.slice(48,51),[12,3,11])
+assert.equal(Object.keys(propertyColors).length,new Set(Object.values(propertyColors)).size)
+assert.equal(color(modern[57]),'#ae364d');assert.equal(color(modern[58]),'#ae364d')
+assert.equal(color(modern[26]),'#c76b27');assert.equal(color(modern[24]),'#c76b27')
+assert.equal(color(modern[42]),color(modern[43]));assert.equal(color(modern[43]),color(modern[44]))
+for(const a of modern.filter(a=>a.price))assert.match(color(a),/^#[0-9a-f]{6}$/)
+const lowerSouthColors=modern.slice(46).map(a=>color(a))
+configureBoard55({rules55:false})
+assert.equal(color(modern[44]),'#a27a2c')
+assert.deepEqual(modern.slice(46).map(a=>color(a)),lowerSouthColors)
+configureBoard55(grouped)
+assert.deepEqual(modern.slice(46).map(a=>color(a)),lowerSouthColors)
+assert.deepEqual(Array.from({length:60},(_,i)=>spaceAhead(geo,0,i)),expected)
+console.log('Approved grouped route, fixed colours, event separation and legacy board verified.')
 // Actual board fit code: on a wide mouse/trackpad laptop, use the whole
 // measured board column, while touch devices and narrow windows stay square.
 const css=html.split('</style>')[0]

@@ -1,3 +1,6 @@
+## 0.66.57 — Grouped board
+New games use the approved geographic route with complete colour sets. Lower South starts Dunedin/Octagon, Life Events, Clutha/Central Grounds/Alpine, Regional Tax, Fiordland Power, Southern Plains/Southern Hills/Southern Harvest, Government Events, Ōamaru/Timaru. The other three sides retain their regional direction and keep every group together with separated special squares. Older games retain their original movement order. Colours are tied to the property group, not its board position; Dunedin/Octagon use raspberry red and Manawatū Engineering/New Plymouth rental copper orange. No purchase, development, pricing or card-rule changes.
+
 ## 0.66.56 — New board order
 New games start at Payday (bottom right). Travel left through Dunedin Apartment, Octagon Retail and the Lower South Island towards Timaru; District Court remains bottom left. Then travel from Canterbury to Picton up the left, Opportunity Centre top left, Wellington to Taupō across the top, Council Office top right, Lakeview Retreat to Kaitaia down the right. Regional Tax in the Upper North lies between Northland Gold and Hamilton Rental. Colours travel with their regions; property IDs, ownership and values are unchanged. Prior saved games use the prior route. No economic or card-rule changes.
 

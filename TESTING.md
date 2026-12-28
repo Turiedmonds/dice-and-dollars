@@ -1,3 +1,6 @@
+## 0.66.57
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. board-layout.test.mjs verifies the exact approved permutation, all group memberships contiguous, special-square separation, tax placement, fixed colours including legacy airport colour, corner locations, every roll and legacy route. mixed-replay adds 066f8 CPU/human replay and Payday/legacy 066f7 tests. Responsive layout unchanged; physical-device and live Firebase checks remain manual.
+
 ## 0.66.56
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Route tests verify all 60 unique squares, inverse and adjacency, corners, regional rail placement, tax adjacency, dice movement and old routes. Full 066f7 CPU/human replay, Payday and old 066f6 fixtures. tablet-layout.py checks two activity entries, hidden portfolio/CPU controls, full horizontal navigation, sidebar fit at tablet/laptop sizes, touch targets and portrait/short-screen fallbacks. This environment lacks an installed Chromium binary; rendered browser regression must run on a machine with Chromium (CHROMIUM_PATH) before claiming device-level verification.
 

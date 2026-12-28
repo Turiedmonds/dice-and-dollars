@@ -1,3 +1,6 @@
+## 0.66.57
+066f8 rooms use geographic-grouped; 066f7 rooms still use geographic, all earlier rooms retain their existing routes. Keep old checkpoints and replay rules intact. No new commands; the permutation is selected at room creation/replay and IDs remain stable. Deploy Hosting and Firestore rules together.
+
 ## 0.66.56
 066f7 rooms use geographic route; all earlier builds retain exactly their previous route and state shape. Card/corner IDs and all purchases stay stable. New navigation and progress controls are presentation-only, and old canonical action order is preserved. Deploy hosting and Firestore rules together.
 

@@ -1,3 +1,6 @@
+## 0.66.57
+Property sets take priority over strict individual geographic order. Use the approved grouped route without renumbering assets or changing economic membership. Fix colours by group identity, replace only Dunedin/Octagon and Manawatū Engineering/New Plymouth rental colours, retain existing event and rail colours. Do not migrate in-progress movement routes.
+
 ## 0.66.56
 Use an explicit geographic route permutation rather than renumbering assets or corners. Dunedin properties go first as requested; other Lower South business/farm/resort properties fill the route before Ōamaru/Timaru. Canterbury begins the next side. Regional tax gaps 16/12/14/18; retain tax ownership attribution by region. Dashboard avoids duplicate portfolio counts and long history; full history stays under History. Keep device-local CPU controls in Game settings and 44px major touch targets. Scroll remains a fallback for exceptionally short screens or large text.
 
