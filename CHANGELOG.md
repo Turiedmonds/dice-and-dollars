@@ -1,3 +1,7 @@
+## 0.66.66 — Penny chat and adjustable AI allowance
+- Give the conversation the available panel space; remove permanent instructions and preset prompts. Keep a compact AI settings/status control and message composer.
+- Default 50 AI requests per browser per UTC day; selectable 20/50/100; show remaining requests. Retain usage on limit changes, local fallback, consent, cooldown, Spark-only configuration and host controls. Same protocol 066fa, client 066fa-live4, cache 066fa-r4. Hosting only.
+
 ## 0.66.65 — Optional Penny AI developer test
 - Add optional conversational Gemini guidance using the current player's calculated fictional game facts, recent consented messages and game rules. No automatic game actions, background AI calls, hidden auction data or other players' private balances.
 - Keep original local Penny when offline, disabled, in rules-only mode, in auctions, or when the service fails. Host controls remain unchanged. Opt in per player/session; 20 requests per browser per UTC day, 5-second spacing, 18-second timeout, short answers.

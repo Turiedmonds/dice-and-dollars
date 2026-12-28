@@ -1,3 +1,6 @@
+## 0.66.66
+Run node --test tests/*.test.mjs tests/*.test.cjs, python tests/penny-layout.py and node scripts/prepare-hosting.mjs. Check selectable daily limits, usage retained when changing limits, quota reset, no preset prompts, independent transcript scroll, consent/settings and fallback in rendered browser viewports. Live provider and physical devices remain manual.
+
 ## 0.66.65
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. penny-ai.test.mjs uses a mocked model to verify no traffic by default, daily cap, cooldown, prompt size and successful answers. Mixed replay checks allowed facts and unchanged state. Release tests verify default disabled hosting bundle, configuration gate and rollback. Real Gemini/App Check and phone/iPad connectivity require project owner's configured test; see PENNY_SETUP.md. Do not count mocked calls as production tests.
 

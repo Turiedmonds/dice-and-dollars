@@ -1,3 +1,6 @@
+## 0.66.66
+Penny panel is a compact chat with no preset prompts. AI header opens consent/settings and shows remaining allowance. SetDailyLimit stores only 20/50/100, default 50; existing daily usage key and UTC reset retained. No added cloud calls or writes for settings. Keep consent and host restrictions, App Check and Spark gate. Protocol 066fa, client 066fa-live4/cache 066fa-r4.
+
 ## 0.66.65
 Optional AI only: pennyCloudFacts allowlists engine-calculated current-player facts and 44 direct-issue property quotes, recent consented conversation and public rules. No raw room, private bids, chat, other players' cash or write authority. penny-ai.mjs dynamically imports Firebase modular SDK on explicit opt-in only; separate named App Check app avoids changing game Firestore/auth. Default config false; only hosting build may turn it on with the confirmed Spark and eligible developer-test flags plus public site key. Local browser limit is not a server spending cap; Spark is the no-billing boundary. See PENNY_SETUP.md. Preserve existing engine, protocol, room rules and saves. Client 066fa-live3/cache 066fa-r3.
 

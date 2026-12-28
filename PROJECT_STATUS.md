@@ -1,3 +1,6 @@
+## 0.66.66
+Penny chat layout and adjustable per-browser daily allowance. No change to gameplay, save format, multiplayer or Firebase billing. Live provider quota may be lower than the selected allowance.
+
 ## 0.66.65
 Optional Gemini integration prepared for an eligible adult developer test. Default local Penny remains functional; actual AI availability requires Firebase Spark/App Check and a live smoke test. No billing changes or live AI calls from development. See PENNY_SETUP.md. Existing saved games and multiplayer protocol unchanged.
 

@@ -1,16 +1,29 @@
 // Penny's optional cloud advice. No game actions, Firestore calls or API secrets.
 export const PENNY_MODEL='gemini-3.5-flash-lite';
-export const DAILY_LIMIT=20;
-const usageKey='dd-penny-cloud-usage-v1';
-export function reserveRequest(storage,now=Date.now()){
+export const DAILY_LIMIT=50;
+export const DAILY_LIMIT_OPTIONS=Object.freeze([20,50,100]);
+const usageKey='dd-penny-cloud-usage-v1',limitKey='dd-penny-cloud-limit-v1';
+export function dailyUsage(storage=globalThis.localStorage,now=Date.now()){
  const day=new Date(now).toISOString().slice(0,10);
  try{
-  let usage=JSON.parse(storage.getItem(usageKey)||'null');
-  if(!usage||usage.day!==day)usage={day,count:0,last:0};
-  if(usage.count>=DAILY_LIMIT)return 'Daily AI allowance used. Local Penny is still available.';
-  if(usage.last&&now-usage.last<5000)return 'Please wait a few seconds. Local Penny is still available.';
-  storage.setItem(usageKey,JSON.stringify({day,count:usage.count+1,last:now}));return '';
- }catch{return 'AI usage limit could not be saved. Using local Penny.';}
+  const chosen=Number(storage.getItem(limitKey)),limit=DAILY_LIMIT_OPTIONS.includes(chosen)?chosen:DAILY_LIMIT;
+  const saved=JSON.parse(storage.getItem(usageKey)||'null');
+  const count=saved?.day===day&&Number.isSafeInteger(saved.count)&&saved.count>=0?saved.count:0;
+  const last=saved?.day===day&&Number.isFinite(saved.last)?saved.last:0;
+  return {day,limit,count,last,remaining:Math.max(0,limit-count)};
+ }catch{return null;}
+}
+export function setDailyLimit(storage,limit){
+ if(!DAILY_LIMIT_OPTIONS.includes(limit))return false;
+ try{storage.setItem(limitKey,String(limit));return true;}catch{return false;}
+}
+export function reserveRequest(storage,now=Date.now()){
+ const usage=dailyUsage(storage,now);
+ if(!usage)return 'AI usage limit could not be saved. Using local Penny.';
+ if(!usage.remaining)return 'Daily AI allowance used. Local Penny is still available.';
+ if(usage.last&&now-usage.last<5000)return 'Please wait a few seconds. Local Penny is still available.';
+ try{storage.setItem(usageKey,JSON.stringify({day:usage.day,count:usage.count+1,last:now}));return '';}
+ catch{return 'AI usage limit could not be saved. Using local Penny.';}
 }
 export function buildPrompt(question,facts,history=[]){
  return JSON.stringify({question:String(question).slice(0,500),gameFacts:facts,
