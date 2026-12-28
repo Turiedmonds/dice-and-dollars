@@ -1,3 +1,6 @@
+## 0.66.54
+Government deck expanded to 30, six movement cards across categories, targeted card conditions and regional effects, election workload, original illustrated scenes for all cards. 80 cards total pending Opportunity expansion to 30. Full career-specific advantages, long-run economic review and physical-device checks remain pending. Old rooms and saves remain on their original rules.
+
 ## 0.66.53
 First agreed Life Events release: extended Life deck and temporary effects, fatigue and overseas/second-job changes, asset-based property tiers and annual reviews, optional personal protection, Penny and insurance statistics. Existing games retain prior rules. Government/Opportunity decks and full 20-career perk review remain pending discussion. New protocol 066f4; deploy Hosting and Firestore rules together. Real-device verification and full long-duration economy/career balance playtesting remain pending.
 

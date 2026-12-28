@@ -1,3 +1,6 @@
+## 0.66.54 regression coverage
+Mixed replay adds 066f5 four-lap online game and direct checks for 30 government cards, exact categories, backward travel, forward Payday, no recursive card draw or artificial roll, court and outstanding summons, regional funds/backlog/expiry, optional credit stacking, and asset eligibility. Existing 066f4 tests retained. Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Physical device rendering and live Firebase verification are still needed.
+
 ## 0.66.53 verification
 Run node scripts/prepare-hosting.mjs; node --test tests/*.test.mjs tests/release-065.test.cjs; git diff --check. mixed-replay includes deterministic 066f4 replay and legacy builds, new Life outcomes and distribution, effect/recovery/eligibility tests, non-retroactive policy claims, yearly review, coverage quotes and simulated incidents across assets, Penny. Check real-device layout, pending confirmation, insurance choices for jointly owned and shared assets, direct Payday reconciliation, annual dismiss/restore + next-year reappearance, and host 066f4 with updated Firestore rules. Validate long-run financial outcomes after actual play; no claim of exhaustive pricing calibration or physical-device/Firebase emulator testing.
 

@@ -1,3 +1,6 @@
+## 0.66.54
+Protocol 066f5 enables rules54. 066f4 and older support unchanged. Travel/card decisions are normal canonical UI actions, resolved identically by every client. Artwork and travel indicator are visual only. Deploy hosting and Firestore rules together.
+
 ## 0.66.49 · Live property activity and statistics
 The acting controller may publish a property id and allowlisted tab using the existing advisory activity write. Revision, matching server timestamps, actor permission and 120-second expiry guard the context; legacy clients publish generic hints. No financial drafts or bids. Stats and card panels read confirmed state independently of Follow. Card use confirmation derives from newly confirmed history entries, not speculative local actions. Existing saves without a statistics ledger can have partial coverage depending on the checkpoint. No new game protocol; deploy Hosting and Firestore rules together.
 

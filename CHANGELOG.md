@@ -1,3 +1,10 @@
+## 0.66.54 — Everyday Government Events and card travel
+
+- 30 Government cards (8 positive, 8 negative, 8 decisions, 6 regional); Life remains 30 and Opportunity remains 20. Six movement cards replace repeated or neutral events across the three decks. The Opportunity deck's full expansion is deferred to its own review.
+- Illustrated card scenes (32 original pictures shared across related cards); specific everyday titles and explanations, real eligibility, payment and expiry terms, regional effects, targeted costs, campaign fatigue and half ordinary employment pay for mayors.
+- Card travel uses the normal position, Payday, purchase, tax and visitor-charge rules, without extra dice rolls or chained event draws. Immediate court travel bypasses Payday and requires a verdict roll. Movement does not bypass a pending summons. Previous saves and 066f4/earlier rooms keep legacy rules.
+- New online protocol 066f5, client 066f5-live1, cache 066f5-r1. Deploy hosting and Firestore rules together.
+
 ## 0.66.53 · Life Events, fatigue and insurance renewal
 - New games have 30 Life Events: 10 positive, 10 negative, eight decisions and two neutral. Government and Opportunity remain at 20 each until reviewed. Includes temporary earnings/living-cost changes, recovery, paid extra work, fixed pay review, training credit, inheritance, optional personal cover, and a resolution confirmation.
 - Four-level fatigue workload, projected risk and loss warnings, recovery, meaningful burnout, income limit for new second jobs and periodic overseas work with recovery.
