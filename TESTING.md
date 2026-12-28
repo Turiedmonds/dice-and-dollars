@@ -1,3 +1,7 @@
+## 0.66.60
+Mixed replay verifies identical art across each Life and Government category, distinct category illustrations, and unchanged Regional Tax renderer. Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs.
+Board-layout and tablet browser checks expect four black corner tiles with light labels.
+
 ## 0.66.59
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Board layout checks retain route, memberships and name-band readability; mixed replay covers the illustrated deck versions, property art and unique utility drawings. Responsive browser fixture checks neutral service tiles and the absence of set letters. Physical-device check remains separate.
 

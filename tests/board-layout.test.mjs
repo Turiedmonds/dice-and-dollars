@@ -141,7 +141,7 @@ for(let i=0;i<60;i++){
 configure58(grouped)
 assert.equal(name58(assets58[39]),'Buller Power');assert.equal(color58(assets58[39],grouped),'#a94e79')
 assert.equal(color58(assets58[44],grouped),'#597fba')
-assert.match(html,/data-corner-theme=ivory/)
+assert.match(html,/data-corner-theme=black/);assert.match(html,/data-corner-theme=black\] \.tilelabel\{color:#fffaf1/)
 assert.match(html,/data-set-theme\] \.tilelabel/)
 console.log('066f9: national categories, new palette, neutral service tiles, and all four 15-space Life Events gaps verified.')
 // Actual board fit code: on a wide mouse/trackpad laptop, use the whole

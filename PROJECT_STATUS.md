@@ -1,3 +1,7 @@
+## 0.66.60
+Life Events and Government Events category artwork replaced. Existing game rules and save formats unchanged.
+Black corner squares distinguish corner functions from neutral infrastructure.
+
 ## 0.66.59
 Property and event artwork refresh, smaller pop-up images, neutral service tiles and removal of set letters. No game rules or board route changes. Hosting-only update after 0.66.58.
 

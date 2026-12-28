@@ -1,3 +1,7 @@
+## 0.66.60
+Presentation only. eventCategoryArt60 draws consistent inline SVG category art for Life and Government Events. eventArt retains the Regional Tax and corner paths, and eventIllustration retains individual card scenes. No new room build or save flag. Client 066f9-live3, cache 066f9-r3.
+Use data-corner-theme=black on rules58 corner tiles with ivory labels. Old board colour themes unchanged.
+
 ## 0.66.59
 Presentation only: no new protocol or rule flag. Same 066f9 state and routes. Remove tile set marks; service labels use neutral styling, and propertyArt remains the shared rendering path with compact dialog sizing. cardTheme59 selects artwork for each deck version; miniatureArt59 uses inline SVG and avoids old raster atlas downloads. Existing card atlases remain in hosting for compatibility. Client 066f9-live2, cache 066f9-r2.
 

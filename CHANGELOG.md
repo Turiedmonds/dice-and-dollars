@@ -1,3 +1,7 @@
+## 0.66.60 — Event square illustrations
+- Replace Life Events with an illustrated pair of cards featuring a home and heart; Government Events uses an official document and gold seal. Identical category art on each matching square and its details. Individual card effects and illustrations, property art, Regional Tax, routes, saves and multiplayer protocol unchanged. Client 066f9-live3, cache 066f9-r3. Hosting-only update.
+- All four modern-board corners now have black backgrounds and white labels; keep the existing coloured corner icons and neutral infrastructure tiles.
+
 ## 0.66.59 — Cleaner tiles and compact illustrations
 - Removed visible property-set letters and infrastructure symbols. Utilities and Transport have neutral tile backgrounds and individual service artwork; ordinary set colour bands remain unchanged.
 - All property cards use the same vector artwork as the board, including Southern Gateway Hotel, with compact responsive image sizes. Corrected previously unreachable modern utility scenes and added water treatment detail. Life, Government, Opportunity and Regional Tax use small illustrated scenes.
