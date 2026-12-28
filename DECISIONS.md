@@ -1,3 +1,6 @@
+## 0.66.58
+Keep four utilities and four transport businesses; diversify Buller Power into Buller Fibre rather than add squares. Category counts use majority control, not minority ownership. Apply 5/10% savings to ordinary costs, with 10% larger tender budget at four controlled as a modest starting parameter; assess over longer games. Do not increase income automatically. Preserve prior rules and legacy colour IDs, present special categories independently. Full name bands, accessible black/white label contrast and group letters supplement colour. Choose ivory corners with dark text rather than black, retaining recognisable icons and rail colours. Only Lower South event squares move.
+
 ## 0.66.57
 Property sets take priority over strict individual geographic order. Use the approved grouped route without renumbering assets or changing economic membership. Fix colours by group identity, replace only Dunedin/Octagon and Manawatū Engineering/New Plymouth rental colours, retain existing event and rail colours. Do not migrate in-progress movement routes.
 

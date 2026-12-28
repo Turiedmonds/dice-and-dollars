@@ -65,6 +65,17 @@ try:
         page.locator("#board").wait_for(state="visible")
         for w,h in [(820,1180),(1024,1366),(768,1024),(1180,820),(1366,1024),(390,844),(844,390),(320,568),(1440,900)]:
             page.set_viewport_size({"width":w,"height":h})
+            tile_style=page.evaluate("""() => {
+              const tiles=[...document.querySelectorAll('#board .tile[data-set-theme]')]
+              const corners=[...document.querySelectorAll('#board .tile[data-corner-theme=ivory]')]
+              const icons=tiles.filter(t=>['utility','transport'].includes(t.dataset.setTheme))
+              return {tiles:tiles.length,corners:corners.length,icons:icons.length,
+               bands:tiles.every(t=>getComputedStyle(t.querySelector('.tilelabel')).backgroundColor!=='rgba(0, 0, 0, 0)'),
+               symbols:icons.every(t=>t.querySelector('.tile-set-mark svg')),
+               letters:tiles.filter(t=>!icons.includes(t)).every(t=>/^[A-O]$/.test(t.querySelector('.tile-set-mark').textContent)),
+               ivory:corners.every(t=>getComputedStyle(t).color==='rgb(41, 39, 38)')}
+            }""")
+            assert tile_style=={"tiles":44,"corners":4,"icons":8,"bands":True,"symbols":True,"letters":True,"ivory":True},(w,h,tile_style)
             page.evaluate("layoutFixture(true,false)")
             a=page.evaluate("layoutRead()")
             page.evaluate("layoutFixture(false,true)")

@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -224,7 +224,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -430,7 +430,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -771,6 +771,7 @@ await game('GOV0054A',2,false,4,'066f5','laps')
 await game('OPP0055A',2,false,4,'066f6','laps')
 await game('GEO0056A',2,false,4,'066f7','laps')
 await game('GEO0057A',2,false,4,'066f8','laps')
+await game('INF0058A',2,false,4,'066f9','laps')
 
 {
  const {g}=client('PENNYQA1',0,false,20,'066f2','laps')
@@ -1114,4 +1115,37 @@ await game('GEO0057A',2,false,4,'066f8','laps')
  const p=state.players[0];state.turn=0;state.phase='roll';state.doubles=0;p.pos=ids[58];p.laps=0
  g.engineRoll(state,[1,2]);assert.equal(p.pos,57);assert.equal(p.laps,1);assert(state.payday)
  console.log('066f8 grouped route, previous 066f7 room and Payday verified.')
+}
+
+{
+ const {g}=client('INFTEST58',0,false,40,'066f9','laps'),state=g.state
+ assert(state.rules58&&state.rules55);assert.equal(state.regionalRoute,'geographic-infrastructure')
+ const utility=[22,39,40,52],transport=[5,6,7,44],p=state.players[0],q=state.players[1]
+ state.shareUnit=1;state.stakes={};state.owners={}
+ // The API uses stable board IDs; retrieve actual assets via shipped source.
+ const board=Function(source.slice(source.indexOf('const board='),source.indexOf('const initial='))+'configureBoard55({rules55:true,rules58:true});return board')()
+ assert.equal(g.propertyName(board[39]),'Buller Fibre')
+ for(const id of utility){state.stakes[id]={0:1,1:49};state.owners[id]=0}
+ const a=board[22],baseline=g.assetCost(state,a),budget=g.tenderBudget(a,state,p),premium=g.insurancePremium(state,a)
+ assert.equal(g.infrastructureControlCount(state,p,'utility'),0);assert.equal(g.infrastructureBenefits(state,a).saving,0)
+ state.stakes[22][0]=51;assert.equal(g.infrastructureControlCount(state,p,'utility'),1);assert.equal(g.assetCost(state,a),baseline)
+ state.stakes[39][0]=51;assert.equal(g.infrastructureBenefits(state,a).saving,.05)
+ assert.equal(g.assetCost(state,a),Math.round((baseline-premium)*.95)+premium)
+ state.stakes[40][0]=51;assert.equal(g.infrastructureBenefits(state,a).saving,.10)
+ assert.equal(g.assetCost(state,a),Math.round((baseline-premium)*.9)+premium)
+ assert.equal(g.tenderBudget(a,state,p),budget)
+ state.stakes[52][0]=51;assert(g.infrastructureBenefits(state,a).larger);assert.equal(g.tenderBudget(a,state,p),Math.round(budget*1.1))
+ assert.equal(g.tenderBudget(a,state,q),budget)
+ for(const id of transport){state.stakes[id]={0:1};state.owners[id]=0}
+ assert.equal(g.infrastructureControlCount(state,p,'transport'),0)
+ state.stakes[5][0]=51;state.stakes[6][0]=51
+ assert.equal(g.infrastructureBenefits(state,board[5]).saving,.05);assert.equal(g.infrastructureBenefits(state,a).saving,.10)
+ state.stakes[52][0]=50;assert.equal(g.tenderBudget(a,state,p),budget)
+ state.stakes[39][0]=50;assert.equal(g.infrastructureBenefits(state,a).saving,.05)
+ state.stakes[40][0]=50;assert.equal(g.infrastructureBenefits(state,a).saving,0)
+ assert.equal(g.assetCost(state,a),baseline)
+ const copy=structuredClone(state);delete copy.rules58;assert.equal(g.infrastructureBenefits(copy,a).saving,0);assert.equal(g.assetCost(copy,a),baseline)
+ assert.match(g.assistantAnswer('How do utilities work?',state,0),/Utilities · 1\/4 controlled/)
+ assert.match(g.assistantAnswer('What is the infrastructure portfolio?',state,0,{},'rules'),/Rules only/)
+ console.log('066f9: independent control counts, minority holdings, 5/10% operating savings, insurance unchanged, larger tenders, loss of control and Penny verified.')
 }

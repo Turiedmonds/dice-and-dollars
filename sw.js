@@ -1,5 +1,5 @@
 const prefix = "dice-dollars-" + self.registration.scope + "-";
-const cacheName = prefix + "066f8-r1";
+const cacheName = prefix + "066f9-r1";
 const shell = ["./card-scenes.webp?v=54","./card-life-scenes.webp?v=54","./card-opportunity-scenes.webp?v=55","./board-economy.webp?v=51", "./cpu-player.mjs?v=1", "./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=4", "./apple-touch-icon.png?v=4", "./icon-192.png?v=4", "./icon-512.png?v=4"];
 self.addEventListener("install", (e) =>
   e.waitUntil(

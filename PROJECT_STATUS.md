@@ -1,3 +1,6 @@
+## 0.66.58
+New special investment categories and stronger board tile colours, group letters and infrastructure symbols, white/ivory corners, Buller Fibre, control-based operating-cost savings and larger tenders, evenly spaced Life Events. Existing board layouts, share values and legacy economic rules retained. Deploy Hosting and Firestore rules. Physical-device and long-game balance review remain manual.
+
 ## 0.66.57
 Approved grouping and colour correction. All new-game property sets remain consecutive; event squares separated; Alpine/Tax/Fiordland order corrected. Two colour replacements; stable asset IDs, existing saves/rooms and all economics retained. New online protocol 066f8. Hosting and Firestore rules deployment required.
 

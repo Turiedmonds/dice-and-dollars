@@ -1,3 +1,6 @@
+## 0.66.58
+066f9 rooms use geographic-infrastructure and rules58, deterministic asset 39 identity, category benefits and new tender quotes. Prior builds retain their original route, names, colours and economics. No new wire commands; benefits derive from confirmed stakes and normal Payday calculations. Deploy Hosting and Firestore rules together.
+
 ## 0.66.57
 066f8 rooms use geographic-grouped; 066f7 rooms still use geographic, all earlier rooms retain their existing routes. Keep old checkpoints and replay rules intact. No new commands; the permutation is selected at room creation/replay and IDs remain stable. Deploy Hosting and Firestore rules together.
 
