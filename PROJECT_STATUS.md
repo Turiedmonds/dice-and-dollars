@@ -1,3 +1,6 @@
+## 0.66.65
+Optional Gemini integration prepared for an eligible adult developer test. Default local Penny remains functional; actual AI availability requires Firebase Spark/App Check and a live smoke test. No billing changes or live AI calls from development. See PENNY_SETUP.md. Existing saved games and multiplayer protocol unchanged.
+
 ## 0.66.64
 Optional Firebase traffic reduction, background spectator pause and device-local diagnostics. Existing gameplay, saves, chat, notifications and security rules unchanged. Live cost reduction remains to be measured; see FIREBASE_COST_PLAN.md before reverting to Spark. Hosting only.
 

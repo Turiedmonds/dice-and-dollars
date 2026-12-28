@@ -93,7 +93,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-economy.webp?v=51') && html.includes('board-dd') && html.includes('id="ddred"'), 'Board uses illustrated economy and original red logo');
-assert(read('sw.js').includes('066fa-r2'),'offline cache has changed');
+assert(read('sw.js').includes('066fa-r3'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
@@ -104,15 +104,22 @@ for (const file of [touch,...manifest.icons.map(icon=>icon.src)]) {
   assert(fs.existsSync(file.split('?')[0]));
 }
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dd-hosting-'));
-const prepare = () => require('node:child_process').spawnSync(process.execPath,
-  [path.resolve('scripts/prepare-hosting.mjs')], {cwd:temp, encoding:'utf8'});
+const prepare = (extra={}) => require('node:child_process').spawnSync(process.execPath,
+  [path.resolve('scripts/prepare-hosting.mjs')], {cwd:temp, encoding:'utf8',env:{...process.env,DD_PENNY_SITE_KEY:'',DD_PENNY_SPARK_CONFIRMED:'',DD_PENNY_DEVELOPER_TEST_CONFIRMED:'',...extra}});
 try {
-  for (const file of ['card-scenes.webp','card-life-scenes.webp','card-opportunity-scenes.webp','board-economy.webp','board-deco.svg','board-wordmark.svg','index.html','cpu-player.mjs','online.js','firebase-online.js','sw.js','manifest.webmanifest','icon.svg','apple-touch-icon.png','icon-192.png','icon-512.png'])
+  for (const file of ['card-scenes.webp','card-life-scenes.webp','card-opportunity-scenes.webp','board-economy.webp','board-deco.svg','board-wordmark.svg','index.html','cpu-player.mjs','penny-ai.mjs','penny-cloud-config.mjs','online.js','firebase-online.js','sw.js','manifest.webmanifest','icon.svg','apple-touch-icon.png','icon-192.png','icon-512.png'])
     fs.copyFileSync(file, path.join(temp,file));
   const result = prepare();
   assert.equal(result.status, 0, result.stderr);
   const bundle = path.join(temp,'hosting-public');
   assert.equal(read(path.join(bundle,'index.html')),html);
+  assert.match(read(path.join(bundle,'penny-cloud-config.mjs')),/enabled:false/);
+  const key='test_public_site_key_123456789';
+  assert.notEqual(prepare({DD_PENNY_SITE_KEY:key,DD_PENNY_SPARK_CONFIRMED:'yes'}).status,0);
+  assert.equal(prepare({DD_PENNY_SITE_KEY:key,DD_PENNY_SPARK_CONFIRMED:'yes',DD_PENNY_DEVELOPER_TEST_CONFIRMED:'yes'}).status,0);
+  assert.match(read(path.join(bundle,'penny-cloud-config.mjs')),/"enabled":true/);
+  assert.equal(prepare().status,0);
+  assert.match(read(path.join(bundle,'penny-cloud-config.mjs')),/enabled:false/);
   for (const icon of ['card-scenes.webp','card-life-scenes.webp','card-opportunity-scenes.webp','board-economy.webp','board-deco.svg','board-wordmark.svg','apple-touch-icon.png','icon-192.png','icon-512.png'])
     assert.deepEqual(fs.readFileSync(path.join(bundle,icon)),fs.readFileSync(icon));
   fs.writeFileSync(path.join(temp,'index.html'), html.replace('online.js?v=066fa','online.js?v=stale'));
@@ -166,5 +173,5 @@ for(const regionalRoute of [undefined,true,'compass']){
  }
  assert.equal(cells.size,60);
 }
-assert(html.includes('Version 0.66.64'));
+assert(html.includes('Version 0.66.65'));
 assert(html.includes('id="cpuOptions"'));

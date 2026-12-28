@@ -15,6 +15,8 @@ Test with a comparable six-human, 40-lap game on real devices (including iPhone/
 Check current Firebase plan, linked billing account, other services, hosting traffic and database size before any billing changes. Review backup/export options for valuable saved games. After the live test passes and the owner approves, switch the project to Spark if all currently used features are supported. Verify resume, chat, and gameplay after the change. No automatic downgrade in this release. If quota runs out, pause the game, keep the local checkpoint and resume after the next reset. Do not clear browser storage or delete the room.
 
 ## Penny
+The v0.66.65 optional developer-test implementation is documented in PENNY_SETUP.md. A default deployment still makes no AI requests. The Gemini Developer API free tier requires Spark, and its current terms limit professional/business use and exclude applications likely to be accessed by under-18s; check applicability before activation.
+
 Keep Penny's local advice as a working fallback. A separate opt-in integration can test Firebase AI Logic with the Gemini Developer API on Spark, an eligible no-cost model and App Check, after verifying current terms and limits. Never add billing or an exposed developer API secret; do not send private bids, chats, device identifiers or unrelated player details. Give Penny only the player's relevant state and game rules; no game-action authority. Limit calls, handle quota errors using local Penny, and allow the host to disable it. Review the actual no-cost usage/privacy limits and App Check settings before enabling. No external AI calls in v0.66.64.
 
 Deploy:

@@ -1,3 +1,6 @@
+## 0.66.65
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. penny-ai.test.mjs uses a mocked model to verify no traffic by default, daily cap, cooldown, prompt size and successful answers. Mixed replay checks allowed facts and unchanged state. Release tests verify default disabled hosting bundle, configuration gate and rollback. Real Gemini/App Check and phone/iPad connectivity require project owner's configured test; see PENNY_SETUP.md. Do not count mocked calls as production tests.
+
 ## 0.66.64
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. traffic-budget.test.mjs drives a deterministic clock through focus, background, recovery, required/optional panels, rapid open/close, coalescing, quota errors and legacy context fallback. chat-assistant and alerts-recovery verify the retained notification/recovery paths. Optional DD_LONG_TRAFFIC_TEST=1 node --test tests/mixed-replay.test.mjs adds six-human 40-lap replay (no billed operations). The isolated six-human driver completed 6,135 committed commands, with identical live and cold replay state. All 21 regression files passed. Live Firebase and physical devices remain separate: follow FIREBASE_COST_PLAN.md.
 

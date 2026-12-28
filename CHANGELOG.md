@@ -1,3 +1,8 @@
+## 0.66.65 — Optional Penny AI developer test
+- Add optional conversational Gemini guidance using the current player's calculated fictional game facts, recent consented messages and game rules. No automatic game actions, background AI calls, hidden auction data or other players' private balances.
+- Keep original local Penny when offline, disabled, in rules-only mode, in auctions, or when the service fails. Host controls remain unchanged. Opt in per player/session; 20 requests per browser per UTC day, 5-second spacing, 18-second timeout, short answers.
+- Default deployment is local-only. An eligible adult developer test requires confirmed Spark, public App Check site key, and opt-in. See PENNY_SETUP.md. No external model or live quota tests yet. Same protocol 066fa, client 066fa-live3, cache 066fa-r3. Hosting only.
+
 ## 0.66.64 — Lower optional Firebase traffic
 - Avoid redundant room fetches during ordinary focus changes. After a long background period, check the room if no confirmed update arrived; disconnected and unconfirmed moves retain recovery.
 - Coalesce successive optional public panels (1.5 seconds) and activity changes (2 seconds); first panels, compulsory decisions, clears and gameplay actions keep their existing paths. Cancel unsent brief visits; only retry legacy property-context hints on permission rejection.

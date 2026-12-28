@@ -463,7 +463,7 @@ export function openOnline(g, mode, autoCode = '') {
   }
   async function startDeviceRequest(){
     stopRequest?.();clearTimeout(requestExpiry);
-    api=await import("./firebase-online.js?v=066fa-live2");
+    api=await import("./firebase-online.js?v=066fa-live3");
     device=await api.identity();
     const key=await api.requestDevice();
     if(closed)return;
@@ -486,7 +486,7 @@ export function openOnline(g, mode, autoCode = '') {
     stopRequest?.();clearTimeout(requestExpiry);
     const profile={name:name.value.trim(),gender:+fields.gender?.value?"female":"male",skin:fields.skin?+fields.skin.value:2};
     if(!profile.name){msg.textContent="Enter your name first.";return}
-    api=await import("./firebase-online.js?v=066fa-live2");device=await api.identity();uid=device;
+    api=await import("./firebase-online.js?v=066fa-live3");device=await api.identity();uid=device;
     const key=await api.requestTakeover(profile);
     if(closed)return;
     body.replaceChildren(el("h2","Take over a computer"),el("p","Send this request code to the host. You will receive the computer’s financial position to review before accepting."),el("h2",key),el("p","Expires in five minutes. Keep this screen open."));
@@ -531,7 +531,7 @@ export function openOnline(g, mode, autoCode = '') {
               /^[A-HJ-NP-Z2-9]{8}$/.test(code),
               "Invalid room code.",
             );
-          api = await import("./firebase-online.js?v=066fa-live2");
+          api = await import("./firebase-online.js?v=066fa-live3");
           requireValid(api.build === "066fa", "Update the app.");
           device = await api.identity();
           uid=device;
