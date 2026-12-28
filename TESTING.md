@@ -1,3 +1,6 @@
+## 0.66.68
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Mixed replay covers 066fb and older versions, Police Officer service and training credits, first purchase windows, project eligibility, contract maturity, all 44 art mappings, and stage/renovation differences. Check original board, property modal and development art dimensions on iPad/iPhone in both orientations and laptop; actual-device verification remains manual. Deploy Hosting and Firestore rules together.
+
 ## 0.66.67
 Run node --test tests/*.test.mjs tests/*.test.cjs, python tests/penny-layout.py and node scripts/prepare-hosting.mjs. Verify current offer and selected share quantity, arithmetic, private seat isolation, unchanged game state and mocked conversations. Live verification: open a property, ask “Is this worth buying?”, then “What if I financed it instead?”, and compare quotes with the actual game dialog. Try a dictated follow-up and inspect the result on iPad/iPhone. No cloud requests merely for opening dialogs; no cloud requests during auctions.
 

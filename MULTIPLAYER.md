@@ -1,3 +1,6 @@
+## 0.66.68
+New protocol 066fb adds deterministic rules68 card eligibility and waiting windows. Older rooms keep earlier card behaviour; local saved games retain their stored flags. No new wire actions or board IDs. New artwork applies across all versions; gameplay is unchanged for old versions. Hosting and Firestore rules deploy together.
+
 ## 0.66.64
 The room and immutable action transaction are unchanged. Ordinary focus changes use the existing confirmed listener rather than a second server request. Long background return with stale confirmation and actual recovery still check the server. Optional live panel listener pauses after 30 seconds hidden; chat and nudge remain active. Repeated optional panel and activity updates coalesce, without delaying committed commands or required panels beyond existing debounce. Older clients/rooms remain supported. Diagnostics count local requests/callbacks, not billing. Hosting only; no rule migration.
 

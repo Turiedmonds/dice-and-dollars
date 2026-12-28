@@ -1,3 +1,8 @@
+## 0.66.68 — Detailed property illustrations and fairer card expiry
+- Replace all 44 property base scenes with coordinated illustrations, shared by board squares and property details. Keep original dimensions, development stages, active land uses and renovation overlays; older Buller Power retains a separate wind generation scene.
+- Review all 80 cards: defer training credits until service eligibility, defer first-property/share vouchers until usable access, skip structurally inapplicable project offers and contracts that cannot mature before a known lap finish. No changes to rewards, costs or odds. See CARD_EXPIRY_AUDIT.md.
+- New games use rules68 / protocol 066fb; retain older saves and replay behaviour. Client 066fb-live1, cache 066fb-r1. Deploy Hosting and Firestore rules together. Penny remains optional on Spark.
+
 ## 0.66.67 — Penny understands game decisions
 - Ground natural follow-up questions in current game facts, the open property/decision and selected share quantity. Provide engine-calculated cash flow, tax, loan quotes, upgrade costs and career forecasts. Give appropriately detailed answers without preset advice.
 - Accept longer questions and messages, preserve recent consented conversation, support keyboard dictation, render plain text with headings and emphasis. No background AI calls, screenshot capture, automatic moves or changes to the daily allowance.

@@ -1,3 +1,6 @@
+## 0.66.68
+Use rules68 only for newly created local/066fb games. Waiting training credits track service years until the threshold is met; waiting purchase cards start expiry on eligible landing/top-up access. Do not change historical gameplay during replay. New guards are structural, not affordability tests. Keep card IDs, durations once eligible, reward values, odds and existing purchase rules. See CARD_EXPIRY_AUDIT.md. Three WebP sprite sheets are mapped by immutable property ID in propertySceneIds; use the same 220 × 155 SVG footprint, retain stage changes, land uses and installed upgrade markers. Asset 39 has legacy wind artwork. Hosting preparation and offline cache copy the sheets. New client 066fb-live1, cache 066fb-r1. Deploy Hosting + Firestore rules, with existing Penny Spark setup flags.
+
 ## 0.66.67
 Penny receives current-seat structured facts on Send only, with an allowlisted dialog context from the private Penny button, or the current pending offer/event. Quotes use cloned game state; no raw DOM, screenshot, hidden outcomes, player names or other players' private balances. Keep existing host, consent, auction, local-fallback and Spark guards. The 12-message history is limited to consented conversation. Support native keyboard dictation via the text composer. Keep protocol 066fa and client 066fa-live5/cache 066fa-r5.
 

@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{courtOffence,courtReason,releaseFee,prisonImpact,courtRulesText,directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,pennyCloudFacts,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{trainingQuote,trainingWait,expireCards,heldOpportunityCard,opportunity55Eligible,opportunity55Held,activateLandingCredit,cardExpiryStatus,cardDuration,projectCardEligible,propertySprite,courtOffence,courtReason,releaseFee,prisonImpact,courtRulesText,directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,pennyCloudFacts,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=Array.from({length:humanCount},(_,i)=>String.fromCharCode(65+i))
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -244,7 +244,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds",humanCo
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -450,7 +450,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -793,6 +793,7 @@ await game('GEO0056A',2,false,4,'066f7','laps')
 await game('GEO0057A',2,false,4,'066f8','laps')
 await game('INF0058A',2,false,4,'066f9','laps')
 await game('COURT063',2,false,4,'066fa','laps')
+await game('CARDS068',2,false,4,'066fb','laps')
 // Optional full-length six-human deterministic replay; no Firebase traffic.
 if(process.env.DD_LONG_TRAFFIC_TEST==='1')await game('BUDGET64',0,true,40,'066fa','laps',6)
 
@@ -1192,10 +1193,10 @@ if(process.env.DD_LONG_TRAFFIC_TEST==='1')await game('BUDGET64',0,true,40,'066fa
   assert(new Set(art.map(v=>v.innerHTML)).size>=cards.length*.8,kind+' variety')
  }
  const assets=g.board.filter(a=>a.price),arts=assets.map(a=>g.propertyArt(a).innerHTML)
- assert(arts.every(v=>v.includes('<svg')&&!/<img|<image|undefined|NaN/.test(v)))
+ assert(arts.every(v=>v.includes('<svg')&&!/<img|undefined|NaN/.test(v)&&v.includes('property-scenes-')))
  const utility=[22,39,40,52].map(id=>g.propertyArt(g.board[id]).innerHTML)
  assert.equal(new Set(utility).size,4)
- assert.match(g.propertyArt(g.board[43]).innerHTML,/#b45c48/)
+ assert.match(g.propertyArt(g.board[43]).innerHTML,/property-scenes-central/)
  for(const a of g.board.filter(a=>['tax','government','life'].includes(a.type)))assert(g.eventArt(a).dataset.artTheme)
  console.log('Compact shared property artwork, illustrated decks across rule versions and four individual utility scenes passed.')
 }
@@ -1281,4 +1282,47 @@ if(process.env.DD_LONG_TRAFFIC_TEST==='1')await game('BUDGET64',0,true,40,'066fa
  assert.match(g.assistantAnswer('Why have I been summoned to court?',card.state,card.state.turn),/Unsafe driving/)
  assert(g.applyCard54(card.state,card.p,'government',4));assert.equal(card.p.offence,1);assert(card.p.courtTrial);assert.match(g.courtReason(card.p,card.state),/Unsafe driving/)
  console.log('066fa: all 36 verdict rolls, free doubles release at every attempt, compulsory fees, distinct doubles reason, and Penny privacy/follow-up passed.')
+}
+
+// Rules68: a card must offer a real opportunity, without changing legacy outcomes.
+{
+ const {g}=client('CARDWIN68',0,false,40,'066fb','laps'),state=g.state,p=state.players[0]
+ assert(state.rules68);state.phase='roll';state.turn=0;p.career=0;p.careerLevel=0;p.serviceYears=0;p.laps=0;p.cash=100000
+ const life=g.deckFor(state,'life').findIndex(c=>c[2]==='trainingCredit'),gov=g.deckFor(state,'government').findIndex(c=>c[2]==='trainingCredit')
+ assert.equal(g.deckFor(state,'life').length+g.deckFor(state,'government').length+g.deckFor(state,'opportunity').length,80)
+ assert(g.card54Eligible(state,p,'government',gov))
+ assert(g.applyCard54(state,p,'government',gov,true));assert.equal(p.lifeEffects.trainingCredit.until,5);assert.equal(p.lifeEffects.trainingCredit.waitingFor,'training')
+ assert(!g.card54Eligible(state,p,'government',gov));assert(!g.opportunity55Eligible(state,p,5))
+ for(let lap=1;lap<=3;lap++){p.laps=p.serviceYears=lap;g.expireCards(p);assert.equal(p.lifeEffects.trainingCredit.until,5)}
+ assert(!p.lifeEffects.trainingCredit.waitingFor);assert(g.trainingQuote(p).allowed);assert.equal(g.trainingQuote(p).fee,2000)
+ delete p.lifeEffects.trainingCredit;p.laps=p.serviceYears=0
+ assert(g.applyLife53(state,p,life));assert.equal(p.lifeEffects.trainingCredit.until,5)
+ delete p.lifeEffects.trainingCredit
+ const credit=g.heldOpportunityCard(state,p,5,4);p.cards=[credit]
+ assert.equal(credit.expires,7);assert.equal(g.cardExpiryStatus(state,p,credit).waitingFor,'training')
+ p.laps=2;p.serviceYears=1;g.expireCards(p);assert.equal(credit.expires,8)
+ p.laps=4;p.serviceYears=3;g.expireCards(p);assert.equal(credit.expires,8);assert(!credit.waitingFor)
+ p.laps=8;g.expireCards(p);assert.equal(p.cards.length,0)
+ p.laps=0;p.serviceYears=0;p.cards=[];p.assets=[];p.everProperty55=false
+ assert(!g.opportunity55Eligible(state,p,2));assert(!g.opportunity55Eligible(state,p,3));assert(!g.opportunity55Eligible(state,p,7))
+ const first=g.heldOpportunityCard(state,p,9,5);p.cards=[first];assert(!('expires' in first))
+ p.laps=6;g.expireCards(p);assert.equal(p.cards.length,1)
+ g.activateLandingCredit(state,p,g.board[1]);assert.equal(first.expires,11);assert(!first.waitingFor)
+ const share=g.heldOpportunityCard(state,p,8,5);p.cards=[share];assert.equal(share.waitingFor,'landing')
+ g.activateLandingCredit(state,p,g.board[5]);assert.equal(share.expires,11)
+ p.cards=[];p.laps=39;p.serviceYears=0
+ assert(!g.opportunity55Eligible(state,p,5));assert(!g.opportunity55Eligible(state,p,14));assert(!g.opportunity55Eligible(state,p,16));assert(g.opportunity55Eligible(state,p,4))
+ const properties=g.board.filter(a=>a.price);assert.equal(properties.length,44)
+ assert.equal(new Set(properties.map(a=>g.propertySprite(a.id))).size,44)
+ for(const a of properties)assert.match(g.propertyArt(a).innerHTML,/property-scenes-/)
+ const land=g.board[1],base=g.propertyArt(land).innerHTML
+ state.upgrades={[land.id]:1};const serviced=g.propertyArt(land).innerHTML;assert.notEqual(base,serviced)
+ state.upgrades[land.id]=2;const house=g.propertyArt(land).innerHTML;assert.notEqual(serviced,house)
+ state.upgrades[land.id]=3;assert.notEqual(house,g.propertyArt(land).innerHTML)
+ state.minorImprovements={[land.id]:[['Solar panels']]};assert.match(g.propertyArt(land).innerHTML,/upgrades/)
+ const old=client('CARDOLD8',0,false,40,'066fa','laps').g,oldState=old.state,oldP=oldState.players[0]
+ assert(!oldState.rules68);oldP.career=0;oldP.laps=oldP.serviceYears=0
+ assert(old.applyCard54(oldState,oldP,'government',gov,true));assert.equal(oldP.lifeEffects.trainingCredit.until,2)
+ assert.equal(old.heldOpportunityCard(oldState,oldP,5,4).expires,4)
+ console.log('066fb: all 80 cards counted, training eligibility and deferred purchase windows, dead offers, endgame maturity, 44 artwork scenes and legacy expiry verified.')
 }

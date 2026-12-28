@@ -1,4 +1,4 @@
-# Penny AI: v0.66.67
+# Penny AI: v0.66.68
 The default release makes zero Gemini requests. Existing games and saved rooms use their unchanged protocol and rules. You can pause and resume an unfinished game; no need to finish it before updating. All players should reload the updated app.
 
 ## Account setup (project owner)

@@ -1,3 +1,6 @@
+## 0.66.68
+All 44 property base illustrations refreshed; development, active land uses and installed upgrades remain visible. Card eligibility audit covers all 80 current events. New games use rules68; prior saves keep their original rules. Hosting and Firestore rules deployment required. Physical-device rendering and live Firebase remain manual checks.
+
 ## 0.66.67
 Penny conversation includes engine-derived decision context, property/share and financing comparisons, career forecasts and longer natural answers. No changes to existing saves, game rules, costs or multiplayer protocol. Cloud answers remain optional and require eligible testing; native dictation depends on device settings.
 

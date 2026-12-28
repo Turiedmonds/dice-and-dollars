@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{db}/documents {
   // Device ownership is separate from immutable seat IDs used by history.
-  function controller(r,seat){return r.get('controllers',{}).get(seat,r.build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] && seat.matches('CPU[0-3]') ? null : seat);}
+  function controller(r,seat){return r.get('controllers',{}).get(seat,r.build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] && seat.matches('CPU[0-3]') ? null : seat);}
   function controlled(r,seat){return seat in r.members && controller(r,seat)==request.auth.uid;}
   function matchesSeat(r,i,device){return r.members.size()>i && controller(r,r.members[i])==device;}
   function hasDevice(r,device){
@@ -16,7 +16,7 @@ service cloud.firestore {
    return p.keys().hasOnly(['name','gender','skin']) && p.name is string && p.name.size()>0 && p.name.size()<=32
     && p.gender in ['male','female'] && p.skin is int && p.skin>=0 && p.skin<6;
   }
-  function takeoverHost(r){return r.build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] && r.status=='playing' && r.actor==r.host && controlled(r,r.host);}
+  function takeoverHost(r){return r.build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] && r.status=='playing' && r.actor==r.host && controlled(r,r.host);}
   function vacantCPU(r,seat){return seat is string && seat.matches('CPU[0-3]') && seat in r.members && controller(r,seat)==null;}
   match /deviceTransfers/{key} {
    allow create: if request.auth!=null && key.matches('[A-HJ-NP-Z2-9]{10}')
@@ -73,7 +73,7 @@ service cloud.firestore {
      && p.gender in ['male','female'] && p.career is int && p.career>=0 && p.career<20;
    }
    function validSettings(x){
-    return (fresh().build in ['066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa']
+    return (fresh().build in ['066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb']
       ? (x.keys().size()==14 && x.autoEnd is bool && x.cpuCount is int && x.cpuCount>=0 && x.cpuCount<=4)
       : (x.keys().size()==12 || (x.keys().size()==13 && x.autoEnd is bool))) && x.winMode in ['rounds','laps','classic','freedom']
      && x.winRounds in [5,10,15,20,40,60,100] && x.speed in [120,240,380]
@@ -84,7 +84,7 @@ service cloud.firestore {
    function unused(i,c){return old().members.size()<=i || old().profiles[old().members[i]].colour!=c;}
    function join(){
     let p=fresh().profiles[uid()];
-    return (!(old().build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa']) || !uid().matches('CPU[0-3]')) && only(['updated','members','profiles']) && old().members.size()+(old().build in ['066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa']?old().settings.cpuCount:0)<6
+    return (!(old().build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb']) || !uid().matches('CPU[0-3]')) && only(['updated','members','profiles']) && old().members.size()+(old().build in ['066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb']?old().settings.cpuCount:0)<6
      && fresh().members==old().members.concat([uid()])
      && fresh().profiles.diff(old().profiles).affectedKeys().hasOnly([uid()])
      && profile(p) && unused(0,p.colour) && unused(1,p.colour) && unused(2,p.colour)
@@ -100,18 +100,18 @@ service cloud.firestore {
     return (only(['updated','ready']) && fresh().ready is list &&
      (fresh().ready==old().ready.removeAll([uid()]) ||
       (!(uid() in old().ready) && fresh().ready==old().ready.concat([uid()]))))
-     || (old().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] && uid()==old().host && only(['updated','approved'])
+     || (old().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] && uid()==old().host && only(['updated','approved'])
       && fresh().approved is list && fresh().approved.size()==old().approved.size()+1
       && fresh().approved.hasAll(old().approved) && old().members.hasAll(fresh().approved)
       && fresh().approved.removeAll(old().approved).size()==1)
-     || ((old().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] ? (only(['updated','members','profiles','ready','approved']) && fresh().approved==old().approved.removeAll(gone)) : only(['updated','members','profiles','ready'])) && gone.size()==1
+     || ((old().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] ? (only(['updated','members','profiles','ready','approved']) && fresh().approved==old().approved.removeAll(gone)) : only(['updated','members','profiles','ready'])) && gone.size()==1
       && (uid()==old().host || gone[0]==uid()) && !(old().host in gone)
       && fresh().members==old().members.removeAll(gone)
       && fresh().ready==old().ready.removeAll(gone)
       && fresh().profiles.diff(old().profiles).removedKeys().hasAll(gone)
       && fresh().profiles.diff(old().profiles).affectedKeys().hasOnly(gone))
-     || (uid()==old().host && (old().build in ['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] ? ((old().build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa']? (only(['updated','status','setup','members']) && startedMembers()) : only(['updated','status','setup'])) && fresh().setup is string && fresh().setup.size()>0 && fresh().setup.size()<=4000) : only(['updated','status'])) && fresh().status=='playing'
-      && old().members.size()>=2 && old().ready.hasAll(old().members) && (!(old().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'])||old().approved.hasAll(old().members)));
+     || (uid()==old().host && (old().build in ['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] ? ((old().build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb']? (only(['updated','status','setup','members']) && startedMembers()) : only(['updated','status','setup'])) && fresh().setup is string && fresh().setup.size()>0 && fresh().setup.size()<=4000) : only(['updated','status'])) && fresh().status=='playing'
+      && old().members.size()>=2 && old().ready.hasAll(old().members) && (!(old().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'])||old().approved.hasAll(old().members)));
    }
    function advance(){
     let m=fresh().last;
@@ -123,7 +123,7 @@ service cloud.firestore {
      && m.next in old().members && fresh().actor==m.next && controller(old(),m.next)!=null
      && m.finished is bool && fresh().status==(m.finished?'finished':'playing')
      && m.command is string && m.command.size()>0 && m.command.size()<=16000
-     && (!(old().build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa']) || m.command.matches('[[].*') || m.command.matches('[{]"(seal|reveal)":.*[}]') || m.command=='{"cpuContinue":true}' ||
+     && (!(old().build in ['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb']) || m.command.matches('[[].*') || m.command.matches('[{]"(seal|reveal)":.*[}]') || m.command=='{"cpuContinue":true}' ||
         (old().actor==old().host && m.next==old().host && m.command.matches('[{]"seatChange":[{]"index":[0-5],"cpu":(true|false),"profile":null[}][}]')))
      && getAfter(/databases/$(db)/documents/tables/$(code)/moves/$(id)).data==m;
    }
@@ -131,13 +131,13 @@ service cloud.firestore {
    allow create: if request.auth!=null && !uid().matches('CPU[0-3]') && code.matches('[A-HJ-NP-Z2-9]{8}')
     && fresh().keys().hasOnly(['build','host','members','profiles','ready','settings','status','rev','actor','updated','approved','assistantMode'])
     && fresh().get('assistantMode','full') in ['full','rules','off']
-    && (fresh().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] ? fresh().approved==[uid()] : !('approved' in fresh()))
-    && fresh().build in ['064b1','064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] && fresh().host==uid() && fresh().members==[uid()]
+    && (fresh().build in ['066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] ? fresh().approved==[uid()] : !('approved' in fresh()))
+    && fresh().build in ['064b1','064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] && fresh().host==uid() && fresh().members==[uid()]
     && fresh().profiles.keys().hasOnly([uid()]) && profile(fresh().profiles[uid()])
     && fresh().ready==[] && validSettings(fresh().settings) && fresh().status=='lobby'
     && fresh().rev==0 && fresh().actor==uid() && fresh().updated==request.time;
    function activity(){
-    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'] && old().status=='playing' && controlled(old(),old().actor)
+    return old().build in ['064b2','064b3','064b4','064b5', '064b6', '064b7', '064b8','066e1','066e2','066e3','066e4','066e5','066e6','066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'] && old().status=='playing' && controlled(old(),old().actor)
       && only(['hint','hintRev','hintAt','hintAsset','hintTab','hintContextAt']) && fresh().hintRev==old().rev
       && fresh().hintAt==request.time && fresh().hint in ['idle','financing','property','tender','opportunity','trade','career','portfolio']
       && (!fresh().diff(old()).affectedKeys().hasAny(['hintAsset','hintTab','hintContextAt']) ||
