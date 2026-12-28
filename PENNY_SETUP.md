@@ -1,4 +1,4 @@
-# Penny AI: v0.66.66
+# Penny AI: v0.66.67
 The default release makes zero Gemini requests. Existing games and saved rooms use their unchanged protocol and rules. You can pause and resume an unfinished game; no need to finish it before updating. All players should reload the updated app.
 
 ## Account setup (project owner)
@@ -30,3 +30,6 @@ firebase deploy --only hosting
 Reload https://dice-and-dollars.web.app, start a short local test or resume a saved game, open Penny, tap AI off, read and accept the data notice. Ask “Should I get a second job?” and “How much would that add to my next payday?” The AI answer is marked as AI guidance; if unavailable, existing local Penny answers instead. Check the Firebase AI Logic request count and provider status. Test iPad/iPhone and laptop, host off/rules-only, game resumed, and an auction. No AI calls should occur for gameplay alone, while rules-only/off, within an auction, or to prefill an automatic modal. No live provider testing has been performed in the development environment.
 
 The default is 50 requests per browser per UTC day. Tap the AI status in Penny’s header to select 20, 50 or 100, view remaining requests, or turn AI off. All players in the same browser share the allowance. Changing the setting does not clear requests already used. Failed attempts may count; the quota resets at midnight UTC (1 pm NZ daylight time / noon NZ standard time). These browser-local limits and 5-second spacing are convenience controls, not a project-wide money cap or a guaranteed Google quota. Google can stop requests sooner. App Check protects requests; Spark enforces its service quotas. Stay on Spark while using the free configuration; a later Blaze upgrade can incur Gemini charges. Disable cloud AI before switching plans. If quota is reached, local guidance stays available.
+
+## Conversation test
+Open a property or pending purchase and tap its Penny button. Ask “Is this worth buying?” followed by “What if I financed it instead?” or choose a share quantity and ask “How much cash would I have left?” Compare the figures against the game quotes. Use keyboard dictation if enabled on your device. Penny receives recognised decision context when you send a question, not screen images or background microphone audio. The current model and free-tier limits are unchanged; longer conversations may exhaust provider quota earlier.

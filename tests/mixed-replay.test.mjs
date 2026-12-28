@@ -98,7 +98,16 @@ function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
  const state=g.state;state.players[0].name='PRIVATE_PLAYER_NAME';state.players[1].name='OTHER_PLAYER_NAME';state.players[1].cash=987654321;
  const before=structuredClone(state),facts=g.pennyCloudFacts(state,0,'Local calculation');
  assert.equal(facts.cash,state.players[0].cash);assert.equal(facts.board.length,44);
- assert(facts.board.every(a=>Number.isFinite(a.listedPrice)&&Number.isFinite(a.yourPurchaseQuote)));
+ assert(facts.board.every(a=>Number.isFinite(a.listedPrice)&&Number.isFinite(a.yourPurchaseQuote)&&Number.isFinite(a.netGainAfterTaxAndRepayments)));
+ assert(facts.careerDetail.nextPromotion);assert(Number.isFinite(facts.careerDetail.secondJob.withJob.estimatedPayday));
+ assert.equal(facts.estimatedPayday,facts.paydayBreakdown.salary+facts.paydayBreakdown.secondJob+facts.paydayBreakdown.investmentIncome-facts.paydayBreakdown.investmentCosts-facts.paydayBreakdown.tax-facts.paydayBreakdown.living-facts.paydayBreakdown.workCosts-facts.paydayBreakdown.repayments-facts.paydayBreakdown.personalPremium+facts.paydayBreakdown.insuranceIncome);
+ const pending=g.board.find(a=>a.price&&facts.board.some(x=>x.name===g.propertyName(a)&&x.unit==='share bundle'));
+ const offered=structuredClone(state);offered.turn=0;offered.phase='purchase';offered.pending=pending.id;offered.players[0].pos=pending.id;
+ const offerBefore=structuredClone(offered),screen=g.pennyCloudFacts(offered,0,'Is this worth buying?',[],{kind:'share purchase',property:g.propertyName(pending),units:2});
+ assert.equal(screen.currentOffer,g.propertyName(pending));assert.equal(screen.screenContext.selection.units,2);
+ assert(screen.financing.some(x=>x.name===screen.currentOffer&&!x.conditionalOnEligiblePurchase));assert.deepEqual(offered,offerBefore);
+ const waiting=g.pennyCloudFacts({...offered,turn:1},0,'What is this?',[],{kind:'property',property:g.propertyName(pending)});
+ assert.equal(waiting.currentOffer,null);assert.equal(waiting.phase,'waiting');
  const payload=JSON.stringify(facts);
  for(const secret of ['PRIVATE_PLAYER_NAME','OTHER_PLAYER_NAME','987654321'])assert(!payload.includes(secret));
  assert.deepEqual(g.state,before);

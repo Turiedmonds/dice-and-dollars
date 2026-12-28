@@ -1,3 +1,6 @@
+## 0.66.67
+Run node --test tests/*.test.mjs tests/*.test.cjs, python tests/penny-layout.py and node scripts/prepare-hosting.mjs. Verify current offer and selected share quantity, arithmetic, private seat isolation, unchanged game state and mocked conversations. Live verification: open a property, ask “Is this worth buying?”, then “What if I financed it instead?”, and compare quotes with the actual game dialog. Try a dictated follow-up and inspect the result on iPad/iPhone. No cloud requests merely for opening dialogs; no cloud requests during auctions.
+
 ## 0.66.66
 Run node --test tests/*.test.mjs tests/*.test.cjs, python tests/penny-layout.py and node scripts/prepare-hosting.mjs. Check selectable daily limits, usage retained when changing limits, quota reset, no preset prompts, independent transcript scroll, consent/settings and fallback in rendered browser viewports. Live provider and physical devices remain manual.
 

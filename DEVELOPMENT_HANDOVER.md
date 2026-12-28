@@ -1,3 +1,6 @@
+## 0.66.67
+Penny receives current-seat structured facts on Send only, with an allowlisted dialog context from the private Penny button, or the current pending offer/event. Quotes use cloned game state; no raw DOM, screenshot, hidden outcomes, player names or other players' private balances. Keep existing host, consent, auction, local-fallback and Spark guards. The 12-message history is limited to consented conversation. Support native keyboard dictation via the text composer. Keep protocol 066fa and client 066fa-live5/cache 066fa-r5.
+
 ## 0.66.66
 Penny panel is a compact chat with no preset prompts. AI header opens consent/settings and shows remaining allowance. SetDailyLimit stores only 20/50/100, default 50; existing daily usage key and UTC reset retained. No added cloud calls or writes for settings. Keep consent and host restrictions, App Check and Spark gate. Protocol 066fa, client 066fa-live4/cache 066fa-r4.
 

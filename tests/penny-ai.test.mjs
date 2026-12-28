@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit} from '../penny-ai.mjs';
+import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS} from '../penny-ai.mjs';
 import config from '../penny-cloud-config.mjs';
 const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
 const start=Date.parse('2026-12-28T00:00:00Z');
@@ -32,12 +32,16 @@ const enabled={enabled:true,sparkConfirmed:true,developerTestConfirmed:true,site
 assert.equal(await requestPenny({config:enabled,question:'Should I borrow?',facts:{cash:10000},history:[{role:'human',text:'My last question'}],storage,makeModel:model}),'Keep a cash buffer.');
 assert.equal(calls,1);assert.equal(received.gameFacts.cash,10000);assert.equal(received.conversation.length,1);
 await assert.rejects(requestPenny({config:enabled,question:'Again',facts:{},storage,makeModel:model}),/wait/);assert.equal(calls,1);
-assert.equal(JSON.parse(buildPrompt('a'.repeat(1000),{},Array(20).fill({role:'human',text:'x'}))).question.length,500);
+const long=JSON.parse(buildPrompt('a'.repeat(2500),{},Array.from({length:20},(_,i)=>({role:i%2?'assistant':'human',text:'x'.repeat(3000),lap:i,turn:i+1}))));
+assert.equal(long.question.length,QUESTION_LIMIT);assert.equal(long.conversation.length,HISTORY_LIMIT);assert.equal(long.conversation[0].lap,8);assert.equal(long.conversation[0].text.length,2000);
+assert(ANSWER_LIMIT>=5000);assert.match(PENNY_INSTRUCTIONS,/Current gameFacts override older figures/);assert.match(PENNY_INSTRUCTIONS,/named options/);assert.doesNotMatch(PENNY_INSTRUCTIONS,/180 words|2–5 short sentences/);
 assert.equal(PENNY_MODEL,'gemini-3.5-flash-lite');
 const html=readFileSync('index.html','utf8');
 assert.match(html,/if\(!explicit\|\|!cloudEnabled\|\|mode!==\x27full\x27\|\|latest.auction/);
 assert.match(html,/history.messages.filter\(m=>m.cloudShared\)/);
-assert.match(html,/const facts=pennyCloudFacts\(latest,own,local\)/);
+assert.match(html,/const facts=pennyCloudFacts\(latest,own,value,prior,screen\)/);
 assert.match(html,/ask\(prompt,false\)/);
+assert.match(html,/pennyVisibleContext\(sourceDialog,latest,own\)/);
+assert.doesNotMatch(html,/localCalculatedAdvice/);
 assert.match(html,/gameConfirm\('Enable AI conversation\?'/);
 console.log('Penny default off, opt-in, quota and cooldown, prompt bound, local fallback and auction guard passed.');

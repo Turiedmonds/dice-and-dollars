@@ -1,3 +1,6 @@
+## 0.66.67
+Penny conversation includes engine-derived decision context, property/share and financing comparisons, career forecasts and longer natural answers. No changes to existing saves, game rules, costs or multiplayer protocol. Cloud answers remain optional and require eligible testing; native dictation depends on device settings.
+
 ## 0.66.66
 Penny chat layout and adjustable per-browser daily allowance. No change to gameplay, save format, multiplayer or Firebase billing. Live provider quota may be lower than the selected allowance.
 

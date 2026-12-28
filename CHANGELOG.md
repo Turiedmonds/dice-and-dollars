@@ -1,3 +1,8 @@
+## 0.66.67 — Penny understands game decisions
+- Ground natural follow-up questions in current game facts, the open property/decision and selected share quantity. Provide engine-calculated cash flow, tax, loan quotes, upgrade costs and career forecasts. Give appropriately detailed answers without preset advice.
+- Accept longer questions and messages, preserve recent consented conversation, support keyboard dictation, render plain text with headings and emphasis. No background AI calls, screenshot capture, automatic moves or changes to the daily allowance.
+- Same protocol 066fa, client 066fa-live5, cache 066fa-r5. Hosting only; no save, game-rule or billing changes.
+
 ## 0.66.66 — Penny chat and adjustable AI allowance
 - Give the conversation the available panel space; remove permanent instructions and preset prompts. Keep a compact AI settings/status control and message composer.
 - Default 50 AI requests per browser per UTC day; selectable 20/50/100; show remaining requests. Retain usage on limit changes, local fallback, consent, cooldown, Spark-only configuration and host controls. Same protocol 066fa, client 066fa-live4, cache 066fa-r4. Hosting only.
