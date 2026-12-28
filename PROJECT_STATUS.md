@@ -1,3 +1,6 @@
+## 0.66.62
+Property naming and price audit complete; board, property details, auctions, history and Penny use canonical names and existing purchase quotes. See PRICE_NAME_AUDIT.md. No new gameplay or save rules.
+
 ## 0.66.61
 Life Events artwork corrected to show a banknote and coin instead of a heart. Existing game rules unchanged.
 

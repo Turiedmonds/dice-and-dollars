@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -1189,4 +1189,39 @@ await game('INF0058A',2,false,4,'066f9','laps')
  assert.match(life[0],/#b65348/);assert.match(life[0],/#82b18a/);assert(!life[0].includes("M86 59C"));assert.match(government[0],/#eac56e/)
  assert.match(art('tax')[0],/<svg viewBox="0 0 220 155"/)
  console.log('Life and Government event category artwork is consistent and distinct; Regional Tax remains unchanged.')
+}
+
+// 0.66.62: audit all actual direct purchase debits, quotes and names.
+{
+ const {g}=client('PRICE062',0,false,40,'066f9','laps'),baseline=structuredClone(g.state)
+ const ids=g.board.filter(a=>a.price).map(a=>a.id),names=new Set()
+ assert.equal(ids.length,44)
+ let shares=0
+ for(const id of ids){
+  g.state=structuredClone(baseline)
+  const state=g.state,a=g.board[id],p=state.players[state.turn]
+  state.phase='purchase';state.pending=id;state.doubles=0;p.pos=id;p.cash=100000000
+  const q=g.boardPurchaseLabel(state,a)
+  assert.equal(q.price,a.price);assert(q.available);assert.equal(g.boardPropertyName(a),g.propertyName(a))
+  assert(!names.has(g.propertyName(a)));names.add(g.propertyName(a))
+  assert.equal(g.namedProperty(g.propertyName(a).toLowerCase()).id,id)
+  assert.equal(q.short.endsWith('/share'),q.shares)
+  assert(g.purchasePriceDetails(state,a,p).includes(g.money(q.price)))
+  if(q.shares)shares++
+  const cash=p.cash;g.purchase(state,true);assert.equal(cash-p.cash,q.price,g.propertyName(a))
+  state.upgrades??={};state.upgrades[id]=1
+  const changed=g.boardPurchaseLabel(state,a)
+  if(q.shares){
+   assert.equal(changed.price,g.shareQuote(state,p,a,1).unit)
+   const lot=g.auctionLot(state,a)
+   assert.equal(lot.price,lot.units*changed.price)
+   assert.match(g.auctionLabel(state,{id,units:lot.units,listedPrice:lot.price}),/\/share/)
+  }else{assert.equal(changed.price,a.price);assert(!changed.available)}
+ }
+ assert.equal(shares,16)
+ assert.equal(g.namedProperty('christchurch flats').id,42)
+ assert.equal(g.displayPropertyText('Christchurch Flats'),g.propertyName(g.board[42]))
+ assert.equal(g.compactBoardMoney(1500000),'$1.5m')
+ assert.equal(g.compactBoardMoney(28050),'$28.1k')
+ console.log('All 44 direct purchase debits, canonical names and price displays agree; share auctions use actual listed unit quotes.')
 }

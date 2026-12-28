@@ -1,3 +1,8 @@
+## 0.66.62 — Consistent property names and purchase prices
+- Audit all 44 purchasable squares; see [PRICE_NAME_AUDIT.md](PRICE_NAME_AUDIT.md) for findings and initial prices. Use canonical names across the board, details, history, auctions and Penny.
+- Compact k/m prices with /share on institutional investments; exact current direct issue quotes are distinct from assessed values, private discounts and auction bids.
+- Presentation and advice corrections only; keep 066f9 protocol, client 066f9-live5, cache 066f9-r5, old saves and artwork. Hosting-only update.
+
 ## 0.66.61 — Life Events illustration correction
 Replace the heart with a banknote and coin, representing the financial impact of everyday events. Government Events and black corners unchanged. Presentation only: protocol 066f9, client 066f9-live4, cache 066f9-r4.
 

@@ -1,3 +1,6 @@
+## 0.66.62
+Use propertyName/boardPropertyName and namedProperty for presentation and alias matching. Keep raw board definitions and persisted action text stable. directPurchaseUnitPrice centralizes the existing base/issued-share price distinction; directPurchaseAmount applies the existing personal discount quote. Board shows gross listed quote, details and Penny may show applicable personal discounts. Use auction's captured lot price, not a recalculated valuation. All 44 modern initial prices are listed in PRICE_NAME_AUDIT.md. Protocol 066f9 unchanged; client 066f9-live5, cache 066f9-r5. Hosting-only deployment.
+
 ## 0.66.61
 Life Events category SVG now shows money instead of a heart. No other board or gameplay changes. Client 066f9-live4, cache 066f9-r4.
 

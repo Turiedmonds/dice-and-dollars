@@ -1,3 +1,6 @@
+## Reading board prices (0.66.62)
+Every purchasable square shows the listed price. A plain amount is the entire property's fixed purchase price; /share is the price of one institutional share bundle (1%, 2% or 5% depending on game settings). The first issue uses the opening price; later issues use the higher of opening price or assessed share value. An assessed property value is not necessarily its purchase price. If direct purchase is unavailable, the amount is a reference price only. Eligible personal discounts appear in your purchase details. Auctions display the listed lot amount, reserve and actual bids separately. k means thousand and m means million; exact dollars appear in the property details.
+
 ## 0.66.59 — Board artwork
 Ordinary colour sets retain coloured name bands without letter markers. Infrastructure is visually independent, with its own service illustrations on neutral squares; the national category investment benefits described below are unchanged. Cards have compact artwork without changes to their effects.
 

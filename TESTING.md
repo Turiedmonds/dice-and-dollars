@@ -1,3 +1,6 @@
+## 0.66.62
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Mixed replay checks all 44 actual first-purchase debits, canonical name matching, 16 share price labels, developed prices and auction lots. Existing replay and saved-room fixtures remain. Check compact /share labels on physical phone/iPad, especially narrow board tiles; physical-device rendering is not verified locally.
+
 ## 0.66.61
 Life Events regression checks the banknote motif and absence of the previous heart path; Government Events, Regional Tax and black corners remain unchanged.
 
