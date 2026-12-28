@@ -1,3 +1,6 @@
+## 0.66.55
+Protocol 066f6 adds deterministic Opportunity investments and Council Office application results, separately from the prize draw. Board IDs stay in place; only new games use the new hotel and blue group. Older rooms retain their original gameplay and board. Hosting and Firestore rules must deploy together.
+
 ## 0.66.54
 Protocol 066f5 enables rules54. 066f4 and older support unchanged. Travel/card decisions are normal canonical UI actions, resolved identically by every client. Artwork and travel indicator are visual only. Deploy hosting and Firestore rules together.
 

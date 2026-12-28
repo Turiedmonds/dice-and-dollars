@@ -1,3 +1,6 @@
+## 0.66.55 regression plan
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Check 066f6 replay, old room board, 20-card deck, discount application, venture maturity, council credits, prize cap and independent card draw. Manually check cards and Council Office on phone/tablet before release to players. Deploy hosting plus Firestore rules together.
+
 ## 0.66.54 regression coverage
 Mixed replay adds 066f5 four-lap online game and direct checks for 30 government cards, exact categories, backward travel, forward Payday, no recursive card draw or artificial roll, court and outstanding summons, regional funds/backlog/expiry, optional credit stacking, and asset eligibility. Existing 066f4 tests retained. Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Physical device rendering and live Firebase verification are still needed.
 

@@ -1,3 +1,6 @@
+## 0.66.55
+Opportunity Centre 20-card refresh, illustrated card scenes, larger community prizes, Council Office applications, Southern Gateway Hotel and blue Upper South Island group. New game required for gameplay changes; prior saved games retain old rules. Regional tax expansion not included.
+
 ## 0.66.54
 Government deck expanded to 30, six movement cards across categories, targeted card conditions and regional effects, election workload, original illustrated scenes for all cards. 80 cards total pending Opportunity expansion to 30. Full career-specific advantages, long-run economic review and physical-device checks remain pending. Old rooms and saves remain on their original rules.
 

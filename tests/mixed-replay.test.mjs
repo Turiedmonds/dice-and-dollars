@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{deckFor,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -224,7 +224,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -430,7 +430,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -768,6 +768,7 @@ await game('PENNY040',2,true,5,'066f2','laps')
 await game('AUCTION45',2,false,5,'066f3','rounds')
 await game('LIFE0053',2,false,4,'066f4','laps')
 await game('GOV0054A',2,false,4,'066f5','laps')
+await game('OPP0055A',2,false,4,'066f6','laps')
 
 {
  const {g}=client('PENNYQA1',0,false,20,'066f2','laps')
@@ -1041,4 +1042,45 @@ await game('GOV0054A',2,false,4,'066f5','laps')
  // Viewing travel can be declined at no cost.
  p.pos=at(10);const position=p.pos;assert(g.applyCard54(state,p,'opportunity',12,false));assert.equal(p.pos,position)
  console.log('New 066f5: exact deck distribution, movement/payday/court, regional funds and expiry, card payments and eligibility verified.')
+}
+{
+ const {g}=client('NEWOPP55',0,false,40,'066f6','laps')
+ const state=g.state,p=state.players[0]
+ state.turn=0;state.phase='roll';state.doubles=0;p.laps=1;p.cash=1000000
+ assert(state.rules55)
+ assert.equal(g.board[43].name,'Southern Gateway Hotel')
+ assert.equal(g.board[42].group,g.board[43].group)
+ assert.equal(g.board[43].group,g.board[44].group)
+ g.configureBoard55({...state,rules55:false});assert.equal(g.board[43].type,'life')
+ g.configureBoard55(state)
+ assert.equal(g.deckFor(state,'opportunity').length,20)
+ assert.equal(new Set(g.deckFor(state,'opportunity').map(c=>c[0])).size,20)
+ const a=g.board[1]
+ p.assets=[];p.cards=[{kind:'opportunity',id:9,expires:6}]
+ state.phase='purchase';state.pending=a.id
+ let cash=p.cash
+ assert.equal(g.opportunity55Discount(state,p,'first55',a.price,a).amount,10000)
+ g.purchase(state,true);assert.equal(p.cash,cash-a.price+10000);assert(p.everProperty55);assert.equal(p.cards.length,0)
+ state.phase='roll';p.cards=[{kind:'opportunity',id:2,expires:6}]
+ const q=g.developmentQuote(state,p,a)
+ assert.equal(q.discount.amount,Math.min(30000,Math.round((q.cost+q.discount.amount)*.20)))
+ state.councils=Array.from({length:4},()=>({fund:30000,collected:0,rate:.005}))
+ p.councilCredit55={action:'rates',region:a.region,asset:a.id,cap:10000,rate:.20,until:4}
+ const tax=g.taxQuote(state,p,a.region),before=p.cash
+ assert(tax>0);g.collectTax(state,p,a.region,tax);assert.equal(p.cash,before-tax);assert(!p.councilCredit55)
+ const council=g.council55Options(state,p);assert(council.some(o=>o.kind==='rates'))
+ state.phase='event';state.event={kind:'council',offered:true};assert(g.applyCouncil55(state,p,council[0]));assert(!g.applyCouncil55(state,p,council[0]))
+ p.cards=[{kind:'opportunity',id:6,expires:6}];p.everStartup55=false
+ const v=g.opportunity55Quote(state,p,4,false);assert.equal(v.paid,500)
+ cash=p.cash;assert(g.startOpportunity55(state,p,4,false));assert.equal(p.cash,cash-500);assert.equal(p.cards.length,0)
+ assert.equal(g.settleOpportunities55(state,p),0);p.laps++;assert(v.returns.includes(g.settleOpportunities55(state,p)));assert.equal(g.settleOpportunities55(state,p),0)
+ state.prizeFund=59000;g.allocateIncomeTax(state,20000,p);assert.equal(state.prizeFund,60000)
+ let wins=0
+ for(let i=0;i<30;i++){
+  state.phase='roll';state.event=null;state.doubles=0;state.prizeFund=60000;p.pos=g.spaceAt(state,(g.trackIndex(state,30)+57)%60)
+  delete state.prizeNotice;g.engineRoll(state,[1,2]);assert.equal(state.event.kind,'opportunity')
+  if(state.prizeNotice){assert.equal(state.prizeNotice.amount,30000);assert.equal(state.prizeFund,30000);wins++}
+ }
+ assert(wins>0)
+ console.log('New 066f6: legacy board, new colour group, card count, cash/discounts, maturity, council application and prize independence verified.')
 }

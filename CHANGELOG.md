@@ -1,3 +1,10 @@
+## 0.66.55 — Opportunity Centre and Council Office
+- Rebuild the 20-card Opportunity deck: cash rewards, capped one-use discounts, permission, investment and rental offers, and two travel cards. Card artwork uses a new illustrated atlas. Investments show cost, potential returns and probabilities, workload, maturity and expiry. The startup credit covers 50% of eligible cost up to $10,000.
+- The Opportunity Centre always draws a card on eligible visits; independently, 25% chance of a community prize up to $30,000 when funded. Fund cap $60,000; 25% of income tax goes to the fund until full.
+- Council Office: 30% chance of an application, 60% approval; optional rates relief, permission or targeted development/renovation funding.
+- For new games, replace the extra Upper South Island Life Events square with Southern Gateway Hotel ($600,000). Christchurch Flats, hotel and Canterbury Air share the blue group; airport shares do not block ordinary development. Preserve previous board and decks for older games.
+- New protocol 066f6, client 066f6-live1, cache 066f6-r1. Deploy hosting and Firestore rules together.
+
 ## 0.66.54 — Everyday Government Events and card travel
 
 - 30 Government cards (8 positive, 8 negative, 8 decisions, 6 regional); Life remains 30 and Opportunity remains 20. Six movement cards replace repeated or neutral events across the three decks. The Opportunity deck's full expansion is deferred to its own review.

@@ -1,3 +1,6 @@
+## 0.66.55
+Rules55 gates the Opportunity deck, community prize limits, Council Office applications and board entries 43/44. Stable IDs preserve saved positions; configureBoard55 selects the appropriate board on start/load/replay. New event actions use the existing deterministic replay path. Card contracts and investments settle on Payday. Opportunity atlas is bundled and precached. Protocol 066f6, client 066f6-live1, cache 066f6-r1; use main only, deploy hosting and Firestore rules together.
+
 ## 0.66.54 · Government cards and movement
 
 New rules54 gated on new local games and online 066f5; keep prior replay paths. gov54Cards defines 30 entries including election at ID 5; card54Plan/Terms/Eligible/Apply use shared quotes. movement54 replaces two neutral Life cards and two repetitive Opportunity grants; no Opportunity expansion yet. resolveDistance extracts the existing post-dice path; card travel does not call statRoll or re-roll dice, avoids recursive event draws, preserves final Payday and ordinary landing decisions, and records a visual movement indicator. card54Dialog commits once then acknowledges non-travel outcomes. Government recurring payments are explicit Payday income; regional expiry uses shared economy year. Art atlas WebPs (32 original scenes) copied/precached. Update both hosting and Firestore rules. No new branches.
