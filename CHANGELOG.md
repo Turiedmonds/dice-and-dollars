@@ -1,3 +1,10 @@
+## 0.66.53 · Life Events, fatigue and insurance renewal
+- New games have 30 Life Events: 10 positive, 10 negative, eight decisions and two neutral. Government and Opportunity remain at 20 each until reviewed. Includes temporary earnings/living-cost changes, recovery, paid extra work, fixed pay review, training credit, inheritance, optional personal cover, and a resolution confirmation.
+- Four-level fatigue workload, projected risk and loss warnings, recovery, meaningful burnout, income limit for new second jobs and periodic overseas work with recovery.
+- Mandatory basic property cover includes a replacement-value estimate by asset type/stage, prorated share cost, three options, renewal scheduling, limited prevention and comprehensive interruption protection. Reallocate existing basic cost where possible. Optional personal tiers cover eligible vehicle and household bills and capped illness income. No retroactive claims.
+- Annual dismissible insurance review, premiums and payouts on Payday/statistics, active effects and Penny explanations. New gameplay isolated to protocol 066f4; older saves/rooms keep their prior 20-card Life Events, mechanics and sequence.
+- Hosting + Firestore rules required together. Client 066f4-live1/cache 066f4-r1.
+
 ## 0.66.52 · Player dashboard navigation and menu
 - Group primary actions, asset actions and secondary tools; short labels, custom line icons, card/property/opportunity counts where available, and responsive More controls.
 - Tablet portrait uses a bounded board slot, compact activity panel and two rows of four controls; phones use two rows of three and preserve the mandatory turn dock.

@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{deckFor,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:['066f1','066f2','066f3'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2','066f3','066f4'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -224,7 +224,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -430,7 +430,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -766,6 +766,7 @@ await game('TAKECPU1',2,true,5,'066f1','laps')
 
 await game('PENNY040',2,true,5,'066f2','laps')
 await game('AUCTION45',2,false,5,'066f3','rounds')
+await game('LIFE0053',2,false,4,'066f4','laps')
 
 {
  const {g}=client('PENNYQA1',0,false,20,'066f2','laps')
@@ -951,4 +952,54 @@ await game('AUCTION45',2,false,5,'066f3','rounds')
  g.openPrivateGamePanel('Stats');const lines=get('reader').querySelectorAll('*')
  assert(lines.some(e=>e.textContent==='Average roll'));assert(lines.some(e=>e.textContent==='4.67'));assert(lines.some(e=>e.textContent==='Court fines paid'))
  console.log('Actual dice, visitor payments, court outcomes, Payday ledger, card use, legacy coverage and Stats panel passed.')
+}
+
+{
+ const {g}=client('NEWLIFE3',0,false,40,'066f4')
+ const state=g.state,p=state.players[0];state.turn=0;state.phase='roll';state.doubles=0;p.cash=1000000;p.career=19;p.laps=2
+ assert(state.rules53)
+ const life=g.deckFor(state,'life'),old=g.deckFor({...state,rules53:false},'life')
+ assert.equal(life.length,30);assert.equal(old.length,20);assert.equal(g.deckFor(state,'government').length,20);assert.equal(g.deckFor(state,'opportunity').length,20)
+ const categories=life.map(([name,amount,action])=>['familyChoice','travelChoice','movingChoice','extraWork','holiday','trainingCredit','insuranceOffer'].includes(action)?'choice':['neutral'].includes(action)?'neutral':['payReview','inheritance','rest','savings'].includes(action)||amount>0?'good':'bad')
+ assert.deepEqual(Object.fromEntries(['good','bad','choice','neutral'].map(k=>[k,categories.filter(x=>x===k).length])),{good:10,bad:10,choice:8,neutral:2})
+ assert.equal(g.deckFor(state,'life')[23][0],'Time for a holiday')
+ p.fatigue=3;const cash=p.cash
+ assert(g.applyLife53(state,p,23,false));assert.equal(p.fatigue,3);assert.equal(p.cash,cash)
+ assert(g.applyLife53(state,p,23,true));assert.equal(p.fatigue,1);assert.equal(p.cash,cash-1500)
+ assert(g.applyLife53(state,p,21));assert.equal(p.lifeEffects.restructure.until,4)
+ assert(g.applyLife53(state,p,24));assert.equal(p.lifeEffects.illness.claimRate,0)
+ g.schedulePersonalCover(p,'comprehensive');assert.equal(g.personalPolicy(p,p.laps).level,'none');assert.equal(g.personalPolicy(p,p.laps+1).level,'comprehensive')
+ assert.equal(g.careerPay(p,3).personalInsuranceIncome,0,'cannot insure an illness after it started')
+ delete p.lifeEffects.illness;delete p.lifeEffects.restructure
+ p.laps=3;assert(g.applyLife53(state,p,24));assert(g.careerPay(p,4).personalInsuranceIncome>0)
+ p.fatigue=2;p.sideJob=true;p.lifestyle='standard';assert.deepEqual(g.workloadProjection(p),{before:2,after:3,risk:30,overseas:false,side:true,work:1})
+ p.sideJob=false;p.overseasUntil=p.laps+2;assert.equal(g.workloadProjection(p).risk,50)
+ p.overseasUntil=0;assert.equal(g.workloadProjection(p).after,0)
+ p.career=4;assert(!g.jobAllowed(p),'high salary cannot start extra work')
+ p.career=19;assert(g.jobAllowed(p));assert(g.opportunities(p).some(o=>o.id==='insurance-review-3'))
+ const a=g.board.find(x=>x.type==='home'&&x.price),b=g.board.find(x=>x.type==='land'&&x.price)
+ p.assets=[a.id,b.id];state.owners[a.id]=state.owners[b.id]=0
+ const terms=['basic','standard','comprehensive'].map(l=>g.propertyCoverTerms(state,a,l));assert(terms[0].premium<terms[1].premium&&terms[1].premium<terms[2].premium);assert(terms[0].excess>terms[1].excess&&terms[1].excess>terms[2].excess)
+ assert.notEqual(g.propertyCoverTerms(state,b,'basic').premium,terms[0].premium)
+ assert.equal(g.insuranceLevel(state,a,p.laps),'basic');g.schedulePropertyCover(state,a,'comprehensive');assert.equal(g.insuranceLevel(state,a,p.laps),'basic');assert.equal(g.insuranceLevel(state,a,p.laps+1),'comprehensive')
+ // Deterministic simulated annual incidents using all actual asset definitions and tiers.
+ let cases=0;const results=[]
+ for(const asset of g.board.filter(x=>x.price)){
+   const costs=['basic','standard','comprehensive'].map(l=>{
+     const t=g.propertyCoverTerms(state,asset,l);state.insurance??={};state.insurance[asset.id]={changes:[{year:0,level:l}]}
+     let incidents=0,sum=0
+     for(let i=0;i<1000;i++){const e=g.repairIncident(state,asset,(i+.5)/1000);if(e){incidents++;sum+=e.net}}
+     cases+=1000;const expected=sum/1000
+     return {premium:t.premium,incidents,expected,combined:t.premium+t.expectedOutOfPocket}
+   })
+   assert(costs[0].incidents>=costs[1].incidents&&costs[1].incidents>=costs[2].incidents)
+   assert(costs[0].expected>=costs[1].expected&&costs[1].expected>=costs[2].expected)
+   assert(costs[0].premium<costs[1].premium&&costs[1].premium<costs[2].premium)
+   assert(costs[0].combined<costs[1].combined&&costs[1].combined<costs[2].combined,'More cover trades a modest expected cost for lower exposure')
+   results.push(costs)
+ }
+ assert(cases>100000)
+ assert.match(g.assistantAnswer('How many cards are there?',state,0),/70 cards: 30 Life Events/)
+ assert.match(g.assistantAnswer('What about overseas fatigue?',state,0),/burnout risk/)
+ console.log('New 066f4: 30 Life Events, exact balance, decisions, effect duration, no retroactive income protection, fatigue, annual renewal, '+cases+' incident simulations, Penny verified.')
 }

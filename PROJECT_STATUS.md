@@ -1,3 +1,6 @@
+## 0.66.53
+First agreed Life Events release: extended Life deck and temporary effects, fatigue and overseas/second-job changes, asset-based property tiers and annual reviews, optional personal protection, Penny and insurance statistics. Existing games retain prior rules. Government/Opportunity decks and full 20-career perk review remain pending discussion. New protocol 066f4; deploy Hosting and Firestore rules together. Real-device verification and full long-duration economy/career balance playtesting remain pending.
+
 ## 0.66.52
 Responsive navigation, shorter labels, recognisable custom icons, More panel, viewport-bounded portrait board and grouped in-game Menu. Original canonical controls, shortcuts, mandatory decisions and game save schema retained. Protocol 066f3. Deploy Hosting after pulling main. Real iPad/iPhone/laptop visual confirmation remains pending.
 

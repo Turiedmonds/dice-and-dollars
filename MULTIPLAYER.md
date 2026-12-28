@@ -167,3 +167,6 @@ python tests/economy.py
 ## Rollback
 
 Leave main unchanged. To suspend testing restore the saved deny-all rules and close the beta. This blocks access without deleting rooms. Keep this client available for resuming existing rooms. For a source rollback use a new reverting commit on the development branch against the pre-beta head 92ec1f8. Do not publish the former prototype rules. Physical iPad testing, live anonymous sign-in, deployment of rules and a live multi-device smoke test remain release gates.
+
+## 0.66.53 new room protocol
+New rooms use 066f4; existing 066f3 and earlier rooms retain rules. Both Hosting and Firestore rules must be deployed together.
