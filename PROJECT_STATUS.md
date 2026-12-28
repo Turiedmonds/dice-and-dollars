@@ -1,3 +1,6 @@
+## 0.66.56
+Geographic board and compact dashboard, new games only for route; older saves retain layout. Full history and CPU settings remain available in their dedicated panels.
+
 ## 0.66.55
 Opportunity Centre 20-card refresh, illustrated card scenes, larger community prizes, Council Office applications, Southern Gateway Hotel and blue Upper South Island group. New game required for gameplay changes; prior saved games retain old rules. Regional tax expansion not included.
 

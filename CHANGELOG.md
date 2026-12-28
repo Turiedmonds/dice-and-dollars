@@ -1,3 +1,8 @@
+## 0.66.56 — Geographic route and compact dashboard
+- New games travel clockwise from Payday via Dunedin Apartment and Octagon Retail, then remaining Lower South properties towards Timaru and District Court, up Upper South from Canterbury to Picton, across Lower North Wellington to Taupō, and down Upper North Lakeview Retreat to Kaitaia. Stable property IDs, corners, pricing, art and colour groups stay intact. Regional Tax between Northland Gold and Hamilton Rental; four tax gaps are 16, 12, 14 and 18 spaces.
+- Compact sidebar: two activity entries, a single lap/turn target and progress bar, asset/player navigation, and Stats/History/Menu footer. Portfolio summaries moved inside Properties; CPU controls in Game settings. Keep responsive More and mandatory phone action dock.
+- New protocol 066f7, client 066f7-live1, cache 066f7-r1. Old layouts remain on old saves/rooms. Deploy hosting and Firestore rules together.
+
 ## 0.66.55 — Opportunity Centre and Council Office
 - Rebuild the 20-card Opportunity deck: cash rewards, capped one-use discounts, permission, investment and rental offers, and two travel cards. Card artwork uses a new illustrated atlas. Investments show cost, potential returns and probabilities, workload, maturity and expiry. The startup credit covers 50% of eligible cost up to $10,000.
 - The Opportunity Centre always draws a card on eligible visits; independently, 25% chance of a community prize up to $30,000 when funded. Fund cap $60,000; 25% of income tax goes to the fund until full.

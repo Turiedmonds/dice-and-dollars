@@ -1,3 +1,6 @@
+## 0.66.56
+Use an explicit geographic route permutation rather than renumbering assets or corners. Dunedin properties go first as requested; other Lower South business/farm/resort properties fill the route before Ōamaru/Timaru. Canterbury begins the next side. Regional tax gaps 16/12/14/18; retain tax ownership attribution by region. Dashboard avoids duplicate portfolio counts and long history; full history stays under History. Keep device-local CPU controls in Game settings and 44px major touch targets. Scroll remains a fallback for exceptionally short screens or large text.
+
 ## 0.66.55 — Opportunity and board balance
 Keep the Opportunity deck at 20 due to the single square. Keep prize separate from cards; cap prize at $30,000 and reserve at $60,000. Use capped credits and varying small venture returns instead of wealth-scaled cash windfalls. Startup credit requires a personal contribution. Council offers and grants are probabilistic and funding is limited. Replace only the extra Life Events square, not its position; retain legacy board under previous protocols. Regional rail interactions and tax redesign deferred.
 

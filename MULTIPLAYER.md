@@ -1,3 +1,6 @@
+## 0.66.56
+066f7 rooms use geographic route; all earlier builds retain exactly their previous route and state shape. Card/corner IDs and all purchases stay stable. New navigation and progress controls are presentation-only, and old canonical action order is preserved. Deploy hosting and Firestore rules together.
+
 ## 0.66.55
 Protocol 066f6 adds deterministic Opportunity investments and Council Office application results, separately from the prize draw. Board IDs stay in place; only new games use the new hotel and blue group. Older rooms retain their original gameplay and board. Hosting and Firestore rules must deploy together.
 

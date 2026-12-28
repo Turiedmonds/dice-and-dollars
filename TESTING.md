@@ -1,3 +1,6 @@
+## 0.66.56
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Route tests verify all 60 unique squares, inverse and adjacency, corners, regional rail placement, tax adjacency, dice movement and old routes. Full 066f7 CPU/human replay, Payday and old 066f6 fixtures. tablet-layout.py checks two activity entries, hidden portfolio/CPU controls, full horizontal navigation, sidebar fit at tablet/laptop sizes, touch targets and portrait/short-screen fallbacks. This environment lacks an installed Chromium binary; rendered browser regression must run on a machine with Chromium (CHROMIUM_PATH) before claiming device-level verification.
+
 ## 0.66.55 regression plan
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Check 066f6 replay, old room board, 20-card deck, discount application, venture maturity, council credits, prize cap and independent card draw. Manually check cards and Council Office on phone/tablet before release to players. Deploy hosting plus Firestore rules together.
 

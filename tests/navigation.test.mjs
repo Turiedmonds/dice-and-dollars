@@ -20,7 +20,7 @@ const originals=[...nodes.gamebar.children]
 g.syncQuickNavigation()
 assert.deepEqual(nodes.gamebar.children,originals)
 const buttons=nodes.quickNavigation.querySelectorAll()
-assert.deepEqual(buttons.map(b=>b.dataset.nav),['opportunities','penny','cards','career','properties','finances','trade','stats','players','history','menu','more'])
+assert.deepEqual(buttons.map(b=>b.dataset.nav),['opportunities','penny','cards','career','properties','finances','trade','players','stats','history','menu','more'])
 assert(buttons.every(b=>!b.gameAction&&b.attrs['aria-label']&&!b.attrs['aria-label'].startsWith('My ')))
 assert.equal(buttons.find(b=>b.dataset.nav==='cards').attrs['aria-label'],'Cards (2)')
 assert.equal(buttons.find(b=>b.dataset.nav==='opportunities').attrs['aria-label'],'Opportunities (3)')

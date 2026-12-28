@@ -2,7 +2,7 @@ name: Dice and Dollars release checks
 on:
   push:
     branches:
-      - firebase-multiplayer
+      - main
   workflow_dispatch:
 jobs:
   regression:
@@ -19,9 +19,25 @@ jobs:
           node --check sw.js
           node --check scripts/prepare-hosting.mjs
       - name: Run game rule regression checks
-        run: node tests/release-065.test.cjs
+        run: node --test tests/*.test.mjs tests/*.test.cjs
       - name: Check Firebase Hosting preparation
         run: |
           node scripts/prepare-hosting.mjs
           test -f hosting-public/index.html
           test -f hosting-public/firebase-online.js
+
+  responsive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser runner
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Check tablet, phone and desktop layouts
+        run: |
+          export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python tests/tablet-layout.py

@@ -1,3 +1,6 @@
+## 0.66.56 — New board order
+New games start at Payday (bottom right). Travel left through Dunedin Apartment, Octagon Retail and the Lower South Island towards Timaru; District Court remains bottom left. Then travel from Canterbury to Picton up the left, Opportunity Centre top left, Wellington to Taupō across the top, Council Office top right, Lakeview Retreat to Kaitaia down the right. Regional Tax in the Upper North lies between Northland Gold and Hamilton Rental. Colours travel with their regions; property IDs, ownership and values are unchanged. Prior saved games use the prior route. No economic or card-rule changes.
+
 ## 0.66.55 — Opportunity Centre
 The twenty cards are separate from the community prize. On an eligible visit, draw a card and independently have a 25% chance to receive up to $30,000 from the prize fund. The fund is capped at $60,000, receives 25% of income tax until full, and pays only available cash. Other income tax remains allocated as before.
 

@@ -1,3 +1,6 @@
+## 0.66.56
+The new geographicSteps permutation (regionalRoute='geographic') preserves all stable board IDs. trackIndex/spaceAt use the permutation and inverse, so movement, camera, card travel, Court and Payday use the same route. Only new local games and 066f7 rooms use it. Prior route values and rules55 selection remain intact. Sidebar controls are presentation-only; retain old canonical portfolio buttons and source controls in DOM (CSS-hidden, not hidden attribute) for replay. Properties now provides text summaries of groups and projects; Game settings has device-local CPU controls. Compact nav grouping keeps original button actions and More routes; portrait and very short horizontal retain existing arrangement. Protocol 066f7, client 066f7-live1, cache 066f7-r1; main only.
+
 ## 0.66.55
 Rules55 gates the Opportunity deck, community prize limits, Council Office applications and board entries 43/44. Stable IDs preserve saved positions; configureBoard55 selects the appropriate board on start/load/replay. New event actions use the existing deterministic replay path. Card contracts and investments settle on Payday. Opportunity atlas is bundled and precached. Protocol 066f6, client 066f6-live1, cache 066f6-r1; use main only, deploy hosting and Firestore rules together.
 

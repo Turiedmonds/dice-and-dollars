@@ -20,9 +20,8 @@ hook = """
 window.layoutFixture=(watch,longLog=false)=>{
  document.body.classList.add('remote');
  document.body.classList.toggle('watching',watch);
- const activity=document.querySelector('#liveActivity');
- activity.replaceChildren(el('strong',watch?'Other player’s turn':'Your turn'),el('div','Ready to roll'));
- for(let i=0;i<(longLog?9:1);i++)activity.append(el('p','A much longer activity log entry that wraps across the width of the dashboard.'));
+ s.log=Array.from({length:longLog?9:2},(_,i)=>longLog?'A much longer activity log entry that wraps across the width of the dashboard. '+i:'Recent confirmed move '+i);
+ renderLiveActivity();
  const signal=document.querySelector('#signal');signal.hidden=false;
  const row=el('div','','netline');
  const text=el('div','','toolbar-text'),icons=el('div','','toolbar-icons');
@@ -32,7 +31,7 @@ window.layoutFixture=(watch,longLog=false)=>{
  signal.replaceChildren(row);
  const shortcuts=document.querySelector('#shortcuts');
  shortcuts.replaceChildren(...(watch?['Penny','My opportunities (3)','My cards (2)','Career','Players','My properties (14)','My finances','History','Trade','Stats','Menu']:['Penny','My opportunities (3)','My cards (2)','Career','Players','Stats']).map(t=>plain(t,()=>{})));
- if(watch){const mine=el('div','','mine');mine.append(el('strong','Fixture player'),el('span','Cash $28,650'),el('span','Net worth $2,914,308'));shortcuts.prepend(mine)}
+ if(watch){const mine=el('div','','mine'),p=current(s);mine.append(figure(p),el('strong','Fixture player · You'),el('span','Cash $28,650','mine-cash'),el('span','Net worth $2,914,308','mine-worth'),...summaryCounts(s,p).map(([label,value])=>el('span',label+' '+value,'mine-count')),fatigueBadge(p),el('span','Connected','connection-status'));const progress=summaryProgress(s,p);if(progress)mine.append(progress);shortcuts.prepend(mine)}
  syncQuickNavigation();syncTurnDock();fitBoard();
 };
 window.modalFixture=()=>{
@@ -49,7 +48,8 @@ window.layoutRead=()=>{
  const b=document.querySelector('#board').getBoundingClientRect(),slot=document.querySelector('#game .layout').getBoundingClientRect();
  const main=document.querySelector('body.playing main'),row=document.querySelector('.netline');
  const nav=document.querySelector('#quickNavigation'),visible=Array.from(nav.querySelectorAll('button')).filter(t=>t.getClientRects().length),navRect=nav.getBoundingClientRect();
- return {nav:visible.map(t=>t.dataset.nav),navBottom:navRect.bottom,navTargets:visible.every(t=>t.getBoundingClientRect().height>=43.5),w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,targetsFit:Array.from(row.querySelectorAll('button')).every(t=>{const r=t.getBoundingClientRect(),parent=row.getBoundingClientRect();return r.height>=43.5&&r.left>=parent.left-1&&r.right<=parent.right+1}),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
+ const dash=document.querySelector('#dash');
+ return {dashScroll:dash.scrollHeight,dashClient:dash.clientHeight,dashBottom:dash.getBoundingClientRect().bottom,logEntries:document.querySelectorAll('#liveActivity>small:not(.finish-status)').length,portfolioHidden:!document.querySelector('#portfolio').getClientRects().length,cpuHidden:!document.querySelector('#cpuOptions').getClientRects().length,nav:visible.map(t=>t.dataset.nav),navBottom:navRect.bottom,navTargets:visible.every(t=>t.getBoundingClientRect().height>=43.5),w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,targetsFit:Array.from(row.querySelectorAll('button')).every(t=>{const r=t.getBoundingClientRect(),parent=row.getBoundingClientRect();return r.height>=43.5&&r.left>=parent.left-1&&r.right<=parent.right+1}),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
 };
 """
 pos = source.rfind("</script>")
@@ -72,6 +72,13 @@ try:
             assert a["toolbarJustify"]==b["toolbarJustify"]=="flex-start",(w,h,a,b)
             assert not a["overflow"] and not b["overflow"],(w,h,a,b)
             assert a["targetsFit"] and b["targetsFit"],(w,h,a,b)
+            assert a["logEntries"]<=2 and b["logEntries"]<=2 and a["portfolioHidden"] and b["portfolioHidden"] and a["cpuHidden"] and b["cpuHidden"],(w,h,a,b)
+            if w>h and h>520:
+                for sample in [a,b]:
+                    assert sample["dashScroll"]<=sample["dashClient"]+2,(w,h,sample)
+                    assert sample["navBottom"]<=sample["dashBottom"]+1,(w,h,sample)
+                    assert sample["navTargets"] and sample["nav"]==['opportunities','penny','cards','career','properties','finances','trade','players','stats','history','menu'],(w,h,sample)
+                assert abs(a["w"]-b["w"])<=1 and abs(a["h"]-b["h"])<=1,(w,h,a,b)
             if w>700 and h>w:
                 assert a["tablet"] and b["tablet"]
                 assert a["scroll"]<=a["client"]+1 and b["scroll"]<=b["client"]+1,(w,h,a,b)
@@ -107,6 +114,7 @@ try:
         b=laptop.evaluate("layoutRead()")
         assert a["wide"] and b["wide"] and not a["tablet"] and not b["compact"],(a,b)
         assert abs(a["w"]-b["w"])<=1 and abs(a["h"]-b["h"])<=1,(a,b)
+        assert a['dashScroll']<=a['dashClient']+2 and b['dashScroll']<=b['dashClient']+2,(a,b)
         browser.close()
 finally:
     server.shutdown()

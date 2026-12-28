@@ -39,6 +39,20 @@ assert.deepEqual(tileCell(45,{regionalRoute:'compass-court'}),[16,1])
 assert.deepEqual(tileCell(15,{regionalRoute:'compass-court'}),[1,16])
 assert.deepEqual([0,1,2,3].map(i=>regions[sideRegion(i,{regionalRoute:'compass-court'})]),sides)
 
+const geo={regionalRoute:'geographic'},expected=[0,57,58,51,49,52,54,59,55,56,53,48,47,50,46,45,44,43,42,40,38,36,35,41,39,37,32,33,34,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,3,11,10,9,8,7,6,5,4,2,1]
+assert.deepEqual(Array.from({length:60},(_,i)=>spaceAhead(geo,0,i)),expected)
+assert.equal(new Set(expected).size,60)
+assert.deepEqual([0,1,2,3].map(i=>regions[sideRegion(i,geo)]),['Lower North Island','Upper North Island','Lower South Island','Upper South Island'])
+for(let i=0;i<60;i++){
+ const id=expected[i],next=expected[(i+1)%60]
+ const [y,x]=tileCell(id,geo),[ny,nx]=tileCell(next,geo)
+ assert.equal(Math.abs(y-ny)+Math.abs(x-nx),1)
+ assert.equal(spaceAhead(geo,next,-1),id)
+ for(let d=2;d<=12;d++)assert.equal(spaceAhead(geo,id,d),expected[(i+d)%60])
+}
+assert.deepEqual(expected.filter(id=>board[id].type==='tax'),[59,41,25,3])
+assert.deepEqual(expected.slice(48,51),[12,3,11])
+assert.deepEqual([0,45,30,15].map(id=>tileCell(id,geo)),corners)
 // Actual board fit code: on a wide mouse/trackpad laptop, use the whole
 // measured board column, while touch devices and narrow windows stay square.
 const css=html.split('</style>')[0]
