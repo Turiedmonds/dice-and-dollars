@@ -1,3 +1,6 @@
+## 0.66.61
+Life Events regression checks the banknote motif and absence of the previous heart path; Government Events, Regional Tax and black corners remain unchanged.
+
 ## 0.66.60
 Mixed replay verifies identical art across each Life and Government category, distinct category illustrations, and unchanged Regional Tax renderer. Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs.
 Board-layout and tablet browser checks expect four black corner tiles with light labels.

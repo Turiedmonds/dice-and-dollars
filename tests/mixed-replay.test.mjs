@@ -1186,7 +1186,7 @@ await game('INF0058A',2,false,4,'066f9','laps')
  assert.equal(new Set(life).size,1);assert.equal(new Set(government).size,1)
  assert.notEqual(life[0],government[0])
  for(const svg of [life[0],government[0]]){assert.match(svg,/<svg viewBox="0 0 120 100"/);assert(!/<image|<img|<text|undefined|NaN/.test(svg))}
- assert.match(life[0],/#b65348/);assert.match(government[0],/#eac56e/)
+ assert.match(life[0],/#b65348/);assert.match(life[0],/#82b18a/);assert(!life[0].includes("M86 59C"));assert.match(government[0],/#eac56e/)
  assert.match(art('tax')[0],/<svg viewBox="0 0 220 155"/)
  console.log('Life and Government event category artwork is consistent and distinct; Regional Tax remains unchanged.')
 }

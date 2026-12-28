@@ -93,7 +93,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 assert(html.includes('name="theme-color" content="'+manifest.theme_color+'"'), 'Browser and installed game colours match');
 assert(html.includes('--ruby:'+manifest.theme_color), 'Gameplay shares the app palette');
 assert(html.includes('board-economy.webp?v=51') && html.includes('board-dd') && html.includes('id="ddred"'), 'Board uses illustrated economy and original red logo');
-assert(read('sw.js').includes('066f9-r3'),'offline cache has changed');
+assert(read('sw.js').includes('066f9-r4'),'offline cache has changed');
 // Exercise the Firebase predeploy hook in isolation so local hosting output stays untouched.
 const path = require('node:path');
 const logo = manifest.icons.find(i=>i.type==='image/svg+xml').src;
@@ -166,5 +166,5 @@ for(const regionalRoute of [undefined,true,'compass']){
  }
  assert.equal(cells.size,60);
 }
-assert(html.includes('Version 0.66.60'));
+assert(html.includes('Version 0.66.61'));
 assert(html.includes('id="cpuOptions"'));

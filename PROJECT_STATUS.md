@@ -1,3 +1,6 @@
+## 0.66.61
+Life Events artwork corrected to show a banknote and coin instead of a heart. Existing game rules unchanged.
+
 ## 0.66.60
 Life Events and Government Events category artwork replaced. Existing game rules and save formats unchanged.
 Black corner squares distinguish corner functions from neutral infrastructure.

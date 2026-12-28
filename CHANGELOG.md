@@ -1,3 +1,6 @@
+## 0.66.61 — Life Events illustration correction
+Replace the heart with a banknote and coin, representing the financial impact of everyday events. Government Events and black corners unchanged. Presentation only: protocol 066f9, client 066f9-live4, cache 066f9-r4.
+
 ## 0.66.60 — Event square illustrations
 - Replace Life Events with an illustrated pair of cards featuring a home and heart; Government Events uses an official document and gold seal. Identical category art on each matching square and its details. Individual card effects and illustrations, property art, Regional Tax, routes, saves and multiplayer protocol unchanged. Client 066f9-live3, cache 066f9-r3. Hosting-only update.
 - All four modern-board corners now have black backgrounds and white labels; keep the existing coloured corner icons and neutral infrastructure tiles.

@@ -1,3 +1,6 @@
+## 0.66.61
+Life Events category SVG now shows money instead of a heart. No other board or gameplay changes. Client 066f9-live4, cache 066f9-r4.
+
 ## 0.66.60
 Presentation only. eventCategoryArt60 draws consistent inline SVG category art for Life and Government Events. eventArt retains the Regional Tax and corner paths, and eventIllustration retains individual card scenes. No new room build or save flag. Client 066f9-live3, cache 066f9-r3.
 Use data-corner-theme=black on rules58 corner tiles with ivory labels. Old board colour themes unchanged.
