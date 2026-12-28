@@ -1,3 +1,6 @@
+## Computer players (new rules69 games)
+Computer players use the same prices, eligibility, fees and financial events as humans. They preserve a cash reserve based on obligations, compare remaining paydays with costs and returns, and may invest, train, develop or buy shares. To trade with a computer, choose it in Trade and propose property and cash; it can accept, decline or counter the cash component. You must confirm any trade before it takes effect. Computers do not trade cards, visitor discounts or institutional shares. Older saves retain their original computer behaviour.
+
 ## Fair card expiry (0.66.68 new games)
 Training credits wait until the player meets the service requirement for the next promotion. Life and Government credits then last two Paydays; Opportunity training credits last four. Credits do not stack. First-property and share discounts wait for an eligible direct purchase opportunity, then last five Paydays (a shareholder who can top up starts immediately). You still need funds and normal purchase eligibility. Development and renovation offers require a qualifying asset. Fixed-lap games do not offer new contracts that cannot reach their full duration. Older saved games retain their original card rules. See CARD_EXPIRY_AUDIT.md.
 

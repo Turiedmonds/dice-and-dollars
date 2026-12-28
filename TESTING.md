@@ -1,3 +1,6 @@
+## 0.66.69
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. New tests cover deterministic CPU scoring, training, land use, counteroffers, legacy replay and new-room replay. Run python tests/property-cpu-layout.py with Chromium to verify iPad/iPhone portrait and landscape and laptop, including human confirmation of counteroffers. Actual device and live Firebase verification remain manual.
+
 ## 0.66.68
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Mixed replay covers 066fb and older versions, Police Officer service and training credits, first purchase windows, project eligibility, contract maturity, all 44 art mappings, and stage/renovation differences. Check original board, property modal and development art dimensions on iPad/iPhone in both orientations and laptop; actual-device verification remains manual. Deploy Hosting and Firestore rules together.
 

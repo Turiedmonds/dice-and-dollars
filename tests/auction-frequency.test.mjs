@@ -60,5 +60,5 @@ function fixture(newRules=true,count=3){
  land();decline(.1,0);assert.equal(state.auction.mode,'open');assert.equal(state.auctionRounds,undefined);assert.equal(state.auctionDeclinerUsed,undefined)
 }
 assert.match(html,/s.rules45=true;s.rules53=true;s.rules54=true;s.rules55=true;configureBoard55\(s\);s.shareUnit/)
-assert.match(html,/\['066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb'\]\.includes\(r.build\)\)s.rules45=true/)
+assert.match(html,/\['066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa','066fb','066fc'\]\.includes\(r.build\)\)s.rules45=true/)
 console.log('Auction probability, round cap, one own-decline entry per asset/player, ordinary rebidding, two-bidder gate, and legacy behavior passed.')

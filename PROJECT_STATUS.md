@@ -1,3 +1,6 @@
+## 0.66.69
+New games have deterministic computer strategy, CPU property/cash negotiation and larger responsive property detail artwork. Existing saved games keep previous CPU rules. Penny and Spark billing are unchanged.
+
 ## 0.66.68
 All 44 property base illustrations refreshed; development, active land uses and installed upgrades remain visible. Card eligibility audit covers all 80 current events. New games use rules68; prior saves keep their original rules. Hosting and Firestore rules deployment required. Physical-device rendering and live Firebase remain manual checks.
 

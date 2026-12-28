@@ -1,3 +1,6 @@
+## 0.66.69
+Protocol 066fc enables rules69. New CPU strategy and event choices run in deterministic replay; old protocol moves retain the earlier policy and action order. Computer trades use the existing human trade command path without handing control to a CPU seat. No additional Firestore reads/writes or Gemini requests are needed. Deploy Hosting and Firestore rules together.
+
 ## 0.66.68
 New protocol 066fb adds deterministic rules68 card eligibility and waiting windows. Older rooms keep earlier card behaviour; local saved games retain their stored flags. No new wire actions or board IDs. New artwork applies across all versions; gameplay is unchanged for old versions. Hosting and Firestore rules deploy together.
 

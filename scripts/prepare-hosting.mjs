@@ -15,8 +15,8 @@ const online = await readFile(resolve(root, 'online.js'), 'utf8');
 for (const match of index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
   try { new Function(match[1]); } catch (error) { throw new Error('Game script syntax error: '+error.message); }
 }
-const protocol = '066fb';
-const clientRevision = '066fb-live1';
+const protocol = '066fc';
+const clientRevision = '066fc-live1';
 function verify(file, ok) {
   if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}, client revision ${clientRevision}. Run git pull before deploying.`);
 }

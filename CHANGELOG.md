@@ -1,3 +1,9 @@
+## 0.66.69 — Smarter computers, negotiated trades and property artwork
+- Computer players compare cash reserves, earnings, remaining Paydays, actual purchase/loan quotes, share top-ups, career training, vacant-land use and property upgrades. They consider safe training credits, productive government contracts and passive investments instead of automatically declining every optional offer. No AI service calls.
+- Humans can offer property and cash deals to computers, receive acceptances, counteroffers or declines and explicitly confirm revised terms. Existing human trades and their fees are unchanged; CPU deals do not include cards, visitor discounts or institutional shares.
+- Replace the Opportunities sun with an open-door arrow. Enlarge main property pop-up art responsively, leaving board tile artwork, development overlays and trade thumbnails untouched.
+- New games use rules69 / protocol 066fc; earlier saves and replay remain on their original CPU policy. Deploy Hosting and Firestore rules together.
+
 ## 0.66.68 — Detailed property illustrations and fairer card expiry
 - Replace all 44 property base scenes with coordinated illustrations, shared by board squares and property details. Keep original dimensions, development stages, active land uses and renovation overlays; older Buller Power retains a separate wind generation scene.
 - Review all 80 cards: defer training credits until service eligibility, defer first-property/share vouchers until usable access, skip structurally inapplicable project offers and contracts that cannot mature before a known lap finish. No changes to rewards, costs or odds. See CARD_EXPIRY_AUDIT.md.

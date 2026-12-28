@@ -1,3 +1,6 @@
+## 0.66.69
+CPU strategy changes are gated with rules69 and protocol 066fc; never apply the new policy to older replay sequences. Pure ranking is in cpu-player.mjs; legal quotes and mutations remain in index.html. Counteroffers use existing package trade transfers and require human confirmation. CPU decisions are local, no cloud AI. The property modal artwork uses a viewport-aware width cap and aspect ratio; board size is unchanged.
+
 ## 0.66.68
 Use rules68 only for newly created local/066fb games. Waiting training credits track service years until the threshold is met; waiting purchase cards start expiry on eligible landing/top-up access. Do not change historical gameplay during replay. New guards are structural, not affordability tests. Keep card IDs, durations once eligible, reward values, odds and existing purchase rules. See CARD_EXPIRY_AUDIT.md. Three WebP sprite sheets are mapped by immutable property ID in propertySceneIds; use the same 220 × 155 SVG footprint, retain stage changes, land uses and installed upgrade markers. Asset 39 has legacy wind artwork. Hosting preparation and offline cache copy the sheets. New client 066fb-live1, cache 066fb-r1. Deploy Hosting + Firestore rules, with existing Penny Spark setup flags.
 
