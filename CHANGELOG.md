@@ -1,3 +1,8 @@
+## v0.66.70 — Penny conversation and allowance fix
+- Send every eligible manual follow-up to Gemini, waiting for cooldown rather than silently substituting local advice. Include recent consented conversation, recompute current game facts before sending, and distinguish AI, local advice and request errors.
+- Count only dispatched generation requests, check App Check first, and offer manual retry or free local advice. Dispatched provider errors may still count. Local follow-ups explain alternatives rather than repeat the recommendation.
+- No change to Firebase billing, model, multiplayer protocol, saved game rules or artwork.
+
 ## 0.66.69 — Smarter computers, negotiated trades and property artwork
 - Computer players compare cash reserves, earnings, remaining Paydays, actual purchase/loan quotes, share top-ups, career training, vacant-land use and property upgrades. They consider safe training credits, productive government contracts and passive investments instead of automatically declining every optional offer. No AI service calls.
 - Humans can offer property and cash deals to computers, receive acceptances, counteroffers or declines and explicitly confirm revised terms. Existing human trades and their fees are unchanged; CPU deals do not include cards, visitor discounts or institutional shares.

@@ -1,3 +1,6 @@
+## 0.66.70
+Regression coverage for consented history, quick follow-ups, current facts, preflight/cancel/context failures without a debit, provider errors counted once, and non-repeating local strategy follow-ups. Real Google requests need owner validation after hosting deploy.
+
 ## 0.66.69
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. New tests cover deterministic CPU scoring, training, land use, counteroffers, legacy replay and new-room replay. Run python tests/property-cpu-layout.py with Chromium to verify iPad/iPhone portrait and landscape and laptop, including human confirmation of counteroffers. Actual device and live Firebase verification remain manual.
 

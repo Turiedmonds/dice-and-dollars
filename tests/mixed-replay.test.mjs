@@ -813,6 +813,11 @@ if(process.env.DD_LONG_TRAFFIC_TEST==='1')await game('BUDGET64',0,true,40,'066fa
  // Stake units in short games are larger than a single percent.
  const a=g.board.find(a=>a.id===35)
  p.assets=[a.id];state.owners[a.id]=0;state.stakes={[a.id]:{0:3}};state.shareUnit=5
+ const strategy={};
+ const initial=g.assistantAnswer('What should my strategy be from now on at this point in the game',state,0,strategy);
+ const why=g.assistantAnswer('Explain why I should be looking to invest over something else why',state,0,strategy);
+ assert.notEqual(why,initial);assert.match(why,/reason to consider|cannot find an affordable/);assert.match(why,/return, timing and liquidity/);
+ assert.match(g.assistantAnswer('You repeated yourself',state,0,strategy),/You’re right/);
  const follow={}
  assert.match(g.assistantAnswer('Should I buy more shares?',state,0,follow),/You own 15%/)
  assert.match(g.assistantAnswer('How much more do I need?',state,0,follow),/40 more percentage points/)

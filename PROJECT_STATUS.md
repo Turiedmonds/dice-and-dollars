@@ -1,3 +1,6 @@
+## 0.66.70
+Penny conversation and quota handling improved; Spark configuration and model unchanged. Deploy hosting only. No gameplay migration. Live Gemini validation remains a project-owner test.
+
 ## 0.66.69
 New games have deterministic computer strategy, CPU property/cash negotiation and larger responsive property detail artwork. Existing saved games keep previous CPU rules. Penny and Spark billing are unchanged.
 

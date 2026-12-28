@@ -1,3 +1,6 @@
+## 0.66.70
+Penny preflights App Check, waits for the local five-second spacing, captures fresh facts, then counts the actual generation dispatch. Never automatically retry or substitute a local answer for failed cloud requests. Include consented recent local and AI history, omit notices and clear sharing markers on opt-out. Same protocol 066fc; client 066fc-live2, offline cache 066fc-r2. Hosting-only release; follow PENNY_SETUP.md using existing Spark configuration.
+
 ## 0.66.69
 CPU strategy changes are gated with rules69 and protocol 066fc; never apply the new policy to older replay sequences. Pure ranking is in cpu-player.mjs; legal quotes and mutations remain in index.html. Counteroffers use existing package trade transfers and require human confirmation. CPU decisions are local, no cloud AI. The property modal artwork uses a viewport-aware width cap and aspect ratio; board size is unchanged.
 

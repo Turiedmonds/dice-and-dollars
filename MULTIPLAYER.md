@@ -1,3 +1,6 @@
+## 0.66.70
+No gameplay protocol, saved-state or Firestore rules changes. Client 066fc-live2 retains protocol 066fc. Penny uses private in-memory context and existing local request allowance; no extra multiplayer reads or writes.
+
 ## 0.66.69
 Protocol 066fc enables rules69. New CPU strategy and event choices run in deterministic replay; old protocol moves retain the earlier policy and action order. Computer trades use the existing human trade command path without handing control to a CPU seat. No additional Firestore reads/writes or Gemini requests are needed. Deploy Hosting and Firestore rules together.
 
