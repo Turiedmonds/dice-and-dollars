@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 238" role="img" aria-label="Dice and Dollars">
+<defs>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#f6f0eb"/><stop offset=".18" stop-color="#aaa2a9"/><stop offset=".5" stop-color="#e0d8db"/><stop offset=".51" stop-color="#7a707a"/><stop offset=".82" stop-color="#d0c8cd"/><stop offset="1" stop-color="#514952"/></linearGradient>
+ <linearGradient id="face" x2="0" y2="1"><stop stop-color="#a51a37"/><stop offset=".48" stop-color="#651225"/><stop offset="1" stop-color="#340c1c"/></linearGradient>
+ <linearGradient id="letters" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset=".48" stop-color="#d9d2d6"/><stop offset=".5" stop-color="#aa9fa9"/><stop offset="1" stop-color="#f8f1ec"/></linearGradient>
+</defs>
+<path d="M22 38 49 11H631L658 38V200L631 227H49L22 200Z" fill="#08070a" stroke="#09080a" stroke-width="12"/>
+<path d="M19 29 45 3H635L661 29V194L635 220H45L19 194Z" fill="url(#edge)" stroke="#3e3740" stroke-width="2"/>
+<path d="M27 34 50 11H630L653 34V189L630 212H50L27 189Z" fill="#242029" stroke="#e1d8dd" stroke-width="1.5"/>
+<path d="M36 40 56 20H624L644 40V183L624 203H56L36 183Z" fill="url(#face)" stroke="#a89fa8" stroke-width="1.6"/>
+<path d="M47 48 66 29H614L633 48M47 175 66 194H614L633 175M52 56V166M628 56V166" fill="none" stroke="#e0ccd3" stroke-width="1.2" opacity=".7"/>
+<g transform="translate(108 110)" fill="none" stroke="url(#edge)" stroke-width="2.5"><circle r="49"/><circle r="43"/><path d="M0-59V-46M0 46V59M-59 0H-46M46 0H59"/><g transform="rotate(-17)"><rect x="-28" y="-30" width="56" height="56" rx="9" fill="#dcd2d7" stroke="#fff7ee"/><g fill="#641326" stroke="none"><circle cx="-15" cy="-17" r="5"/><circle cx="15" cy="-17" r="5"/><circle cy="-2" r="5"/><circle cx="-15" cy="13" r="5"/><circle cx="15" cy="13" r="5"/></g></g></g>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="900" fill="url(#letters)" stroke="#2d0b19" stroke-width="2.6" paint-order="stroke fill">
+ <text x="394" y="100" font-size="75" textLength="286" lengthAdjust="spacingAndGlyphs" letter-spacing="4">DICE &amp;</text>
+ <text x="394" y="175" font-size="72" textLength="420" lengthAdjust="spacingAndGlyphs" letter-spacing="2">DOLLARS</text>
+</g>
+<path d="M181 35V187" stroke="#e2d6dc" stroke-width="1" opacity=".55"/>
+</svg>

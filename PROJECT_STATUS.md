@@ -1,3 +1,6 @@
+## 0.66.50
+Original Art Deco board art and metallic wordmark, regional rail colours, sticky pop-up headers and SVG close controls. Preserve gameplay, saves and canonical replay order. Same protocol 066f3, client 066f3-live6/cache 066f3-r6. Hosting-only if current rules deployed. Physical-device layout checks pending.
+
 ## 0.66.49
 Text Reconnect, connection indicator in player card, grouped toolbar, named property chooser, public property/tab activity and permanent My cards / Stats. Live actual-action totals and public confirmed development-card use. Existing save coverage is labelled; no change to game balance. Same protocol 066f3, client 066f3-live5/cache 066f3-r5. Deploy Hosting and Firestore rules together. Physical-device and Firestore emulator testing pending.
 

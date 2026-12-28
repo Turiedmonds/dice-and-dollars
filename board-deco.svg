@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" aria-hidden="true">
+  <defs>
+    <radialGradient id="field"><stop stop-color="#252229"/><stop offset=".55" stop-color="#19171c"/><stop offset="1" stop-color="#09090d"/></radialGradient>
+    <linearGradient id="silver" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#514953"/><stop offset=".48" stop-color="#c8c4c7"/><stop offset=".65" stop-color="#7e7983"/><stop offset="1" stop-color="#e9e3e0"/></linearGradient>
+    <linearGradient id="ruby" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a82a45"/><stop offset=".5" stop-color="#682033"/><stop offset="1" stop-color="#260f1c"/></linearGradient>
+    <pattern id="grain" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 8 8 0" stroke="#f1e9e4" stroke-opacity=".045" stroke-width=".7"/></pattern>
+    <pattern id="windows" patternUnits="userSpaceOnUse" width="12" height="15"><path d="M3 3h6v8H3Z" fill="#bcb6bd" opacity=".58"/><path d="M6 3v8" stroke="#29242d" stroke-width="1"/></pattern>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0 6 6 0" stroke="#b8b2bb" stroke-width=".8" opacity=".23"/></pattern>
+    <g id="corner">
+      <path d="M22 224V22H224L200 46H46V200Z" fill="url(#ruby)" opacity=".7"/>
+      <path d="M22 224V22H224M30 211V30H211M42 183V42H183M54 161V54H161" fill="none" stroke="url(#silver)" stroke-width="1.9"/>
+      <path d="M22 242 242 22M35 242 242 35M23 275 275 23" fill="none" stroke="#7f3249" stroke-width="1.5" opacity=".7"/>
+      <path d="M16 16h24v24H16Z" fill="#8a213d" stroke="#d9d1d3" stroke-width="1.1"/><path d="m21 28 7-7 7 7-7 7Z" fill="#d8d0d3"/>
+    </g>
+    <g id="coin">
+      <ellipse cx="0" cy="0" rx="34" ry="10" fill="#8b7d86" stroke="#d2c8cd" stroke-width="1.5"/>
+      <path d="M-34 0v9c0 13 68 13 68 0V0" fill="#493f48" stroke="#aaa1a8" stroke-width="1.2"/>
+      <path d="M-24 9v7m9-5v7m9-6v7m9-7v7m9-8v7m9-9v6" stroke="#b4abb2"/>
+      <ellipse cx="0" cy="0" rx="26" ry="6.5" fill="none" stroke="#ded5da" stroke-width="1"/>
+    </g>
+    <g id="pine"><path d="M0 0-13 21h7l-13 20h13l-14 20h40L6 41h13L6 21h7Z" fill="#6f6974" stroke="#b5aeb5" stroke-width="1"/><path d="M0 15v62" stroke="#a59ea8" stroke-width="1.5"/></g>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#field)"/>
+  <rect width="1000" height="1000" fill="url(#grain)"/>
+  <g fill="none" stroke="#aea3ac" opacity=".24">
+    <path d="M500 30 970 500 500 970 30 500Z"/>
+    <path d="M500 55 945 500 500 945 55 500Z"/>
+    <path d="M500 80 920 500 500 920 80 500Z"/>
+    <path d="M500 110 890 500 500 890 110 500Z"/>
+    <path d="M500 145 855 500 500 855 145 500Z"/>
+  </g>
+  <path d="M12 500 500 12 988 500 500 988Z" fill="none" stroke="#9a2945" stroke-width="6" opacity=".27"/>
+  <rect x="9" y="9" width="982" height="982" rx="10" fill="none" stroke="#c7bdc5" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="15" y="15" width="970" height="970" rx="6" fill="none" stroke="#772741" stroke-width="2"/>
+  <use href="#corner"/><use href="#corner" transform="translate(1000 0) rotate(90)"/><use href="#corner" transform="translate(1000 1000) rotate(180)"/><use href="#corner" transform="translate(0 1000) rotate(270)"/>
+  <!-- Property: architectural elevations and apartment towers. -->
+  <g transform="translate(50 44)" stroke-linejoin="round">
+    <path d="M0 218H290M0 225H290" stroke="#c7bcc5" stroke-width="2" opacity=".7"/>
+    <g fill="#211d25" stroke="#b3aab4" stroke-width="1.5">
+      <path d="M12 218V116H25V103H63V116H72V218Z"/><path d="M78 218V65H91V44H103V26H113V44H125V65H140V218Z"/>
+      <path d="M145 218V103L179 73 213 103V218Z"/><path d="M220 218V137H236V120H264V137H281V218Z"/>
+    </g>
+    <g fill="url(#windows)"><path d="M19 123H65V211H19Z"/><path d="M85 73H133V211H85Z"/><path d="M151 108H207V211H151Z"/><path d="M227 145H274V211H227Z"/></g>
+    <g fill="none" stroke="url(#silver)" stroke-width="2"><path d="M108 26V8M92 64V51H124V64M102 218V73M116 218V73M158 110V218M200 110V218M12 140H72M12 173H72M220 161H281"/><path d="M149 104H209M172 190H187V218H172Z"/><path d="M2 232H287" opacity=".6"/></g>
+    <path d="M14 114H70M79 65H139M220 137H280" stroke="#a8324c" stroke-width="3"/>
+    <path d="M29 240H262" stroke="#9e8998" stroke-width="1"/>
+  </g>
+  <!-- Industry: sawtooth-roof mill, electrical transmission, rail and freight. -->
+  <g transform="translate(650 47)" stroke-linejoin="round">
+    <g fill="none" stroke="#8c8590" stroke-width="1.3"><path d="M232 12l-30 145h60L232 12ZM214 67h36M208 98h48M216 50l32 48-40 0 46 32M249 50l-33 48 40 0-46 32M201 157H263"/><path d="M212 47h40M204 71h56M194 96h76"/></g>
+    <path d="M9 178V109L52 82V109L95 82V109L138 82V109H178V178Z" fill="#27212b" stroke="url(#silver)" stroke-width="2.5"/>
+    <path d="M148 108V43H166V108M143 43H171V34H143ZM20 128H169" stroke="#a9a0ac" fill="#29232d" stroke-width="1.8"/>
+    <path d="M20 135H168V170H20Z" fill="url(#windows)" stroke="#948a98" stroke-width="1.2"/>
+    <path d="M14 109 52 82M52 109 95 82M95 109 138 82" stroke="#9d2c47" stroke-width="3"/>
+    <g fill="#2a2530" stroke="#b8afb9" stroke-width="1.4"><path d="M12 184H89V208H12Z"/><path d="M95 184H168V208H95Z"/><path d="M174 191H209V177H237L257 191V208H174Z"/><path d="M215 183h19l10 8h-29Z" fill="#a29aa5"/><path d="M20 190H82M101 190H161" stroke="#a8324c" stroke-width="3"/></g>
+    <g fill="#1b171e" stroke="#bfb6bf" stroke-width="2"><circle cx="28" cy="209" r="6"/><circle cx="73" cy="209" r="6"/><circle cx="111" cy="209" r="6"/><circle cx="153" cy="209" r="6"/><circle cx="195" cy="209" r="6"/><circle cx="245" cy="209" r="6"/></g>
+    <path d="M0 218H290M0 225H290M15 218l-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7m22-7-4 7" stroke="#a49ba7" stroke-width="1.7"/>
+  </g>
+  <!-- Agriculture: field rows, barn, silos, forestry and vineyard. -->
+  <g transform="translate(47 698)" stroke-linejoin="round">
+    <path d="M0 108 65 32 109 77 157 12 250 108Z" fill="#241f29" stroke="#9b929e" stroke-width="1.5"/>
+    <path d="m65 32-18 36 20-11 13 15m77-60-27 42 25-13 18 18 13-3" fill="none" stroke="#cbc2c9" stroke-width="1.6"/>
+    <use href="#pine" transform="translate(28 75) scale(.82)"/><use href="#pine" transform="translate(58 61) scale(.94)"/><use href="#pine" transform="translate(83 83) scale(.7)"/>
+    <path d="M96 135 136 97 176 135V177H96Z" fill="#27232d" stroke="#b8aeb8" stroke-width="2"/><path d="m90 136 46-44 46 44" fill="none" stroke="#a5324d" stroke-width="4"/><path d="M123 177V145H149V177M123 145l26 32m0-32-26 32" fill="none" stroke="#bcb3bf" stroke-width="1.7"/>
+    <path d="M191 177V107a15 15 0 0 1 30 0v70M235 177V120a12 12 0 0 1 24 0v57" fill="#332d37" stroke="#b5abb8" stroke-width="1.7"/><path d="M191 118h30m-30 16h30m-30 16h30m14-22h24m-24 15h24m-24 15h24" stroke="#8a828d"/>
+    <path d="M0 178H291V246H0Z" fill="url(#hatch)" stroke="#918592"/>
+    <g fill="none" stroke="#b5aab6" stroke-width="1.7"><path d="M3 247Q24 211 95 180M32 247Q53 211 113 180M62 247Q82 211 132 180M92 247Q111 211 150 180M122 247Q140 211 169 180M153 247Q169 211 188 180M185 247Q198 211 207 180M220 247Q225 211 226 180M253 247 246 180M287 247 266 180"/></g>
+    <path d="M3 225H290M3 233H290" stroke="#902841" stroke-width="1.5" opacity=".7"/>
+  </g>
+  <!-- Investment: market chart and engraved coin stacks. -->
+  <g transform="translate(657 704)">
+    <g fill="none" stroke="#8f8592" stroke-width="1" opacity=".48"><path d="M10 8V198H280M10 42H280M10 81H280M10 120H280M10 159H280M55 8V198M100 8V198M145 8V198M190 8V198M235 8V198"/></g>
+    <g fill="url(#silver)" stroke="#b3a8b4" stroke-width="1" opacity=".55"><path d="M27 160H54V198H27ZM75 142H102V198H75ZM123 119H150V198H123ZM171 86H198V198H171ZM219 48H246V198H219Z"/></g>
+    <path d="M19 152 65 119 105 130 153 82 184 96 246 31 271 19" fill="none" stroke="#b9314b" stroke-width="4" stroke-linejoin="round"/><path d="m248 17 23 2-5 23" fill="none" stroke="#d35d72" stroke-width="3"/>
+    <g transform="translate(62 217)"><use href="#coin"/><use href="#coin" y="-12"/><use href="#coin" y="-24"/></g>
+    <g transform="translate(205 218)"><use href="#coin"/><use href="#coin" y="-12"/><use href="#coin" y="-24"/><use href="#coin" y="-36"/><use href="#coin" y="-48"/></g>
+    <g transform="translate(133 220)"><use href="#coin"/><use href="#coin" y="-12"/><use href="#coin" y="-24"/><use href="#coin" y="-36"/></g>
+    <path d="M4 247H286" stroke="#b4a9b4" stroke-width="1.5" opacity=".7"/>
+  </g>
+</svg>

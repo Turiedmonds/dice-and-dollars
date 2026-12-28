@@ -34,6 +34,15 @@ window.layoutFixture=(watch,longLog=false)=>{
  shortcuts.replaceChildren(...(watch?['Penny','My opportunities','Career','Players','My properties','My finances','History','Trade','Menu']:['Penny','My opportunities','Career','Players']).map(t=>el('button',t)));
  syncTurnDock();fitBoard();
 };
+window.modalFixture=()=>{
+ const d=$('reader'),close=plain('Close',()=>{d.close();window.modalClosed=(window.modalClosed||0)+1});
+ d.replaceChildren(el('h2','Game statistics'),...Array.from({length:35},(_,i)=>el('p','Recorded game statistic '+(i+1))),close);
+ d.showModal();refreshModalHeading(d);
+};
+window.modalRead=()=>{
+ const d=$('reader'),head=d.querySelector('.modal-heading'),x=d.querySelector('.modal-close'),a=d.getBoundingClientRect(),b=x.getBoundingClientRect(),h=head.getBoundingClientRect();
+ return {height:b.height,right:a.right-b.right,top:b.top-a.top,headerTop:h.top-a.top,scroll:d.scrollTop,accessible:x.getAttribute('aria-label')};
+};
 window.layoutRead=()=>{
  fitBoard();
  const b=document.querySelector('#board').getBoundingClientRect(),slot=document.querySelector('#game .layout').getBoundingClientRect();
@@ -70,6 +79,15 @@ try:
             if a["compact"]:
                 assert a["dockHidden"] and not b["dockHidden"],(w,h,a,b)
             print(w,h,a,b)
+            page.evaluate("modalFixture()")
+            page.locator("#reader .modal-close").wait_for(state="visible")
+            first=page.evaluate("modalRead()")
+            assert first["height"]>=43.5 and 0<=first["right"]<=30 and first["accessible"]=="Close",(w,h,first)
+            page.evaluate("document.querySelector('#reader').scrollTop=10000")
+            scrolled=page.evaluate("modalRead()")
+            assert scrolled["scroll"]>0 and scrolled["top"]>=0 and scrolled["top"]<=first["top"]+10,(w,h,scrolled)
+            page.locator("#reader .modal-close").click()
+            assert not page.locator("#reader").is_visible()
         laptop=browser.new_page(viewport={"width":1440,"height":900})
         laptop.route("**/index.html", lambda route: route.fulfill(status=200, content_type="text/html", body=source))
         laptop.goto(f"http://127.0.0.1:{server.server_port}/index.html")

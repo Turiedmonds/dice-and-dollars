@@ -1,3 +1,6 @@
+## 0.66.50 · Premium board presentation
+Turi approved black/burgundy/silver Art Deco rather than cartoon scenery, with property, industry, agriculture and investment artwork and metallic board wordmark. Use emerald Upper North, amber Lower North, amethyst Upper South and sapphire Lower South for regional rails. Keep the existing menu/installed icon, board geometry, property squares and gameplay. The sticky accessible X only delegates to existing safe exit actions; never reorder canonical replay buttons or bypass required responses. Keep minimise on communication and spectator views.
+
 ## 0.66.49 · Public context and private cards/statistics
 Keep Reconnect labelled and move connection status out of the actions. Publish only property name and public tab context rather than speculative development decisions or amounts. Property chooser shows name. My cards and Stats are non-gameplay actions. Use actual counters for earnings, dice, court outcomes, cards and visitor payments; do not infer missing historical totals. Show partial coverage explicitly. Keep other players' financial totals hidden during auctions and held cards private; announce only a consumed card. No gameplay/rule balance changes.
 

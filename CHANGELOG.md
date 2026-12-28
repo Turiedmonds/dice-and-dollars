@@ -1,3 +1,9 @@
+## 0.66.50 · Art Deco board and modal headers
+- Original black, burgundy and silver Art Deco board artwork depicts property, industry, agriculture and investment. Metallic Dice & Dollars board wordmark; main menu and installed icon retained.
+- Emerald Upper North, amber Lower North, amethyst Upper South and sapphire Lower South regional rails use their actual region identities, including legacy routes. Tiles, track positions, dice and turn controls are unchanged.
+- Optional dialogs have a sticky shared title/control header and custom SVG X. The X delegates to the existing Close or safe cancellation/exit action. Mandatory decisions retain their labelled actions; Penny, Chat and live view retain Minimise.
+- Presentation-only release, same saves, protocol 066f3 and Firestore rules; client 066f3-live6/cache 066f3-r6. Hosting only if current rules already deployed.
+
 ## 0.66.49 · Game statistics, cards and dashboard
 - Connection indicator moves into the player information card; Reconnect is a labelled text button. Text controls are grouped before the bell icon.
 - Property navigation displays the selected property name. Browse-board observers can see the active player's public property name and selected tab, without draft amounts or private bids.
