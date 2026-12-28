@@ -1,3 +1,6 @@
+## 0.66.52 · Dashboard navigation
+Use a presentation-only quick navigation layer backed by the original live shortcuts/gamebar buttons. No canonical gameAction indices, field order, game rules, save format, or Firestore changes. Desktop/tablet horizontal groups are Strategy, Assets and secondary utilities. Tablet portrait prioritises eight entries including More; compact phones prioritise six. Less-used controls remain available via a separate presentation-only dialog. Hide the original controls visually rather than setting hidden/disabled; resolve the current canonical source on each activation. The active turn dock remains separate and mandatory decisions retain existing controls. Portrait reserves fixed dashboard bands and gives the board the remaining viewport height. Tiny screens with large decision docks retain a scrolling fallback rather than losing actions.
+
 ## 0.66.51 · Board artwork refinement
 Turi preferred the third illustrated concept (friendly, stylised miniature property, industry, farmland and shops) over black Art Deco, detailed engraving or realistic illustration. Use that exact composition, warm ivory and original red logo, with the approved emerald/amber/amethyst/sapphire rails unchanged. Remove geometric centre decoration and only the X's redundant tooltip; keep all safe modal exit rules and accessibility. No gameplay changes.
 

@@ -97,17 +97,15 @@ assert.deepEqual(boardDimensions(0,0,true),{width:1,height:1,size:1})
  assert.match(css,/#turnDock \.turn-dock-buttons button\{[^}]*min-height:44px/);
 }
 
-// Tablet portrait has a fixed, viewport-derived board slot independent of
-// turn/portfolio/activity height. Phone portrait and wide desktop stay separate.
-const tabletCSS=css.slice(css.indexOf('@media (orientation:portrait) and (min-width:701px)'))
-assert(tabletCSS.startsWith('@media (orientation:portrait) and (min-width:701px)'))
-assert.match(tabletCSS,/body\.playing #game \.layout\{[^}]*flex:0 0 auto;height:min\(calc\(100vw - 20px\),max\(300px,calc\(100dvh - 280px\)\)\)/)
-assert.match(tabletCSS,/#game #activityPanel\{[^}]*flex:0 0 164px/)
+// Portrait uses a viewport-bounded board slot with reserved dashboard controls.
+const tabletCSS=css.slice(css.indexOf('/* Quick navigation:'))
+assert.match(tabletCSS,/body\.playing main\{display:flex;height:100dvh;overflow:hidden/)
+assert.match(tabletCSS,/body\.playing #game \.layout,body\.playing\.communication-open #game \.layout\{[^}]*flex:1 1 0;height:auto;min-height:0/)
+assert.match(tabletCSS,/#game #activityPanel\{[^}]*flex:0 0 120px/)
 assert.match(tabletCSS,/#game #activityPanel #liveActivity\{[^}]*overflow:auto/)
-assert.match(tabletCSS,/#game #stats\{order:3/)
-assert.match(tabletCSS,/#game #gamebar\{order:4/)
-assert.match(tabletCSS,/body\.playing main\{[^}]*overflow-y:auto/)
+assert.match(tabletCSS,/#game #stats,#game #shortcuts\{order:3;flex:0 0 66px/)
+assert.match(tabletCSS,/#game #quickNavigation\{order:4;flex:none/)
 assert.match(css,/@media \(orientation:portrait\) and \(max-width:700px\)/)
 assert.match(css,/\.netline\{justify-content:flex-start;align-items:center;gap:6px/)
 assert.match(source,/new ResizeObserver\(fitBoard\)\.observe\(\$\('game'\)\.querySelector\('\.layout'\)\)/)
-console.log('Tablet portrait stable board slot, scrollable activity and unchanged phone/desktop layout queries verified.')
+console.log('Portrait viewport budget, scrollable activity and compact/desktop layout queries verified.')

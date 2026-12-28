@@ -31,8 +31,9 @@ window.layoutFixture=(watch,longLog=false)=>{
  row.append(text,icons);
  signal.replaceChildren(row);
  const shortcuts=document.querySelector('#shortcuts');
- shortcuts.replaceChildren(...(watch?['Penny','My opportunities','Career','Players','My properties','My finances','History','Trade','Menu']:['Penny','My opportunities','Career','Players']).map(t=>el('button',t)));
- syncTurnDock();fitBoard();
+ shortcuts.replaceChildren(...(watch?['Penny','My opportunities (3)','My cards (2)','Career','Players','My properties (14)','My finances','History','Trade','Stats','Menu']:['Penny','My opportunities (3)','My cards (2)','Career','Players','Stats']).map(t=>plain(t,()=>{})));
+ if(watch){const mine=el('div','','mine');mine.append(el('strong','Fixture player'),el('span','Cash $28,650'),el('span','Net worth $2,914,308'));shortcuts.prepend(mine)}
+ syncQuickNavigation();syncTurnDock();fitBoard();
 };
 window.modalFixture=()=>{
  const d=$('reader'),close=plain('Close',()=>{d.close();window.modalClosed=(window.modalClosed||0)+1});
@@ -47,7 +48,8 @@ window.layoutRead=()=>{
  fitBoard();
  const b=document.querySelector('#board').getBoundingClientRect(),slot=document.querySelector('#game .layout').getBoundingClientRect();
  const main=document.querySelector('body.playing main'),row=document.querySelector('.netline');
- return {w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,targetsFit:Array.from(row.querySelectorAll('button')).every(t=>{const r=t.getBoundingClientRect(),parent=row.getBoundingClientRect();return r.height>=43.5&&r.left>=parent.left-1&&r.right<=parent.right+1}),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
+ const nav=document.querySelector('#quickNavigation'),visible=Array.from(nav.querySelectorAll('button')).filter(t=>t.getClientRects().length),navRect=nav.getBoundingClientRect();
+ return {nav:visible.map(t=>t.dataset.nav),navBottom:navRect.bottom,navTargets:visible.every(t=>t.getBoundingClientRect().height>=43.5),w:b.width,h:b.height,slotW:slot.width,slotH:slot.height,scroll:main.scrollHeight,client:main.clientHeight,toolbarJustify:getComputedStyle(row).justifyContent,targetsFit:Array.from(row.querySelectorAll('button')).every(t=>{const r=t.getBoundingClientRect(),parent=row.getBoundingClientRect();return r.height>=43.5&&r.left>=parent.left-1&&r.right<=parent.right+1}),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,tablet:matchMedia('(orientation:portrait) and (min-width:701px)').matches,compact:matchMedia(compactTurnQuery).matches,dockHidden:document.querySelector("#turnDock").hidden,wide:matchMedia(wideBoardQuery).matches};
 };
 """
 pos = source.rfind("</script>")
@@ -72,10 +74,15 @@ try:
             assert a["targetsFit"] and b["targetsFit"],(w,h,a,b)
             if w>700 and h>w:
                 assert a["tablet"] and b["tablet"]
+                assert a["scroll"]<=a["client"]+1 and b["scroll"]<=b["client"]+1,(w,h,a,b)
+                assert a["navTargets"] and b["navTargets"]
+                assert len(a["nav"])==len(b["nav"])==8
+                assert a["navBottom"]<=h+1 and b["navBottom"]<=h+1
                 assert abs(a["w"]-b["w"])<=1 and abs(a["h"]-b["h"])<=1,(w,h,a,b)
                 assert abs(a["w"]-a["h"])<=1
             if w<=700 and h>w:
                 assert a["compact"] and not a["tablet"]
+                assert len(a['nav'])==len(b['nav'])==6 and a['navTargets'] and b['navTargets']
             if a["compact"]:
                 assert a["dockHidden"] and not b["dockHidden"],(w,h,a,b)
             print(w,h,a,b)

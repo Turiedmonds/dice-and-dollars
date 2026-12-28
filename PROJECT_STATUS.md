@@ -1,3 +1,6 @@
+## 0.66.52
+Responsive navigation, shorter labels, recognisable custom icons, More panel, viewport-bounded portrait board and grouped in-game Menu. Original canonical controls, shortcuts, mandatory decisions and game save schema retained. Protocol 066f3. Deploy Hosting after pulling main. Real iPad/iPhone/laptop visual confirmation remains pending.
+
 ## 0.66.51
 Approved cartoon-style miniature economy artwork, original red board logo and burgundy status text, existing regional colours and no geometric overlays. Modal Close tooltip removed; accessible name and safe exit retained. Same saves and protocol 066f3, client 066f3-live7/cache 066f3-r7. Hosting only if rules from 0.66.49 already deployed.
 

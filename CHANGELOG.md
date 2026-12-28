@@ -1,3 +1,9 @@
+## 0.66.52 · Player dashboard navigation and menu
+- Group primary actions, asset actions and secondary tools; short labels, custom line icons, card/property/opportunity counts where available, and responsive More controls.
+- Tablet portrait uses a bounded board slot, compact activity panel and two rows of four controls; phones use two rows of three and preserve the mandatory turn dock.
+- Organise the session menu into Settings, Help & rules, Connection & session, finish/retirement and local testing. Save & exit remains distinct; existing actions and permissions are unchanged.
+- Same game protocol and save schema (066f3); client 066f3-live8, offline cache 066f3-r8. Hosting-only deployment.
+
 ## 0.66.51 · Illustrated economy board
 - Replace the dark Art Deco centre with Turi's approved playful miniature New Zealand property, transport, agriculture and commercial artwork on ivory. Restore the original red board logo and burgundy live text. No geometric decoration; four regional rail colours remain unchanged.
 - Remove the visible Close tooltip from the modal X, retain its accessible name, focus and safe canonical callback.

@@ -535,30 +535,6 @@ body.playing #heldCardCountdown:not([hidden]){display:block;position:fixed;z-ind
 .menu-group>.assistant-questions{grid-column:1/-1}
 .spectator-header .view-controls{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 @media(pointer:coarse){#activityPanel .netline button,.spectator-header .nudge-control{min-height:44px}}
-/* Tablet portrait: give the board an explicit viewport-sized slot. Turn-dependent
-   dashboard content sits below it, so it cannot squeeze the board. Short phones
-   retain their existing action dock and desktop keeps its wide-board layout. */
-@media (orientation:portrait) and (min-width:701px){
- body.playing main{display:block;height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
- body.playing #game{display:flex;flex-direction:column;height:auto;min-height:100%;max-width:none;gap:8px}
- body.playing #dash,body.playing #dash>section{display:contents}
- #game #scoreboardButton{order:0;flex:none;margin:0}
- #game #activityPanel{order:1;flex:0 0 164px;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
- #game #activityPanel #liveActivity{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
- #game #activityPanel #signal{flex:none}
- #game #activityPanel:has(#cpuOptions:not([hidden])[aria-expanded="true"]){flex-basis:auto;min-height:164px;overflow:visible}
- body.playing #game .layout{order:2;flex:0 0 auto;height:min(calc(100vw - 20px),max(300px,calc(100dvh - 280px)));min-height:0;width:100%;justify-content:center;padding:0}
- #game #stats{order:3;flex:none;padding:8px;background:var(--ivory);border-radius:12px}
- #game #gamebar{order:4;flex:none;justify-content:center}
- #game #shortcuts{order:5;flex:none;justify-content:center}
- #game #portfolio{order:6;flex:none;padding:7px 9px;background:var(--ivory);border-radius:12px}
- #game #gamebar button,#game #shortcuts button{min-height:44px}
-}
-@media (orientation:portrait) and (min-width:701px) and (max-width:999px){
- /* An intentionally opened communication drawer may reserve board space. */
- body.playing.communication-open #game .layout{height:min(calc(100vw - 20px),max(220px,calc(100dvh - 280px - min(50dvh,440px))))}
-}
-
 /* Illustrated miniature economy; keep the original rails, tiles and geometry. */
 .board-interior{background:#740d28;box-shadow:inset 0 0 0 1px #f0c38a}
 .board-interior .center{background:#fff8ef url('board-economy.webp?v=51') center/100% 100% no-repeat;border:1px solid #d9c7bd;color:var(--ink);border-radius:5px;text-shadow:none}
@@ -585,6 +561,94 @@ dialog:has(>.modal-heading) .modal-original-close,dialog:has(>.modal-heading) .m
 dialog .modal-heading .private-tools{grid-column:2;grid-row:1}
 dialog .modal-heading .modal-close{grid-column:3;grid-row:1}
 @media(max-width:400px){.modal-heading .private-tools button{padding:6px 8px;font-size:.8rem}}
+
+/* Quick navigation: the original gameAction buttons remain in their canonical order. */
+#quickNavigation{display:none}
+#dash.navigation-ready #quickNavigation{display:grid;gap:8px;flex:none;min-width:0}
+#dash.navigation-ready #gamebar,#dash.navigation-ready #shortcuts>button{position:absolute!important;visibility:hidden!important;pointer-events:none!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:0!important;margin:0!important}
+#dash.navigation-ready #shortcuts:not(:has(.mine)){display:none}
+#quickNavigation .nav-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#quickNavigation .nav-group h3{grid-column:1/-1;margin:1px 2px 0;color:var(--wine);font-size:.72rem;letter-spacing:.025em}
+#quickNavigation .nav-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nav-control{display:flex!important;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:44px;padding:8px 10px;margin:0!important;border-radius:9px;line-height:1.15;font-size:14px;white-space:normal;text-align:left}
+.nav-control svg{width:21px;height:21px;flex:0 0 21px;pointer-events:none}
+.nav-control .nav-label{min-width:0;overflow-wrap:anywhere;flex:1}
+.nav-control .nav-count{font-size:.72em;border-radius:20px;background:#ffffff30;color:inherit;padding:3px 5px;white-space:nowrap}
+.nav-asset,.nav-secondary .nav-control,.nav-more{background:var(--ivory);border:1px solid var(--line);color:var(--wine);box-shadow:0 2px 0 #bca8af}
+.nav-asset .nav-count,.nav-secondary .nav-count{background:#f0dce1}
+.nav-secondary .nav-control{justify-content:center;font-size:12px;padding:6px}
+.nav-secondary .nav-control .nav-label{flex:none}
+#quickNavigation .nav-more{display:none!important}
+#navigationMore .nav-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#navigationMore .nav-control{width:100%}
+#navigationMore{width:min(460px,calc(100% - 20px))}
+dialog:has(>.session-menu-marker) .menu-group{background:#fffdf8;padding:11px;gap:8px;margin:10px 0}
+dialog:has(>.session-menu-marker) .menu-group>h3{font-size:1rem}
+dialog:has(>.session-menu-marker) .menu-group>button{background:var(--ivory);color:var(--wine);border:1px solid var(--line);box-shadow:0 2px 0 #c5b4b9}
+dialog:has(>.session-menu-marker) .menu-group>button:last-child:nth-child(even){grid-column:auto}
+dialog:has(>.session-menu-marker) .menu-group>button.session-exit{grid-column:1/-1;order:10;background:var(--ruby);color:white;border-color:var(--wine)}
+dialog:has(>.session-menu-marker) .menu-group>button.session-danger{grid-column:1/-1}
+dialog:has(>.session-menu-marker) .menu-group>button:disabled{background:#e7e1e3;color:#675c62;box-shadow:none}
+dialog:has(>.session-menu-marker) .menu-group>p{font-size:.85rem;color:var(--muted)}
+@media (orientation:portrait),(orientation:landscape) and (max-height:520px){
+ #dash.navigation-ready #quickNavigation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #quickNavigation .nav-group{display:contents}
+ #quickNavigation .nav-group h3{display:none}
+ #quickNavigation .nav-control{justify-content:center;gap:5px;padding:5px;font-size:12px;min-height:44px;order:var(--portrait-order,20)}
+ #quickNavigation .nav-control .nav-label{flex:0 1 auto}
+ #quickNavigation .nav-control svg{width:18px;height:18px;flex-basis:18px}
+ #quickNavigation .nav-control[data-nav="stats"],#quickNavigation .nav-secondary .nav-control{display:none!important}
+ #quickNavigation .nav-more{display:flex!important;order:8}
+}
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
+ #dash.navigation-ready #quickNavigation{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #quickNavigation .nav-control[data-nav="career"],#quickNavigation .nav-control[data-nav="trade"]{display:none!important}
+ #quickNavigation .nav-control{font-size:11px;gap:3px;padding:4px 3px}
+ #quickNavigation .nav-control svg{width:16px;height:16px;flex-basis:16px}
+ @supports (display:grid){#quickNavigation .nav-control[data-nav="opportunities"]{gap:2px}#quickNavigation .nav-control[data-nav="opportunities"] .nav-label{font-size:10px}}
+}
+@media (orientation:portrait){
+ body.playing main{display:flex;height:100dvh;overflow:hidden;scrollbar-gutter:auto}
+ body.playing #game{display:flex;height:100%;min-height:0;gap:6px}
+ body.playing #dash,body.playing #dash>section{display:contents}
+ #game #scoreboardButton{order:0;flex:none;min-height:34px}
+ #game #activityPanel{order:1;flex:0 0 120px;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:auto;padding:6px}
+ #game #activityPanel #liveActivity{flex:1 1 0;min-height:34px;overflow:auto;overscroll-behavior:contain}
+ #game #activityPanel #signal{flex:none}
+ #game #activityPanel:has(#cpuOptions:not([hidden])[aria-expanded="true"]){flex-basis:120px;min-height:0;overflow:auto}
+ body.playing #game .layout,body.playing.communication-open #game .layout{order:2;flex:1 1 0;height:auto;min-height:0;width:100%;justify-content:center;padding:0}
+ #game #stats,#game #shortcuts{order:3;flex:0 0 66px;min-height:0;overflow:auto;margin:0}
+ #game #stats{padding:5px 8px;display:flex;align-items:center;justify-content:space-around;gap:5px}
+ #game #stats>div:nth-child(n+4){display:none}
+ #game #stats .playerbadge b{max-width:140px}
+ #game #stats>.connection-status{margin-left:auto}
+ #game #shortcuts .mine{min-height:100%;margin:0}
+ #game #portfolio{display:none}
+ #game #quickNavigation{order:4;flex:none}
+ #game #gamebar{order:5}
+}
+@media (orientation:portrait) and (max-width:700px){
+ body.playing #game{gap:4px}
+ #game #scoreboardButton{font-size:12px;min-height:30px;padding:4px}
+ #game #activityPanel{flex-basis:120px}
+ #game #activityPanel #liveActivity{min-height:28px}
+ #game #activityPanel .netline button{min-height:44px;height:44px;padding:4px 6px;font-size:11px}
+ #game #activityPanel .netline .nudge-control{min-width:44px;width:44px}
+ #game #stats,#game #shortcuts{flex-basis:62px}
+ #game #shortcuts .mine{font-size:11px;padding:3px;gap:4px}
+ #game #stats{padding:3px 5px;gap:3px}
+ #game #stats .playerbadge b{max-width:95px}
+ #game #stats .playerbadge .playerlink{display:none}
+ #game #stats>.connection-status{font-size:10px;margin:0}
+ /* Unusually short viewports keep a scroll fallback rather than clipping decisions. */
+ body.playing.turn-dock-open #game .layout{min-height:80px}
+ body.playing.turn-dock-open main{overflow-y:auto}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #dash.navigation-ready{gap:4px}
+ #dash.navigation-ready #quickNavigation{position:sticky;bottom:0;background:var(--soft);padding:3px 0;z-index:7}
+ #quickNavigation .nav-control svg{display:none}
+}
 </style><header><div><small>THE NEW ZEALAND PROPERTY GAME</small><h1>Dice <span class="gold">&</span> Dollars</h1></div><small>DICE & DOLLARS · PLAYTEST</small></header><main><section id="setup"><div class="hero"><div class="brand"><img src="icon.svg?v=4" width="512" height="512" alt=""><svg viewBox="0 0 360 194" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dice and Dollars">
 <defs>
 <linearGradient id="ddred" x2="0" y2="1"><stop stop-color="#fb3d52"/><stop offset=".42" stop-color="#c3092e"/><stop offset="1" stop-color="#79091e"/></linearGradient>
@@ -595,7 +659,7 @@ dialog .modal-heading .modal-close{grid-column:3;grid-row:1}
 <rect x="1" y="3" width="355" height="179" rx="28" fill="url(#ddred)" stroke="#ffb9b5" stroke-width="3"/>
 <g font-family="Arial, sans-serif" font-weight="900" text-anchor="middle" paint-order="stroke fill" stroke="#67081b" stroke-width="8" stroke-linejoin="round">
 <text x="180" y="82" font-size="82" textLength="253" lengthAdjust="spacingAndGlyphs" fill="url(#ddsilver)">DICE &amp;</text>
-<text x="180" y="155" font-size="73" textLength="305" lengthAdjust="spacingAndGlyphs" fill="url(#ddgold)">DOLLARS</text></g></svg></div><p>Build your future, one roll at a time.</p></div><nav class="menuitems" aria-label="Game menu"><div class="menu-group menu-local"><h2>PLAY ON THIS DEVICE</h2><button id="new" class="menu-primary">▶ <span>Play locally<small>Play with people or computers</small></span></button><button id="resume" class="alt">↺ <span>Resume local game<small>Continue your saved game</small></span></button></div><div class="menu-group menu-online"><h2>PLAY ONLINE WITH FRIENDS</h2><div id="online-menu-buttons" class="online-menu-buttons"></div></div><div class="menu-group menu-support"><button id="guidebook" class="alt">▤ <span>How to play<small>Game guide</small></span></button><button id="settings" class="alt">⚙ <span>Settings and rules<small>Choose your game options</small></span></button></div></nav><div id="playersetup" hidden><h2>Choose your players</h2><p>Choose Computer for any extra seat. For a short game, choose fixed turns in Game settings.</p><div id="players"></div><button id="add" class="alt">Add player</button> <button id="rules" class="alt">Game rules</button> <button id="start">Start game</button> <button id="back" class="alt">Back</button></div></section><div id="game" hidden><div id="heldCardCountdown" hidden aria-label="Your card countdowns" role="status" aria-live="polite"></div><aside id="dash"><button id="scoreboardButton" type="button" class="alt">Scoreboard</button><section><section id="activityPanel"><section id="liveActivity" aria-live="polite"></section><button id="cpuOptions" type="button" aria-expanded="false" hidden>⚙ CPU settings</button><button id="watchCpu" type="button" role="switch" aria-checked="true" hidden>Watch CPU moves</button><div class="cpu-pace" id="cpuPace" hidden></div><div id="signal" hidden></div></section><div id="stats" class="stats"></div><div id="portfolio" class="portfolio"></div></section><nav class="gamebar" id="gamebar"></nav><div id="shortcuts"></div></aside><div class="layout"><section><div id="board" class="board"></div><div id="route" class="route"></div></section><div><section><h2 id="turn"></h2><p id="location"></p><div class="actions" id="actions"></div></section><section><h3>Your properties</h3><div id="assets"></div></section><section><h3>Game activity</h3><div id="log" class="log"></div></section><button class="alt" id="menu">Save & exit</button></div></div><section id="turnDock" hidden aria-label="Your turn actions"></section></div></main><dialog id="reader"></dialog><dialog id="scoreboardDialog"></dialog><div id="cpuSpectator" hidden aria-live="polite"></div><dialog id="reference"></dialog><output id="saved" hidden>Auto saved ✓</output><span id="version" aria-label="Game version">Version 0.66.51</span><dialog id="detail"></dialog><dialog id="prefs"><h2>Game settings</h2><h3>How to win</h3><select id="winMode" hidden data-custom="1" aria-hidden="true" tabindex="-1"><option value="classic">Last player still in the game</option><option value="rounds">Fixed turns per player</option><option value="laps">Fixed laps per player</option><option value="freedom">Financial freedom</option></select><div class="mode-choices" role="radiogroup" aria-label="How to win"><label class="mode-choice"><input type="radio" name="win-choice" value="classic"><span><strong>Last player standing</strong><small>Be the last player remaining in the game.</small></span></label><label class="mode-choice"><input type="radio" name="win-choice" value="rounds"><span><strong>Highest net worth · fixed turns</strong><small>Complete your chosen number of turns. Extra rolls from doubles count as the same turn.</small></span></label><label class="mode-choice"><input type="radio" name="win-choice" value="laps"><span><strong>Highest net worth · fixed laps</strong><small>Complete your chosen number of circuits of the board. Finish at Payday.</small></span></label><label class="mode-choice"><input type="radio" name="win-choice" value="freedom"><span><strong>Financial freedom</strong><small>Be first to meet the income, savings and debt targets for three consecutive Paydays.</small></span></label></div><div id="gameLength"><label><span id="gameLengthLabel">Turns per player</span><select id="winRounds" aria-label="Game length"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="40" selected>40</option><option value="60">60</option><option value="100">100</option></select></label></div><div id="winningSummary" class="winning-summary" role="status"></div><details><summary>Help: winning conditions</summary><p>Net worth is cash, assets and money owed to you, less debts. In fixed games your score is recorded when you reach your target; you then watch until the others finish. Highest recorded net worth wins. Tied scores share victory.</p><p>Financial freedom: $60,000 yearly passive income after costs, tax and loan repayments, at least $38,000 available cash and no overdue debt requiring recovery, sustained for three consecutive Paydays. Job income does not count.</p></details><h3>Player guidance</h3><label>Penny <select id="assistantMode" aria-label="Penny assistance"><option value="full">Full guidance</option><option value="rules">Rules only</option><option value="off">Disabled</option></select></label><p>Applies to every player in a new game. Players make their own decisions.</p><h3>Careers</h3><label class="switchrow">Different career earnings and risks<input type="checkbox" id="careerMode" checked></label><p>Off: everyone receives equal base pay. On: careers have different earnings and risks.</p><h3>Gameplay rules</h3><label class="switchrow">Automatically end completed turns<input type="checkbox" id="autoEnd" role="switch"></label><details><summary>Landing actions on doubles</summary><button id="allDoublesOn" class="alt">All on</button> <button id="allDoublesOff" class="alt">All off</button><label class="switchrow">Buy unowned property<input type="checkbox" id="buyDoubles" role="switch"></label><label class="switchrow">Pay rent or visitor charges<input type="checkbox" id="rentDoubles" role="switch" checked></label><label class="switchrow">Draw Life Event<input type="checkbox" id="lifeDoubles" role="switch" checked></label><label class="switchrow">Draw Government Event<input type="checkbox" id="govDoubles" role="switch" checked></label><label class="switchrow">Receive Opportunity<input type="checkbox" id="oppDoubles" role="switch" checked></label><label class="switchrow">Pay regional tax<input type="checkbox" id="taxDoubles" role="switch" checked></label><label class="switchrow">Council Office benefits<input type="checkbox" id="councilDoubles" role="switch" checked></label><p>Payday and three consecutive doubles remain active.</p></details><h3>Presentation</h3><label class="switchrow">Turn, decision, nudge and chat alerts on this device<input type="checkbox" id="turnAlerts" role="switch" checked></label><div id="bellSettings"></div><div id="keyboardSettings"></div><label class="switchrow">Animate human dice and movement<input type="checkbox" id="animations" role="switch" checked></label><label class="switchrow">Watch CPU moves on this device<input type="checkbox" id="cpuMotion" role="switch" checked></label><div class="cpu-pace" id="cpuPaceSettings"></div><label>Human movement speed <select id="speed" aria-label="Movement speed"><option value="240">Normal</option><option value="380">Relaxed</option><option value="120">Fast</option></select></label><p><button id="doneprefs">Done</button></p></dialog><dialog id="gameAssistant"></dialog><dialog id="seatManagement"></dialog>
+<text x="180" y="155" font-size="73" textLength="305" lengthAdjust="spacingAndGlyphs" fill="url(#ddgold)">DOLLARS</text></g></svg></div><p>Build your future, one roll at a time.</p></div><nav class="menuitems" aria-label="Game menu"><div class="menu-group menu-local"><h2>PLAY ON THIS DEVICE</h2><button id="new" class="menu-primary">▶ <span>Play locally<small>Play with people or computers</small></span></button><button id="resume" class="alt">↺ <span>Resume local game<small>Continue your saved game</small></span></button></div><div class="menu-group menu-online"><h2>PLAY ONLINE WITH FRIENDS</h2><div id="online-menu-buttons" class="online-menu-buttons"></div></div><div class="menu-group menu-support"><button id="guidebook" class="alt">▤ <span>How to play<small>Game guide</small></span></button><button id="settings" class="alt">⚙ <span>Settings and rules<small>Choose your game options</small></span></button></div></nav><div id="playersetup" hidden><h2>Choose your players</h2><p>Choose Computer for any extra seat. For a short game, choose fixed turns in Game settings.</p><div id="players"></div><button id="add" class="alt">Add player</button> <button id="rules" class="alt">Game rules</button> <button id="start">Start game</button> <button id="back" class="alt">Back</button></div></section><div id="game" hidden><div id="heldCardCountdown" hidden aria-label="Your card countdowns" role="status" aria-live="polite"></div><aside id="dash"><button id="scoreboardButton" type="button" class="alt">Scoreboard</button><section><section id="activityPanel"><section id="liveActivity" aria-live="polite"></section><button id="cpuOptions" type="button" aria-expanded="false" hidden>⚙ CPU settings</button><button id="watchCpu" type="button" role="switch" aria-checked="true" hidden>Watch CPU moves</button><div class="cpu-pace" id="cpuPace" hidden></div><div id="signal" hidden></div></section><div id="stats" class="stats"></div><div id="portfolio" class="portfolio"></div></section><nav class="gamebar" id="gamebar"></nav><div id="shortcuts"></div><nav id="quickNavigation" aria-label="Player actions"></nav></aside><div class="layout"><section><div id="board" class="board"></div><div id="route" class="route"></div></section><div><section><h2 id="turn"></h2><p id="location"></p><div class="actions" id="actions"></div></section><section><h3>Your properties</h3><div id="assets"></div></section><section><h3>Game activity</h3><div id="log" class="log"></div></section><button class="alt" id="menu">Save & exit</button></div></div><section id="turnDock" hidden aria-label="Your turn actions"></section></div></main><dialog id="reader"></dialog><dialog id="navigationMore"></dialog><dialog id="scoreboardDialog"></dialog><div id="cpuSpectator" hidden aria-live="polite"></div><dialog id="reference"></dialog><output id="saved" hidden>Auto saved ✓</output><span id="version" aria-label="Game version">Version 0.66.52</span><dialog id="detail"></dialog><dialog id="prefs"><h2>Game settings</h2><h3>How to win</h3><select id="winMode" hidden data-custom="1" aria-hidden="true" tabindex="-1"><option value="classic">Last player still in the game</option><option value="rounds">Fixed turns per player</option><option value="laps">Fixed laps per player</option><option value="freedom">Financial freedom</option></select><div class="mode-choices" role="radiogroup" aria-label="How to win"><label class="mode-choice"><input type="radio" name="win-choice" value="classic"><span><strong>Last player standing</strong><small>Be the last player remaining in the game.</small></span></label><label class="mode-choice"><input type="radio" name="win-choice" value="rounds"><span><strong>Highest net worth · fixed turns</strong><small>Complete your chosen number of turns. Extra rolls from doubles count as the same turn.</small></span></label><label class="mode-choice"><input type="radio" name="win-choice" value="laps"><span><strong>Highest net worth · fixed laps</strong><small>Complete your chosen number of circuits of the board. Finish at Payday.</small></span></label><label class="mode-choice"><input type="radio" name="win-choice" value="freedom"><span><strong>Financial freedom</strong><small>Be first to meet the income, savings and debt targets for three consecutive Paydays.</small></span></label></div><div id="gameLength"><label><span id="gameLengthLabel">Turns per player</span><select id="winRounds" aria-label="Game length"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="40" selected>40</option><option value="60">60</option><option value="100">100</option></select></label></div><div id="winningSummary" class="winning-summary" role="status"></div><details><summary>Help: winning conditions</summary><p>Net worth is cash, assets and money owed to you, less debts. In fixed games your score is recorded when you reach your target; you then watch until the others finish. Highest recorded net worth wins. Tied scores share victory.</p><p>Financial freedom: $60,000 yearly passive income after costs, tax and loan repayments, at least $38,000 available cash and no overdue debt requiring recovery, sustained for three consecutive Paydays. Job income does not count.</p></details><h3>Player guidance</h3><label>Penny <select id="assistantMode" aria-label="Penny assistance"><option value="full">Full guidance</option><option value="rules">Rules only</option><option value="off">Disabled</option></select></label><p>Applies to every player in a new game. Players make their own decisions.</p><h3>Careers</h3><label class="switchrow">Different career earnings and risks<input type="checkbox" id="careerMode" checked></label><p>Off: everyone receives equal base pay. On: careers have different earnings and risks.</p><h3>Gameplay rules</h3><label class="switchrow">Automatically end completed turns<input type="checkbox" id="autoEnd" role="switch"></label><details><summary>Landing actions on doubles</summary><button id="allDoublesOn" class="alt">All on</button> <button id="allDoublesOff" class="alt">All off</button><label class="switchrow">Buy unowned property<input type="checkbox" id="buyDoubles" role="switch"></label><label class="switchrow">Pay rent or visitor charges<input type="checkbox" id="rentDoubles" role="switch" checked></label><label class="switchrow">Draw Life Event<input type="checkbox" id="lifeDoubles" role="switch" checked></label><label class="switchrow">Draw Government Event<input type="checkbox" id="govDoubles" role="switch" checked></label><label class="switchrow">Receive Opportunity<input type="checkbox" id="oppDoubles" role="switch" checked></label><label class="switchrow">Pay regional tax<input type="checkbox" id="taxDoubles" role="switch" checked></label><label class="switchrow">Council Office benefits<input type="checkbox" id="councilDoubles" role="switch" checked></label><p>Payday and three consecutive doubles remain active.</p></details><h3>Presentation</h3><label class="switchrow">Turn, decision, nudge and chat alerts on this device<input type="checkbox" id="turnAlerts" role="switch" checked></label><div id="bellSettings"></div><div id="keyboardSettings"></div><label class="switchrow">Animate human dice and movement<input type="checkbox" id="animations" role="switch" checked></label><label class="switchrow">Watch CPU moves on this device<input type="checkbox" id="cpuMotion" role="switch" checked></label><div class="cpu-pace" id="cpuPaceSettings"></div><label>Human movement speed <select id="speed" aria-label="Movement speed"><option value="240">Normal</option><option value="380">Relaxed</option><option value="120">Fast</option></select></label><p><button id="doneprefs">Done</button></p></dialog><dialog id="gameAssistant"></dialog><dialog id="seatManagement"></dialog>
 <script type="module">
 const board=[{"id":0,"name":"Payday","type":"corner","region":0},{"id":1,"name":"Kaitaia section","type":"land","region":0,"price":100000,"group":"set-0","income":0,"cost":1200,"landing":0,"max":3},{"id":2,"name":"Whangārei section","type":"land","region":0,"price":140000,"group":"set-0","income":0,"cost":1680,"landing":0,"max":3},{"id":3,"name":"Regional Tax","type":"tax","region":0},{"id":4,"name":"Life Events","type":"life","region":0},{"id":5,"name":"Whangārei port","type":"transport","region":0,"price":150000,"group":"set-1","income":13500,"cost":5250,"landing":0,"max":3},{"id":6,"name":"Auckland rail station","type":"transport","region":0,"price":100000,"group":"set-1","income":9000,"cost":3500,"landing":0,"max":3},{"id":7,"name":"Tauranga port","type":"transport","region":0,"price":500000,"group":"set-1","income":45000,"cost":17500,"landing":0,"max":3},{"id":8,"name":"Government Events","type":"government","region":0},{"id":9,"name":"Takapuna apartment","type":"home","region":0,"price":450000,"group":"set-2","income":38250,"cost":9000,"landing":0,"max":3},{"id":10,"name":"Auckland offices","type":"business","region":0,"price":40000,"group":"set-2","income":4200,"cost":1400,"landing":0,"max":3},{"id":11,"name":"Hamilton rental","type":"home","region":0,"price":350000,"group":"set-2","income":29750,"cost":7000,"landing":0,"max":3},{"id":12,"name":"Kerikeri orchard","type":"farm","region":0,"price":1500000,"group":"set-3","income":180000,"cost":82500,"landing":0,"max":3},{"id":13,"name":"Waikato dairy farm","type":"farm","region":0,"price":30000,"group":"set-3","income":3600,"cost":1650,"landing":0,"max":3},{"id":14,"name":"Rotorua holiday home","type":"business","region":0,"price":450000,"group":"set-3","income":47250,"cost":15750,"landing":0,"max":3},{"id":15,"name":"Council Office","type":"corner","region":1},{"id":16,"name":"Taupō section","type":"land","region":1,"price":130000,"group":"set-4","income":0,"cost":1560,"landing":0,"max":3},{"id":17,"name":"Taupō rental","type":"home","region":1,"price":320000,"group":"set-4","income":27200,"cost":6400,"landing":0,"max":3},{"id":18,"name":"Life Events","type":"life","region":1},{"id":19,"name":"Napier section","type":"land","region":1,"price":150000,"group":"set-5","income":0,"cost":1800,"landing":0,"max":3},{"id":20,"name":"Hastings rental","type":"home","region":1,"price":300000,"group":"set-5","income":25500,"cost":6000,"landing":0,"max":3},{"id":21,"name":"Hawke’s Bay orchard","type":"farm","region":1,"price":1800000,"group":"set-5","income":216000,"cost":99000,"landing":0,"max":3},{"id":22,"name":"Taranaki energy site","type":"utility","region":1,"price":100000,"group":"standalone-22","income":8500,"cost":3000,"landing":0,"max":3},{"id":23,"name":"Government Events","type":"government","region":1},{"id":24,"name":"New Plymouth rental","type":"home","region":1,"price":350000,"group":"set-6","income":29750,"cost":7000,"landing":0,"max":3},{"id":25,"name":"Regional Tax","type":"tax","region":1},{"id":26,"name":"Palmerston North factory","type":"industry","region":1,"price":50000,"group":"set-6","income":6500,"cost":3000,"landing":0,"max":3},{"id":27,"name":"Levin rental","type":"home","region":1,"price":250000,"group":"set-7","income":21250,"cost":5000,"landing":0,"max":3},{"id":28,"name":"Wellington offices","type":"business","region":1,"price":40000,"group":"set-7","income":4200,"cost":1400,"landing":0,"max":3},{"id":29,"name":"Wellington apartment","type":"home","region":1,"price":450000,"group":"set-7","income":38250,"cost":9000,"landing":0,"max":3},{"id":30,"name":"Opportunity Centre","type":"corner","region":2},{"id":31,"name":"Picton section","type":"land","region":2,"price":150000,"group":"set-8","income":0,"cost":1800,"landing":0,"max":3},{"id":32,"name":"Nelson section","type":"land","region":2,"price":180000,"group":"set-8","income":0,"cost":2160,"landing":0,"max":3},{"id":33,"name":"Life Events","type":"life","region":2},{"id":34,"name":"Marlborough vineyard","type":"farm","region":2,"price":2000000,"group":"set-9","income":240000,"cost":110000,"landing":0,"max":3},{"id":35,"name":"West Coast forestry","type":"farm","region":2,"price":30000,"group":"set-9","income":3600,"cost":1650,"landing":0,"max":3},{"id":36,"name":"Greymouth workshop","type":"industry","region":2,"price":400000,"group":"set-10","income":52000,"cost":24000,"landing":0,"max":3},{"id":37,"name":"Nelson holiday home","type":"business","region":2,"price":450000,"group":"set-10","income":47250,"cost":15750,"landing":0,"max":3},{"id":38,"name":"Government Events","type":"government","region":2},{"id":39,"name":"Westport energy site","type":"utility","region":2,"price":80000,"group":"set-11","income":6800,"cost":2400,"landing":0,"max":3},{"id":40,"name":"Rangiora water facility","type":"utility","region":2,"price":50000,"group":"set-11","income":4250,"cost":1500,"landing":0,"max":3},{"id":41,"name":"Regional Tax","type":"tax","region":2},{"id":42,"name":"Christchurch apartments","type":"home","region":2,"price":1500000,"group":"set-12","income":127500,"cost":30000,"landing":0,"max":3},{"id":43,"name":"Life Events","type":"life","region":2},{"id":44,"name":"Christchurch airport","type":"transport","region":2,"price":300000,"group":"standalone-44","income":27000,"cost":10500,"landing":0,"max":3},{"id":45,"name":"District Court","type":"corner","region":3},{"id":46,"name":"Timaru section","type":"land","region":3,"price":120000,"group":"set-13","income":0,"cost":1440,"landing":0,"max":3},{"id":47,"name":"Ōamaru rental","type":"home","region":3,"price":250000,"group":"set-13","income":21250,"cost":5000,"landing":0,"max":3},{"id":48,"name":"Life Events","type":"life","region":3},{"id":49,"name":"Otago sheep farm","type":"farm","region":3,"price":25000,"group":"set-14","income":3000,"cost":1375,"landing":0,"max":3},{"id":50,"name":"Timaru processing plant","type":"industry","region":3,"price":40000,"group":"set-14","income":5200,"cost":2400,"landing":0,"max":3},{"id":51,"name":"Southland meatworks","type":"industry","region":3,"price":60000,"group":"set-14","income":7800,"cost":3600,"landing":0,"max":3},{"id":52,"name":"Manapōuri energy site","type":"utility","region":3,"price":350000,"group":"standalone-52","income":29750,"cost":10500,"landing":0,"max":3},{"id":53,"name":"Government Events","type":"government","region":3},{"id":54,"name":"Queenstown resort","type":"business","region":3,"price":900000,"group":"set-15","income":94500,"cost":31500,"landing":0,"max":3},{"id":55,"name":"Cromwell café","type":"business","region":3,"price":400000,"group":"set-15","income":42000,"cost":14000,"landing":0,"max":3},{"id":56,"name":"Cromwell holiday lodge","type":"business","region":3,"price":400000,"group":"set-15","income":42000,"cost":14000,"landing":0,"max":3},{"id":57,"name":"Dunedin apartment","type":"home","region":3,"price":300000,"group":"set-16","income":25500,"cost":6000,"landing":0,"max":3},{"id":58,"name":"Dunedin retail","type":"business","region":3,"price":500000,"group":"set-16","income":52500,"cost":17500,"landing":0,"max":3},{"id":59,"name":"Regional Tax","type":"tax","region":3}];
 const regions=['Upper North Island','Lower North Island','Upper South Island','Lower South Island'];
@@ -1552,6 +1616,7 @@ function mobileTurnControls(state,center){
  if(state.phase==='roll'){const dice=center.querySelector('.dice');if(dice)controls.unshift(dice)}
  return controls
 }
+
 function syncTurnDock(){
  if(typeof window.matchMedia!=='function')return
  const dock=$('turnDock'),center=$('board').querySelector('.center'),mobile=window.matchMedia(compactTurnQuery).matches
@@ -1588,6 +1653,85 @@ window.addEventListener('resize',()=>{syncTurnDock();fitBoard()})
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{const dock=$('turnDock');if(!dock.hidden){const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0&&dock._height!==h){dock._height=h;document.body.style.setProperty('--turn-dock-height',h+'px');fitBoard()}}}).observe($('turnDock'))
 new MutationObserver(()=>{if(!net?.replaying)syncTurnDock()}).observe($('board'),{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','inert']})
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{const root=$('heldCardCountdown');if(root&&!root.hidden){const h=Math.ceil(root.getBoundingClientRect().height);if(h>0&&root._height!==h){root._height=h;document.body.style.setProperty('--card-strip-height',h+8+'px');fitBoard()}}}).observe($('heldCardCountdown'))
+const navigationGroups=[
+ ['Your turn & strategy',['opportunities','penny','cards','career']],
+ ['Your assets',['properties','finances','trade','stats']],
+ ['',['players','history','menu']]
+]
+const navigationLabels={opportunities:'Opportunities',penny:'Penny',cards:'Cards',career:'Career',properties:'Properties',finances:'Finances',trade:'Trade',stats:'Stats',players:'Players',history:'History',menu:'Menu',more:'More'}
+const navigationOrder=['opportunities','properties','finances','penny','cards','career','trade','more']
+const navigationIcons={
+ opportunities:'<path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3m8 8 3 3M19 5l-3 3M8 16l-3 3"/><circle cx="12" cy="12" r="4"/>',
+ penny:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5l-4 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 10h8M8 14h5"/>',
+ cards:'<rect x="7" y="3" width="13" height="18" rx="2"/><path d="M4 6 2 18a2 2 0 0 0 2 2l1 .2M13.5 7l3 5-3 5-3-5Z"/>',
+ career:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v3h4v-3"/>',
+ properties:'<path d="m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7"/>',
+ finances:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h5"/><circle cx="16" cy="14" r="1"/>',
+ trade:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
+ stats:'<path d="M3 3v18h18M7 17v-5m5 5V7m5 10V4"/>',
+ players:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 1 1 0 6m2 3c2 1 3 2 3 5"/>',
+ history:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l4 2"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+}
+function navigationKind(label){
+ const value=label.trim().replace(/^My /i,'').toLowerCase()
+ if(value.startsWith('penny'))return 'penny'
+ if(value.includes('opportunities'))return 'opportunities'
+ if(value==='activity')return 'history'
+ return Object.keys(navigationLabels).find(k=>value===k||value.startsWith(k+' ('))||null
+}
+function navigationSources(){
+ const watch=document.body.classList.contains('watching'),nodes=[...$('shortcuts').children,...(!watch?[...$('gamebar').children]:[])]
+ const sources=new Map()
+ for(const b of nodes){if(b.tagName!=='BUTTON')continue;const kind=navigationKind(b.textContent);if(kind&&!sources.has(kind))sources.set(kind,b)}
+ return sources
+}
+function navigationButton(kind,source,handler){
+ const b=plain('',handler),name=navigationLabels[kind],raw=source?.textContent||'',count=raw.match(/\((\d+)\)/)?.[1]
+ b.className='nav-control'+(['properties','finances','trade','stats'].includes(kind)?' nav-asset':'')+(kind==='more'?' nav-more':'')
+ b.type='button';b.dataset.nav=kind
+ b.style.setProperty('--portrait-order',String(navigationOrder.indexOf(kind)+1||20))
+ b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+navigationIcons[kind]+'</svg>'
+ b.append(el('span',name,'nav-label'));if(count!==undefined)b.append(el('span',count,'nav-count'))
+ b.setAttribute('aria-label',name+(count===undefined?'':' ('+count+')'))
+ if(source){b.disabled=!!(source.disabled||source.inert);if(raw.startsWith('Penny ·'))b.title=raw}
+ return b
+}
+function activateNavigation(kind){
+ const b=navigationSources().get(kind)
+ if(b?.isConnected&&!b.disabled&&!b.inert&&!busy&&!net?.replaying)b.click()
+}
+function overflowNavigation(){
+ const d=$('navigationMore'),sources=navigationSources(),compact=window.matchMedia?.(compactTurnQuery)?.matches
+ const keys=compact?['career','trade','stats','players','history','menu']:['stats','players','history','menu']
+ const grid=el('div','','nav-more-grid')
+ for(const kind of keys)if(sources.has(kind))grid.append(navigationButton(kind,sources.get(kind),()=>{d.close();activateNavigation(kind)}))
+ d.replaceChildren(el('h2','More actions'),grid,plain('Close',()=>d.close()))
+ if(!d.open)d.showModal()
+}
+function syncQuickNavigation(){
+ if(net?.replaying||typeof window.matchMedia!=='function')return
+ const nav=$('quickNavigation');if(!nav)return
+ const sources=navigationSources()
+ const key=[...sources].map(([kind,b])=>[kind,b.textContent,b.disabled,b.inert].join(':')).join('|')
+ if(nav._key===key&&[...nav.querySelectorAll('button[data-nav]')].every(b=>b.disabled===!!(sources.get(b.dataset.nav)?.disabled||sources.get(b.dataset.nav)?.inert)))return
+ nav._key=key;nav.replaceChildren()
+ for(const [i,[title,keys]] of navigationGroups.entries()){
+  const group=el('div','','nav-group'+(i===2?' nav-secondary':''))
+  if(title)group.append(el('h3',title))
+  for(const kind of keys)if(sources.has(kind))group.append(navigationButton(kind,sources.get(kind),()=>activateNavigation(kind)))
+  if(keys.some(k=>sources.has(k)))nav.append(group)
+ }
+ nav.append(navigationButton('more',null,overflowNavigation))
+ $('dash').classList.add('navigation-ready')
+ if($('navigationMore').open)$('navigationMore').close()
+}
+window.addEventListener('resize',()=>{if($('navigationMore')?.open)$('navigationMore').close()})
+const quickNavigationObserver=new MutationObserver(syncQuickNavigation)
+for(const id of ['gamebar','shortcuts'])quickNavigationObserver.observe($(id),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','inert']})
+
+
 function renderPortfolio(){const p=current(s),root=$('portfolio');root.replaceChildren();const sets=el('div','','setstrip');for(const g of groups){const members=board.filter(a=>a.group===g),owned=members.filter(a=>p.assets.includes(a.id));if(!owned.length)continue;const b=button('',()=>detail(owned[0]));b.className='setchip';b.style.setProperty('--set',color(owned[0]));b.append(el('span',owned[0].name.split(' ')[0]),el('b',owned.length+'/'+members.length));const dots=el('span','','setdots');members.forEach(a=>{const dot=el('i');dot.style.background=p.assets.includes(a.id)?color(a):'#dfd7da';dots.append(dot)});b.append(dots);sets.append(b)}if(!sets.children.length)sets.append(el('span','No properties yet.'));const quick=el('div','','quickstrip');quick.append(button('Cards '+(p.cards||[]).length,()=>panel('Properties')),button('Building '+(p.projects||[]).length,()=>panel('Properties')),button('Debt '+money(debts(p)),()=>panel('Finances')));root.append(quick,sets)}
 function focusSection(d,target){if(!target)return;requestAnimationFrame(()=>{const h=[...d.querySelectorAll('h3,button')].find(h=>h.textContent===target);const sec=h?.matches('button')?h:h?.closest('section');if(sec){sec.classList.add('focused');sec.scrollIntoView({block:'center'})}})}
 function canRetire(s,p){
@@ -2118,12 +2262,17 @@ function closeSessionMenu(d){
  if(net?.allowed()&&d.open&&close)return close.onclick()
  d.close()
 }
-function referenceMenu(parent){for(const name of ['How to play','Game rules','Game settings'])parent.append(plain(name,()=>openReference(name)));parent.append(plain('Check for updates',async()=>{if(!document.body.classList.contains('playing')||await gameConfirm('Reload game','Wait until your current action is saved.','Reload'))checkGameUpdate()}))}
+function referenceMenu(parent){
+ const group=(title)=>{const section=el('section','','menu-group');section.append(el('h3',title));parent.append(section);return section}
+ const settings=group('Settings');settings.classList.add('session-menu-marker');settings.append(el('p','Penny, keyboard shortcuts, sound and current game rules.'),plain('Game settings',()=>openReference('Game settings')))
+ const help=group('Help & rules');for(const name of ['How to play','Game rules'])help.append(plain(name,()=>openReference(name)))
+ settings.append(plain('Check for updates',async()=>{if(!document.body.classList.contains('playing')||await gameConfirm('Reload game','Wait until your current action is saved.','Reload'))checkGameUpdate()}))
+}
 function openReference(name){const d=$('reference'),state=net?.confirmed||s,active=document.body.classList.contains('playing')&&state,settings=active?state.settings||{}:readPrefs();d.replaceChildren(el('h2',name),plain('Close',()=>d.close()));if(name==='Game settings'&&active){const guidance=el('section','','menu-group');guidance.append(el('h3','Player guidance'));if(!net||net.uid===net.r.host)assistantModeControls(guidance);else guidance.append(el('p','Penny: '+({full:'Full guidance',rules:'Rules only',off:'Disabled'}[assistantMode()]||'Full guidance')+' · The host changes this for everyone.'));d.append(guidance)}if(name==='Game settings')d.append(keyboardControls());if(name==='How to play'){const search=el('input'),contents=el('div','','guide-contents'),page=el('section','','guide-page'),nav=el('div','','guide-nav');let index=0;search.placeholder='Find a topic';search.setAttribute('aria-label','Find a guide topic');function show(i){index=i;page.replaceChildren(el('small','Page '+(i+1)+' of '+guidePages.length),el('h2',guidePages[i][0]));const list=el('ul');for(const item of guidePages[i][1])list.append(el('li',item));page.append(list);nav.replaceChildren(button(i?'‹ '+guidePages[i-1][0]:'‹ Previous',()=>show(i-1),i===0),button(i<guidePages.length-1?guidePages[i+1][0]+' ›':'Next ›',()=>show(i+1),i===guidePages.length-1));draw();page.scrollTop=0}function draw(){contents.replaceChildren();const q=search.value.toLowerCase().trim();guidePages.forEach(([title,items],i)=>{if(q&&!(title+' '+items.join(' ')).toLowerCase().includes(q))return;const b=button((i+1)+'. '+title,()=>{search.value='';show(i)});b.className='guide-topic'+(i===index?' selected':'');b.setAttribute('aria-current',i===index?'page':'false');contents.append(b)});if(!contents.children.length)contents.append(el('p','No matching topics.'))}search.oninput=draw;const layout=el('div','','guide-layout'),side=el('aside'),main=el('div');side.append(search,contents);main.append(page,nav);layout.append(side,main);d.append(layout);show(0)} else{const mode=settings.winMode||'classic';d.append(el('p',active?'Current game rules are fixed. The host can change Penny’s setting.':'Current setup choices'),el('h3','Winning condition'),el('p',winningText(mode,settings.winRounds||40,!active||!!state.rules23)),el('p','Starting cash: '+money(100000)),el('p','100 shares per business (1% each) · Own 51% to control the business'),el('p','Career earnings and risks: '+(settings.careerMode===false?'Off':'On')),el('p',active&&state.legacyRules?'Older game rules · Players cannot retire':'Individual retirement on your turn'+(settings.careerMode===false?'':' · Second jobs from turn one at starting salaries up to $70,000, otherwise after one Payday')),el('h3','When you roll doubles'));for(const [,key,label,def] of doublePrefs)d.append(el('p',label+': '+((settings[key]??def)?'Allowed':'Not allowed')));if(active){d.append(el('p','Computer players: '+state.players.filter(v=>v.cpu).length),el('p',state.opening?'Playing order: '+state.opening.order.map(i=>state.players[i].name).join(' → '):'Original playing order'),el('p',state.rules16?'Regional funding: 60% ownership-linked, 40% general rotation · Targets $50k / $100k / $150k / $250k / $500k':state.rules15?'Regional targets: $50,000 / $100,000 / $150,000 / $250,000 / $500,000':'Original regional funding rules'));}if(name==='Game settings')d.append(el('h3','Presentation'),plain('Turn, decision and nudge alerts: '+(alertsEnabled?'On':'Off'),()=>{setAlerts(!alertsEnabled);openReference(name)}),bellControls(),el('p','Keep the game open. Tap Test sound to check the bell and vibration.'),el('p','Watch CPU moves on this device: '+(watchCpu?'On':'Off')),el('p','CPU speed: '+cpuSpeed),el('p','Human animations: '+(settings.animations===false?'Off':'On')),el('p','Movement speed: '+({120:'Fast',240:'Normal',380:'Relaxed'}[settings.speed]||'Normal')));else d.append(el('h3','Core rules'),...guideChapters.filter(([t])=>['Getting started','How to win','Jobs and earning money','Buying part of a business','Borrowing money','Running a business','Improving your properties','Auctions and trading','Leaving the game'].includes(t)).map(([t,b])=>{const x=el('details');x.append(el('summary',t),el('p',b));return x}))}if(!d.open)d.showModal()}
 
 function panel(name,initialTab='Overview',target=null){const d=$('detail'),p=current(s);if(p.prison!==undefined&&['Trade','Private finance','Partnerships'].includes(name)){d.replaceChildren(el('h2','Unavailable in prison'),el('p','Voluntary transactions resume after release.'),button('Close',()=>d.close()));d.showModal();return}d.replaceChildren(el('h2',name));if(name==='Properties'){d.append(...(p.assets.length?p.assets.map(id=>{const b=button(propertyName(board[id]),()=>{d.close();detail(board[id])});b.className='asset-art-button';b.prepend(propertyArt(board[id]));return b}):[el('p','No properties yet.')]))}if(name==='Properties')heldCardsPanel(d,p);if(name==='Finances'){if(s.settings?.winMode==='freedom'){const sec=sectionHelp(d,'Financial freedom','Win by earning $60,000 per Payday from property after costs, tax and loan payments, keeping $38,000 cash and having no overdue debt for three Paydays. Job income does not count.');sec.append(el('p','Annual passive income '+money(passiveNet(p))+' / $60,000'),el('p','Qualifying paydays '+(p.freedomYears||0)+' / 3'))}financeView(d,p,initialTab)}if(name==='Private finance')privatePanel(d);if(name==='Trade'){d.append(button('Private loans and donations',()=>{d.close();panel('Private finance')}),button('Development partnerships',()=>{d.close();panel('Partnerships')}));tradePanel(d)}if(name==='Partnerships')partnershipPanel(d);if(name==='Activity')d.append(...s.log.slice(0,40).map(t=>el('p',displayPropertyText(t))));if(name==='Testing')testingPanel(d);if(name==='Menu'){
- const guide=el('section','','menu-group');guide.append(el('h3','Help and rules'));referenceMenu(guide);d.append(guide);
- const session=el('section','','menu-group');session.append(el('h3','Game session'),button(net?'Save & exit online game':'Save & exit',()=>{d.close();if(net)net.exit();else $('menu').click()}),plain('Refresh game',()=>{if(net)net.refreshApp();else{save();sessionStorage.setItem('dd-e1-refresh-local','1');location.reload()}}));if(net)onlineSessionControls(session,()=>closeSessionMenu(d));else session.append(plain('Manage players',()=>{d.close();manageLocalSeats()}));d.append(session);
+ referenceMenu(d);
+ const session=el('section','','menu-group');session.append(el('h3','Connection & session'),button(net?'Save & exit online game':'Save & exit',()=>{d.close();if(net)net.exit();else $('menu').click()}),plain('Refresh game',()=>{if(net)net.refreshApp();else{save();sessionStorage.setItem('dd-e1-refresh-local','1');location.reload()}}));if(net)onlineSessionControls(session,()=>closeSessionMenu(d));else session.append(plain('Manage players',()=>{d.close();manageLocalSeats()}));session.children[1].classList.add('session-exit');d.append(session);
  const voters=s.players.filter(v=>!v.eliminated&&!v.cpu),yes=voters.filter(v=>s.finishVotes?.[s.players.indexOf(v)]).length;
  const finish=sectionHelp(d,'Finish together','Everyone must vote during their own turn. You can withdraw your vote before the final agreement.');finish.classList.add('menu-group');finish.append(el('p',s.players.some(v=>v.finished)?'A player has finished. Complete the remaining turns or laps to decide the winner.':yes+' of '+voters.length+' players agree to finish'),button(s.finishVotes?.[s.turn]?'Withdraw my finish vote':'Agree to finish the game',()=>{if(!voteToFinish(s,p))return;d.close();render()},s.players.some(v=>v.finished)||s.gameOver||s.hearing||s.auction||s.doubles||!['roll','end'].includes(s.phase)));
  const retire=sectionHelp(d,'Retirement','Leave permanently and settle your debts. Use Save & exit to return later.');retire.classList.add('menu-group');if(s.legacyRules)retire.append(el('p','Retirement is available in new games.'));else retire.append(button('Retire from game',()=>retirementDialog(d,p),!canRetire(s,p)));
@@ -3034,7 +3183,10 @@ function localDashboard(){
  $('signal').replaceChildren(el('strong',current(s).name+'’s turn · '+(current(s).courtTrial?'Roll for verdict':s.hearing?'Acknowledge the court outcome':s.phase==='end'?'End turn':s.phase==='roll'?'Roll the dice':'Resolve your landing')))
  if(lastLap(s,current(s)))$('signal').append(el('p','Final lap · finish at your next Payday.'));
  const b=[...document.querySelectorAll('.center .actions button')].find(x=>x.textContent.includes('opportunities'))
- if(b)$('shortcuts').append(plain('Opportunities',()=>b.click()));const hint=pennySuggestion(current(s));if(hint)$('shortcuts').append(plain(hint[0],()=>openAssistant(hint[1])))
+ $('shortcuts').append(plain(b?b.textContent:'Opportunities (0)',()=>{if(b?.isConnected&&!b.disabled&&!b.inert)b.click();else{const d=$('reader');d.replaceChildren(el('h2','Opportunities'),el('p','Available actions appear before you roll. Complete your current turn action first.'),plain('Close',()=>d.close()));d.showModal()}}))
+ if(s.settings?.careerMode!==false)$('shortcuts').append(plain('Career',()=>{const f=$('gamebar').children[1];if(f&&!f.disabled){f.click();[...$('detail').querySelectorAll('.finance-tabs button')].find(b=>b.textContent==='Career')?.click()}}))
+ $('shortcuts').append(plain('Players',()=>playerOverview()))
+ const hint=pennySuggestion(current(s));if(hint)$('shortcuts').append(plain(hint[0],()=>openAssistant(hint[1])))
  document.body.classList.remove('watching')
 }
 function connectionBadge(){
@@ -3078,7 +3230,11 @@ function personal(i,watch){
 }))
  open('My cards ('+(cardState.players[i].cards||[]).length+')','Cards');open('Stats','Stats');refreshPrivateGamePanel();
  if(p.finished||p.retirement){open('Players','Players');if(p.finished)open('My properties','Properties');open('History','Activity');open('Menu','Menu');return}
- open('My opportunities','Opportunities');if(s.settings.careerMode!==false)open('Career','Career');open('Players','Players')
+ const available=!watch?[...document.querySelectorAll('.center .actions button')].find(b=>b.textContent.includes('opportunities')):null
+ // For a waiting player, use the same read-only next-turn projection as inspect().
+ let projectedLabel='Opportunities (0)'
+ if(watch&&!net.replaying){const previous=s;try{s=structuredClone(cardState);s.turn=i;s.phase='roll';s.doubles=0;delete s.hearing;const viewer=s.players[i];projectedLabel=opportunityLabel(viewer,opportunityDisplay(viewer))}finally{s=previous}}
+ open(available?.textContent||projectedLabel,'Opportunities');if(s.settings.careerMode!==false)open('Career','Career');open('Players','Players')
  if(watch){open('My properties ('+p.assets.length+')','Properties');open('My finances','Finances');open('History','Activity');open('Trade','Trade');open('Menu','Menu')}
 }
 function openPrivateGamePanel(kind,selected=null){
@@ -3166,7 +3322,7 @@ function inspect(kind,id){
  const grid=el('div','','reader-improvements');for(const u of institutionalValue(a)?[]:minorOptions(s,a)){const installed=(s.minorImprovements?.[id]||[]).some(x=>x[0]===u[0]),card=upgradeCard(u);if(installed)card.append(el('small','✓ Installed'));grid.append(card)}d.append(grid);landComparison(d,a)
  }else line(a.id%15?regions[a.region]+' · '+a.type:'Corner')
  }else if(kind==='Activity'){for(const text of s.log)line(displayPropertyText(text))}
- else if(kind==='Menu'){const guide=el('section','','menu-group');guide.append(el('h3','Help and rules'));referenceMenu(guide);d.append(guide);const session=el('section','','menu-group');session.append(el('h3','Game session'),plain('Refresh game',()=>net.refreshApp()),plain('Save & exit',()=>{d.close();net.exit()}));onlineSessionControls(session,()=>d.close());d.append(session)}else if(kind==='Trade'){line('Trading is available on your turn.');}else if(kind==='Players'){for(const [i,v] of s.players.entries()){line(v.name+' · '+(v.retirement?'Retired':v.finished?'Finished · final net worth '+money(v.finished.netWorth):propertyName(board[v.pos]))+' · '+v.assets.length+' properties · '+(v.turns||0)+' turns · '+v.laps+' laps');if(!s.auction){const snapshot=s;d.append(plain('View '+v.name+' finances',()=>{d.replaceChildren(plain('Back to players',()=>inspect('Players')),el('h2',v.name+' finances'));const old=s;s=snapshot;try{financeView(d,v,'Overview',true,snapshot)}finally{s=old}}))}}}
+ else if(kind==='Menu'){referenceMenu(d);const session=el('section','','menu-group');session.append(el('h3','Connection & session'),plain('Refresh game',()=>net.refreshApp()),plain('Save & exit',()=>{d.close();net.exit()}));onlineSessionControls(session,()=>d.close());session.children[2].classList.add('session-exit');d.append(session)}else if(kind==='Trade'){line('Trading is available on your turn.');}else if(kind==='Players'){for(const [i,v] of s.players.entries()){line(v.name+' · '+(v.retirement?'Retired':v.finished?'Finished · final net worth '+money(v.finished.netWorth):propertyName(board[v.pos]))+' · '+v.assets.length+' properties · '+(v.turns||0)+' turns · '+v.laps+' laps');if(!s.auction){const snapshot=s;d.append(plain('View '+v.name+' finances',()=>{d.replaceChildren(plain('Back to players',()=>inspect('Players')),el('h2',v.name+' finances'));const old=s;s=snapshot;try{financeView(d,v,'Overview',true,snapshot)}finally{s=old}}))}}}
  else{
  heading(p.name+' · Read only')
  if(kind==='Properties'){
@@ -3232,14 +3388,14 @@ for(const [op,title,icon,hint] of [['host','Host online game','♟','Create an o
  b.addEventListener('click',async()=>{
   if(opening)return;
   opening=true;b.disabled=true;
-  try{(await import('./online.js?v=066f3-live7')).openOnline(onlineAPI,op)}
+  try{(await import('./online.js?v=066f3-live8')).openOnline(onlineAPI,op)}
   catch(e){gameMessage('Online play unavailable','Check your connection. '+e.message)}
   finally{opening=false;b.disabled=false}
  });
  document.querySelector('#online-menu-buttons').append(b);
 }
-const refreshRoom=sessionStorage.getItem('dd-e1-refresh-room');if(refreshRoom){sessionStorage.removeItem('dd-e1-refresh-room');import('./online.js?v=066f3-live7').then(m=>m.openOnline(onlineAPI,'resume',refreshRoom)).catch(e=>gameMessage('Reconnect from the main menu',e.message))}else if(sessionStorage.getItem('dd-e1-refresh-local')){sessionStorage.removeItem('dd-e1-refresh-local');const saved=localStorage.getItem(key);if(saved){s=JSON.parse(saved);s.rules20=true;render()}}
-else if(typeof location!=='undefined'){const invite=new URLSearchParams(location.search).get('join');if(invite&&/^[A-HJ-NP-Z2-9]{8}$/i.test(invite))import('./online.js?v=066f3-live7').then(m=>m.openOnline(onlineAPI,'join',invite)).catch(e=>gameMessage('Join online game',e.message))}
+const refreshRoom=sessionStorage.getItem('dd-e1-refresh-room');if(refreshRoom){sessionStorage.removeItem('dd-e1-refresh-room');import('./online.js?v=066f3-live8').then(m=>m.openOnline(onlineAPI,'resume',refreshRoom)).catch(e=>gameMessage('Reconnect from the main menu',e.message))}else if(sessionStorage.getItem('dd-e1-refresh-local')){sessionStorage.removeItem('dd-e1-refresh-local');const saved=localStorage.getItem(key);if(saved){s=JSON.parse(saved);s.rules20=true;render()}}
+else if(typeof location!=='undefined'){const invite=new URLSearchParams(location.search).get('join');if(invite&&/^[A-HJ-NP-Z2-9]{8}$/i.test(invite))import('./online.js?v=066f3-live8').then(m=>m.openOnline(onlineAPI,'join',invite)).catch(e=>gameMessage('Join online game',e.message))}
 async function checkGameUpdate(){if(!('serviceWorker' in navigator)){location.reload();return}try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();if(reg.installing)await new Promise(resolve=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(['installed','activated','redundant'].includes(w.state))resolve()});setTimeout(resolve,8000)});if(reg.waiting){const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));reg.waiting.postMessage('SKIP_WAITING');await Promise.race([changed,new Promise(resolve=>setTimeout(resolve,4000))])}location.reload()}catch(e){console.warn(e);location.reload()}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(console.warn);const offer=()=>{if(!reg.waiting||!navigator.serviceWorker.controller||document.getElementById('game-update'))return;const b=document.createElement('button');b.id='game-update';b.textContent='Update available · Reload';b.style.cssText='position:fixed;bottom:12px;right:12px;z-index:1000';b.onclick=async()=>{if(document.body.classList.contains('playing')&&!await gameConfirm('Update available','Wait until your current action is saved before reloading.','Reload'))return;checkGameUpdate()};document.body.append(b)};offer();reg.addEventListener('updatefound',()=>{reg.installing?.addEventListener('statechange',offer)})}).catch(console.warn);
 </script></html>
