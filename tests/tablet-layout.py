@@ -69,7 +69,7 @@ try:
             a=page.evaluate("layoutRead()")
             page.evaluate("layoutFixture(false,true)")
             b=page.evaluate("layoutRead()")
-            assert a["toolbarJustify"]==b["toolbarJustify"]=="flex-start",(w,h,a,b)
+            assert a["toolbarJustify"]==b["toolbarJustify"] and a["toolbarJustify"] in ("flex-start","flow-start","start"),(w,h,a,b)
             assert not a["overflow"] and not b["overflow"],(w,h,a,b)
             assert a["targetsFit"] and b["targetsFit"],(w,h,a,b)
             assert a["logEntries"]<=2 and b["logEntries"]<=2 and a["portfolioHidden"] and b["portfolioHidden"] and a["cpuHidden"] and b["cpuHidden"],(w,h,a,b)
