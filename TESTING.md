@@ -1,3 +1,6 @@
+## 0.66.63
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. New 066fa replay and all 36 verdict combinations, free release at attempts 1–3, third failed roll, three doubles and Penny checks supplement existing 066f9 and older rooms. Manually verify the card, court modal, prison panel and regional joins on iPad/phone/laptop and deploy Hosting and Firestore rules together.
+
 ## 0.66.62
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Mixed replay checks all 44 actual first-purchase debits, canonical name matching, 16 share price labels, developed prices and auction lots. Existing replay and saved-room fixtures remain. Check compact /share labels on physical phone/iPad, especially narrow board tiles; physical-device rendering is not verified locally.
 

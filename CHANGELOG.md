@@ -1,3 +1,8 @@
+## 0.66.63 — Simpler court, prison and regional corners
+- New games: court cards show the reason and potential penalty; verdict totals 7–12 clear the player and 2–6 mean guilty. All prison sentences start with three release attempts. Doubles always release free; three failed rolls mean a compulsory fee. Three consecutive doubles no longer assigns a criminal offence; fee is $1,000 plus 0.5% of net worth, capped at $5,000.
+- Show release attempt, reason, price and projected lost income/costs; Penny provides court-specific personal and rules-only advice and follow-up. Plain-language civil debt review. Join all four inner corners with adjacent regional colours; black playable corners, artwork, routes and asset prices unchanged.
+- New protocol 066fa, client 066fa-live1, cache 066fa-r1. Older saved rooms keep original court rules. Deploy Hosting and Firestore rules together.
+
 ## 0.66.62 — Consistent property names and purchase prices
 - Audit all 44 purchasable squares; see [PRICE_NAME_AUDIT.md](PRICE_NAME_AUDIT.md) for findings and initial prices. Use canonical names across the board, details, history, auctions and Penny.
 - Compact k/m prices with /share on institutional investments; exact current direct issue quotes are distinct from assessed values, private discounts and auction bids.

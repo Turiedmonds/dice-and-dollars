@@ -1,3 +1,6 @@
+## 0.66.63
+Court simplification, three uniform prison release attempts in new games, reason-specific penalty, Penny court guidance and regional corner joins. Old games preserve existing rules. Deploy Hosting and Firestore rules together.
+
 ## 0.66.62
 Property naming and price audit complete; board, property details, auctions, history and Penny use canonical names and existing purchase quotes. See PRICE_NAME_AUDIT.md. No new gameplay or save rules.
 

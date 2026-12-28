@@ -1,3 +1,6 @@
+## 0.66.63
+New rooms use 066fa and rules63; retain every historical version in the adapter, replay and Firestore allowlists. New local games set rules63. Draw the allegation deterministically when drawing the court card; apply the stored allegation, with fallback for direct test calls. courtRoll63 handles verdict and release independently from old roll paths. prisonReason distinguishes the three-doubles game penalty. prisonImpact uses existing prorated economics and releaseFee shares the actual quote with the UI and Penny. Old rooms retain previous action order and court state. Four decorative region-join cells get side colours from sideRegion, without replay controls or board route changes. Hosting and Firestore rules deployment required.
+
 ## 0.66.62
 Use propertyName/boardPropertyName and namedProperty for presentation and alias matching. Keep raw board definitions and persisted action text stable. directPurchaseUnitPrice centralizes the existing base/issued-share price distinction; directPurchaseAmount applies the existing personal discount quote. Board shows gross listed quote, details and Penny may show applicable personal discounts. Use auction's captured lot price, not a recalculated valuation. All 44 modern initial prices are listed in PRICE_NAME_AUDIT.md. Protocol 066f9 unchanged; client 066f9-live5, cache 066f9-r5. Hosting-only deployment.
 

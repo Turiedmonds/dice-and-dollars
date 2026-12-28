@@ -58,14 +58,14 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{courtOffence,courtReason,releaseFee,prisonImpact,courtRulesText,directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
- const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
+ const r={build,host:people[0],members:['066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build)?[...people,...Array.from({length:count},(_,i)=>'CPU'+i)]:people,profiles,settings:{cpuCount:count,autoEnd,animations:false,careerMode:true,winMode:mode,winRounds:turns}}
  const session=Object.assign(Object.create(Session.prototype),{g,code,r,rev:0,actor:0,chain:[],path:[],replaying:true})
  g.connect(session)
- if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
+ if(['066e7','066e8','066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build))r.setup=JSON.stringify(g.createGameSetup(people.map(id=>profiles[id]),count,code))
  g.start(r)
  session.resetSeed()
  g.render()
@@ -224,7 +224,7 @@ async function game(code,count,autoEnd,turns,build="066e6",mode="rounds"){
  assert.equal(c.motion.frames,0)
  assert.equal(c.motion.previewFrames,0)
  assert(a.g.state.players.every(p=>(mode==='laps'?p.laps:p.turns)>=turns&&Number.isFinite(p.cash)))
- if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
+ if(['066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build))assert(a.g.state.players.every(p=>p.finished&&(mode==='laps'?p.laps:p.turns)===turns))
  console.log(code,count,'computers',turns,'rounds',history.length,'writes',a.g.state.players.map(p=>p.assets.length))
 }
 
@@ -430,7 +430,7 @@ for(const build of ['066e8','066e9','066ea','066eb']){
  assert(payday&&payday.damage>0)
  const report=get('detail').children.find(x=>x.className==='repair-notice')
  assert(report,'Repair report visible')
- if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9'].includes(build)){
+ if(['066e9','066ea','066eb','066ec','066ed','066ee','066ef','066f0','066f1','066f2','066f3','066f4','066f5','066f6','066f7','066f8','066f9','066fa'].includes(build)){
   assert.equal(payday.damage,25000)
   assert.equal(payday.damageDetails.length,2)
   assert.equal(payday.damageDetails.reduce((n,x)=>n+x.paid,0),25000)
@@ -772,6 +772,7 @@ await game('OPP0055A',2,false,4,'066f6','laps')
 await game('GEO0056A',2,false,4,'066f7','laps')
 await game('GEO0057A',2,false,4,'066f8','laps')
 await game('INF0058A',2,false,4,'066f9','laps')
+await game('COURT063',2,false,4,'066fa','laps')
 
 {
  const {g}=client('PENNYQA1',0,false,20,'066f2','laps')
@@ -1224,4 +1225,38 @@ await game('INF0058A',2,false,4,'066f9','laps')
  assert.equal(g.compactBoardMoney(1500000),'$1.5m')
  assert.equal(g.compactBoardMoney(28050),'$28.1k')
  console.log('All 44 direct purchase debits, canonical names and price displays agree; share auctions use actual listed unit quotes.')
+}
+
+{
+ const {g}=client('COURTTEST63',0,false,40,'066fa','laps'),base=structuredClone(g.state)
+ assert(base.rules63&&base.rules58);assert.equal(base.regionalRoute,'geographic-infrastructure')
+ const start=(offence=0)=>{g.state=structuredClone(base);const state=g.state,p=state.players[state.turn];state.phase='roll';state.pending=null;state.doubles=0;p.pos=45;p.offence=offence;p.courtTrial=true;return {state,p}}
+ let innocent=0,guilty=0
+ for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){
+  const {state,p}=start();g.engineRoll(state,[a,b])
+  assert.equal(state.doubles,0);assert(!p.courtTrial)
+  if(a+b>=7){innocent++;assert.equal(p.courtBalance||0,0);assert.equal(p.pos,g.spaceAt(state,g.trackIndex(state,45)+a+b))}
+  else{guilty++;assert.equal(state.phase,'end');assert.equal(p.prison,undefined)}
+ }
+ assert.equal(innocent,21);assert.equal(guilty,15)
+ for(let attempt=0;attempt<3;attempt++){
+  const {state,p}=start(5);g.engineRoll(state,[1,2]);assert.equal(p.prison,0);assert.equal(p.prisonReason,'offence')
+  for(let n=0;n<attempt;n++){delete state.hearing;state.phase='roll';g.engineRoll(state,[1,2]);assert.equal(p.prison,n+1)}
+  delete state.hearing;state.phase='roll';const paid=state.gameStats.players[state.turn].courtPaid||0
+  g.engineRoll(state,[2,2]);assert.equal(p.prison,undefined);assert.equal(p.courtBalance||0,0);assert.equal(state.gameStats.players[state.turn].courtPaid||0,paid);assert.equal(state.doubles,0)
+ }
+ const {state,p}=start(3);g.engineRoll(state,[1,2])
+ for(let n=0;n<3;n++){delete state.hearing;state.phase='roll';g.engineRoll(state,[1,2])}
+ assert.equal(p.prison,undefined);assert(state.gameStats.players[state.turn].courtFines>0)
+ const trip=start();delete trip.p.courtTrial;trip.p.pos=0;trip.state.doubles=2;g.engineRoll(trip.state,[1,1]);assert.equal(trip.p.prison,0);assert.equal(trip.p.prisonReason,'threeDoubles');assert.equal(trip.p.offence,undefined)
+ const before=JSON.stringify(trip.state),context={}
+ assert.match(g.assistantAnswer('Should I pay to leave prison?',trip.state,trip.state.turn,context),/three consecutive doubles/)
+ assert.match(g.assistantAnswer('How much?',trip.state,trip.state.turn,context),/Release fee/)
+ assert.equal(JSON.stringify(trip.state),before)
+ assert(!g.assistantAnswer('prison',trip.state,trip.state.turn,{},'rules').includes(g.money(trip.p.cash)))
+ assert.match(g.courtRulesText(trip.state),/7 to 12/)
+ const card=start();delete card.p.courtTrial;card.state.event={kind:'government',id:4,offence:1};card.state.phase='event'
+ assert.match(g.assistantAnswer('Why have I been summoned to court?',card.state,card.state.turn),/Unsafe driving/)
+ assert(g.applyCard54(card.state,card.p,'government',4));assert.equal(card.p.offence,1);assert(card.p.courtTrial);assert.match(g.courtReason(card.p,card.state),/Unsafe driving/)
+ console.log('066fa: all 36 verdict rolls, free doubles release at every attempt, compulsory fees, distinct doubles reason, and Penny privacy/follow-up passed.')
 }

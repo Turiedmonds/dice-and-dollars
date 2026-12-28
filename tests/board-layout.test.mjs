@@ -214,3 +214,11 @@ assert.match(css,/@media \(orientation:portrait\) and \(max-width:700px\)/)
 assert.match(css,/\.netline\{justify-content:flex-start;align-items:center;gap:6px/)
 assert.match(source,/new ResizeObserver\(fitBoard\)\.observe\(\$\('game'\)\.querySelector\('\.layout'\)\)/)
 console.log('Portrait viewport budget, scrollable activity and compact/desktop layout queries verified.')
+// 0.66.63: each decorative join fills only its corner and uses the neighbouring region colours.
+for (const [i,area,first,second] of [[0,'1/1/2/2',0,3],[1,'1/3/2/4',0,1],[2,'3/3/4/4',1,2],[3,'3/1/4/2',3,2]]) {
+ const rule=html.match(new RegExp('\\.region-join-'+i+'\\{([^}]+)\\}'))?.[1]
+ assert(rule?.includes('grid-area:'+area))
+ assert(rule.includes('var(--side-'+first+') 50%,var(--side-'+second+') 50%'))
+}
+assert(html.includes("interior.style.setProperty('--side-'+side"))
+assert(html.includes("join.setAttribute('aria-hidden','true')"))
