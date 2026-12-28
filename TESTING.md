@@ -1,3 +1,6 @@
+## 0.66.59
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Board layout checks retain route, memberships and name-band readability; mixed replay covers the illustrated deck versions, property art and unique utility drawings. Responsive browser fixture checks neutral service tiles and the absence of set letters. Physical-device check remains separate.
+
 ## 0.66.58
 Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. board-layout checks exact swapped route, all 60 IDs and movement, exact 15-space Life Events gaps, four assets in each category, 15 ordinary set labels, palette coverage and at least 4.5:1 name-band text contrast; legacy colours and identity retained. mixed-replay includes 066f9 CPU/human replay, share control thresholds, minority stakes, 5/10% savings, unchanged insurance, larger tender budget, loss of control and Penny. tablet-layout.py checks 44 styled properties, eight category symbols, matching letters, four ivory corners at device dimensions. Local Chromium binary missing; responsive CI and physical device/Firebase checks remain separate. Review economic calibration over longer games.
 

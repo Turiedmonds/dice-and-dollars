@@ -68,14 +68,14 @@ try:
             tile_style=page.evaluate("""() => {
               const tiles=[...document.querySelectorAll('#board .tile[data-set-theme]')]
               const corners=[...document.querySelectorAll('#board .tile[data-corner-theme=ivory]')]
-              const icons=tiles.filter(t=>['utility','transport'].includes(t.dataset.setTheme))
+              const icons=tiles.filter(t=>['utility','transport'].includes(t.dataset.serviceTheme))
               return {tiles:tiles.length,corners:corners.length,icons:icons.length,
-               bands:tiles.every(t=>getComputedStyle(t.querySelector('.tilelabel')).backgroundColor!=='rgba(0, 0, 0, 0)'),
-               symbols:icons.every(t=>t.querySelector('.tile-set-mark svg')),
-               letters:tiles.filter(t=>!icons.includes(t)).every(t=>/^[A-O]$/.test(t.querySelector('.tile-set-mark').textContent)),
+               bands:tiles.filter(t=>!icons.includes(t)).every(t=>getComputedStyle(t.querySelector('.tilelabel')).backgroundColor!=='rgba(0, 0, 0, 0)'),
+               symbols:icons.every(t=>t.querySelector('.propertyart svg')&&getComputedStyle(t.querySelector('.tilelabel')).backgroundColor==='rgba(0, 0, 0, 0)'),
+               letters:tiles.some(t=>t.querySelector('.tile-set-mark')),
                ivory:corners.every(t=>getComputedStyle(t).color==='rgb(41, 39, 38)')}
             }""")
-            assert tile_style=={"tiles":44,"corners":4,"icons":8,"bands":True,"symbols":True,"letters":True,"ivory":True},(w,h,tile_style)
+            assert tile_style=={"tiles":44,"corners":4,"icons":8,"bands":True,"symbols":True,"letters":False,"ivory":True},(w,h,tile_style)
             page.evaluate("layoutFixture(true,false)")
             a=page.evaluate("layoutRead()")
             page.evaluate("layoutFixture(false,true)")

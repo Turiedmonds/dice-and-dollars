@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds"){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=['A','B']
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -1148,4 +1148,31 @@ await game('INF0058A',2,false,4,'066f9','laps')
  assert.match(g.assistantAnswer('How do utilities work?',state,0),/Utilities · 1\/4 controlled/)
  assert.match(g.assistantAnswer('What is the infrastructure portfolio?',state,0,{},'rules'),/Rules only/)
  console.log('066f9: independent control counts, minority holdings, 5/10% operating savings, insurance unchanged, larger tenders, loss of control and Penny verified.')
+}
+
+// 0.66.59: all card art is compact inline illustration and all property art shares the board renderer.
+{
+ const {g}=client('ARTTEST59',0,false,40,'066f9','laps'),state=g.state
+ for(const mode of [{},{rules53:true},{rules53:true,rules54:true},{rules53:true,rules54:true,rules55:true}]){
+  for(const kind of ['life','government','opportunity']){
+   const cards=g.deckFor(mode,kind)
+   for(let id=0;id<cards.length;id++){
+    const theme=g.cardTheme59(mode,kind,id),art=g.miniatureArt59(theme,id)
+    assert.match(art,/<svg viewBox="0 0 220 155"/)
+    assert(!/<image|<img|undefined|NaN/.test(art),kind+' '+id+' '+theme)
+   }
+  }
+ }
+ for(const kind of ['life','government','opportunity']){
+  const cards=g.deckFor(state,kind),art=cards.map((_,id)=>g.eventIllustration(kind,id))
+  assert(art.every(v=>v.className.includes('cardart-miniature')&&v.dataset.artTheme&&v.innerHTML.includes('<svg')))
+  assert(new Set(art.map(v=>v.innerHTML)).size>=cards.length*.8,kind+' variety')
+ }
+ const assets=g.board.filter(a=>a.price),arts=assets.map(a=>g.propertyArt(a).innerHTML)
+ assert(arts.every(v=>v.includes('<svg')&&!/<img|<image|undefined|NaN/.test(v)))
+ const utility=[22,39,40,52].map(id=>g.propertyArt(g.board[id]).innerHTML)
+ assert.equal(new Set(utility).size,4)
+ assert.match(g.propertyArt(g.board[43]).innerHTML,/#b45c48/)
+ for(const a of g.board.filter(a=>['tax','government','life'].includes(a.type)))assert(g.eventArt(a).dataset.artTheme)
+ console.log('Compact shared property artwork, illustrated decks across rule versions and four individual utility scenes passed.')
 }

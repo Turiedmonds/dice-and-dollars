@@ -105,10 +105,10 @@ assert.deepEqual(Array.from({length:60},(_,i)=>spaceAhead(geo,0,i)),expected)
 console.log('Approved grouped route, fixed colours, event separation and legacy board verified.')
 // 066f9: two event squares exchange positions; independent national categories.
 const modern58={regionalRoute:'geographic-infrastructure',rules55:true,rules58:true}
-const {board:assets58,configureBoard55:configure58,propertyName:name58,displayGroup,displayGroups,infrastructureCategory,color:color58,propertyColors58,groupMarks58,tileInk58}=Function(
+const {board:assets58,configureBoard55:configure58,propertyName:name58,displayGroup,displayGroups,infrastructureCategory,color:color58,propertyColors58,tileInk58}=Function(
  source.slice(source.indexOf('const board='),source.indexOf('const initial='))+
  source.slice(source.indexOf('const groups=[...new Set(board.filter'),source.indexOf('const wait=ms'))+
- 'return {board,configureBoard55,propertyName,displayGroup,displayGroups,infrastructureCategory,color,propertyColors58,groupMarks58,tileInk58}')()
+ 'return {board,configureBoard55,propertyName,displayGroup,displayGroups,infrastructureCategory,color,propertyColors58,tileInk58}')()
 const expected58=approved.map(id=>id===48?53:id===53?48:id)
 configure58(modern58)
 assert.deepEqual(Array.from({length:60},(_,i)=>spaceAhead(modern58,0,i)),expected58)
@@ -120,10 +120,9 @@ assert.deepEqual(assets58.filter(a=>infrastructureCategory(modern58,a)==='transp
 assert.deepEqual(assets58.filter(a=>displayGroup(modern58,a)==='set-12').map(a=>a.id),[42,43])
 assert.equal(displayGroups(modern58).length,17)
 assert.equal(new Set(Object.values(propertyColors58)).size,17)
-assert.equal(new Set(Object.values(groupMarks58)).size,15)
+assert(!source.includes('tileGroupMark58'));assert(!html.includes('tile-set-mark'));assert.match(html,/data-service-theme/)
 for(const a of assets58.filter(a=>a.price)){
  const hex=color58(a,modern58);assert.match(hex,/^#[0-9a-f]{6}$/i)
- if(!infrastructureCategory(modern58,a))assert(groupMarks58[a.group])
  const ink=tileInk58(hex);assert.match(ink,/^#(?:000000|ffffff)$/)
  const luminance=h=>h.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0)
  const l=luminance(hex),f=luminance(ink)
@@ -144,7 +143,7 @@ assert.equal(name58(assets58[39]),'Buller Power');assert.equal(color58(assets58[
 assert.equal(color58(assets58[44],grouped),'#597fba')
 assert.match(html,/data-corner-theme=ivory/)
 assert.match(html,/data-set-theme\] \.tilelabel/)
-console.log('066f9: national categories, new palette, group letters, and all four 15-space Life Events gaps verified.')
+console.log('066f9: national categories, new palette, neutral service tiles, and all four 15-space Life Events gaps verified.')
 // Actual board fit code: on a wide mouse/trackpad laptop, use the whole
 // measured board column, while touch devices and narrow windows stay square.
 const css=html.split('</style>')[0]

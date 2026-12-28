@@ -1,3 +1,6 @@
+## 0.66.59
+Property and event artwork refresh, smaller pop-up images, neutral service tiles and removal of set letters. No game rules or board route changes. Hosting-only update after 0.66.58.
+
 ## 0.66.58
 New special investment categories and stronger board tile colours, group letters and infrastructure symbols, white/ivory corners, Buller Fibre, control-based operating-cost savings and larger tenders, evenly spaced Life Events. Existing board layouts, share values and legacy economic rules retained. Deploy Hosting and Firestore rules. Physical-device and long-game balance review remain manual.
 

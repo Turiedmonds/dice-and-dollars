@@ -1,3 +1,6 @@
+## 0.66.59
+Presentation-only release; room build stays 066f9 and previous rooms retain their existing replay rules. Client cache revision 066f9-live2 / 066f9-r2. No Firestore rule changes.
+
 ## 0.66.58
 066f9 rooms use geographic-infrastructure and rules58, deterministic asset 39 identity, category benefits and new tender quotes. Prior builds retain their original route, names, colours and economics. No new wire commands; benefits derive from confirmed stakes and normal Payday calculations. Deploy Hosting and Firestore rules together.
 

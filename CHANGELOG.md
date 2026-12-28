@@ -1,3 +1,8 @@
+## 0.66.59 — Cleaner tiles and compact illustrations
+- Removed visible property-set letters and infrastructure symbols. Utilities and Transport have neutral tile backgrounds and individual service artwork; ordinary set colour bands remain unchanged.
+- All property cards use the same vector artwork as the board, including Southern Gateway Hotel, with compact responsive image sizes. Corrected previously unreachable modern utility scenes and added water treatment detail. Life, Government, Opportunity and Regional Tax use small illustrated scenes.
+- No board, economy, card effect, save or replay changes. Protocol 066f9, client 066f9-live2, cache 066f9-r2. Hosting-only deployment if 0.66.58 rules are already deployed.
+
 ## 0.66.58 — Infrastructure investments and clearer board
 - For new games, Utilities (Taranaki Energy, Buller Fibre, Waimakariri Water, Fiordland Power) and Transport (Northport Freight, Harbour Rail, Bay Gateway, Canterbury Air) have distinctive petrol-teal and sky-blue bands and symbols. Buller Power becomes Buller Fibre with new telecom artwork; Taranaki and Fiordland use generation and hydro scenes. Stable asset IDs, values and independent share upgrades retained. Christchurch Flats and Southern Gateway Hotel remain the ordinary blue group.
 - Control more than 50% of each business to qualify: two in the same category reduce ordinary operating costs 5%, three or four reduce them 10%; all four unlock 10% larger new tender budgets. Benefits are separate by category, shared through business expenses, never reduce insurance/debt/active tender costs, and adjust when control changes. Existing contract values are fixed.

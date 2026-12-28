@@ -1,3 +1,6 @@
+## 0.66.59
+Remove board letters by request; utility and transport squares use neutral styling and recognizable individual illustrations instead of colour-set markers. Compact property and card art shares the existing board aesthetic. Preserve prior game mechanics, saved states and protocol.
+
 ## 0.66.58
 Keep four utilities and four transport businesses; diversify Buller Power into Buller Fibre rather than add squares. Category counts use majority control, not minority ownership. Apply 5/10% savings to ordinary costs, with 10% larger tender budget at four controlled as a modest starting parameter; assess over longer games. Do not increase income automatically. Preserve prior rules and legacy colour IDs, present special categories independently. Full name bands, accessible black/white label contrast and group letters supplement colour. Choose ivory corners with dark text rather than black, retaining recognisable icons and rail colours. Only Lower South event squares move.
 
