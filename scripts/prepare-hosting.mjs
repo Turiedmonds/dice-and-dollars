@@ -5,7 +5,7 @@ const root = process.cwd();
 const target = resolve(root, 'hosting-public');
 // These PNGs are exports of icon.svg. Copy them unchanged on every platform.
 const icons = {'apple-touch-icon.png':180,'icon-192.png':192,'icon-512.png':512};
-const files = ['board-deco.svg', 'board-wordmark.svg', 'index.html', 'cpu-player.mjs', 'online.js', 'firebase-online.js', 'sw.js', 'icon.svg', 'manifest.webmanifest', ...Object.keys(icons)];
+const files = ['board-economy.webp', 'board-deco.svg', 'board-wordmark.svg', 'index.html', 'cpu-player.mjs', 'online.js', 'firebase-online.js', 'sw.js', 'icon.svg', 'manifest.webmanifest', ...Object.keys(icons)];
 
 const index = await readFile(resolve(root, 'index.html'), 'utf8');
 const adapter = await readFile(resolve(root, 'firebase-online.js'), 'utf8');
@@ -16,7 +16,7 @@ for (const match of index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
   try { new Function(match[1]); } catch (error) { throw new Error('Game script syntax error: '+error.message); }
 }
 const protocol = '066f3';
-const clientRevision = '066f3-live6';
+const clientRevision = '066f3-live7';
 function verify(file, ok) {
   if (!ok) throw new Error(`Version mismatch in ${file}: expected protocol ${protocol}, client revision ${clientRevision}. Run git pull before deploying.`);
 }

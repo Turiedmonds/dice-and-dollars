@@ -1,3 +1,8 @@
+## 0.66.51 · Illustrated economy board
+- Replace the dark Art Deco centre with Turi's approved playful miniature New Zealand property, transport, agriculture and commercial artwork on ivory. Restore the original red board logo and burgundy live text. No geometric decoration; four regional rail colours remain unchanged.
+- Remove the visible Close tooltip from the modal X, retain its accessible name, focus and safe canonical callback.
+- Optimised 1254×1254 WebP artwork is precached. Prior Art Deco assets remain in the repository and hosting bundle for rollback/older cached clients. Same protocol 066f3, client 066f3-live7/cache 066f3-r7. Hosting only if current rules deployed.
+
 ## 0.66.50 · Art Deco board and modal headers
 - Original black, burgundy and silver Art Deco board artwork depicts property, industry, agriculture and investment. Metallic Dice & Dollars board wordmark; main menu and installed icon retained.
 - Emerald Upper North, amber Lower North, amethyst Upper South and sapphire Lower South regional rails use their actual region identities, including legacy routes. Tiles, track positions, dice and turn controls are unchanged.

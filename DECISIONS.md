@@ -1,3 +1,6 @@
+## 0.66.51 · Board artwork refinement
+Turi preferred the third illustrated concept (friendly, stylised miniature property, industry, farmland and shops) over black Art Deco, detailed engraving or realistic illustration. Use that exact composition, warm ivory and original red logo, with the approved emerald/amber/amethyst/sapphire rails unchanged. Remove geometric centre decoration and only the X's redundant tooltip; keep all safe modal exit rules and accessibility. No gameplay changes.
+
 ## 0.66.50 · Premium board presentation
 Turi approved black/burgundy/silver Art Deco rather than cartoon scenery, with property, industry, agriculture and investment artwork and metallic board wordmark. Use emerald Upper North, amber Lower North, amethyst Upper South and sapphire Lower South for regional rails. Keep the existing menu/installed icon, board geometry, property squares and gameplay. The sticky accessible X only delegates to existing safe exit actions; never reorder canonical replay buttons or bypass required responses. Keep minimise on communication and spectator views.
 

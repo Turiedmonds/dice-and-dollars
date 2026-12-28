@@ -1,3 +1,6 @@
+## 0.66.51
+Approved cartoon-style miniature economy artwork, original red board logo and burgundy status text, existing regional colours and no geometric overlays. Modal Close tooltip removed; accessible name and safe exit retained. Same saves and protocol 066f3, client 066f3-live7/cache 066f3-r7. Hosting only if rules from 0.66.49 already deployed.
+
 ## 0.66.50
 Original Art Deco board art and metallic wordmark, regional rail colours, sticky pop-up headers and SVG close controls. Preserve gameplay, saves and canonical replay order. Same protocol 066f3, client 066f3-live6/cache 066f3-r6. Hosting-only if current rules deployed. Physical-device layout checks pending.
 
