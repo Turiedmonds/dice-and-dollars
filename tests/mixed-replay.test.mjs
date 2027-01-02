@@ -156,6 +156,8 @@ function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
  assert.match(answer,/conditional on an eligible purchase/);assert.match(answer,/promotion completed before/);assert.match(answer,/Difference/);
  assert.match(g.pennyProjectionAnswer('Why is investing better?',original,0,ctx),/Both strategies pursue the same next promotion/);
  assert.match(g.pennyProjectionAnswer('What if I bought two shares instead?',original,0,ctx),/2 share bundles/);
+ assert.equal(g.pennyProjectionIntent('Compare cash balance if I financed Harbour House over five Paydays').finance,true);
+ assert.equal(g.pennyProjectionIntent('Compare buying Harbour House in cash over five Paydays').finance,false);
  assert.equal(g.pennyProjectionAnswer('What are the court rules?',original,0,ctx),null);
  assert.equal(g.pennyProject(original,0,{...plan,paydays:41}).ok,false);
  const poor=structuredClone(original);poor.players[0].cash=10;assert.equal(g.pennyProject(poor,0,{...plan,buy:true}).ok,false);
