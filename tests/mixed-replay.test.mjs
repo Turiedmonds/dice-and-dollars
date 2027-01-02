@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {chooseCpuAction} from '../cpu-player.mjs'
+import {pennyPurchaseCandidates,pennyVerifiedReply} from '../penny-ai.mjs'
 const read=file=>readFileSync(file,'utf8')
 const source=read('index.html').split('<script type="module">')[1].split('</script>')[0]
 const online=read('online.js').replace('export function openOnline','function openOnline')
@@ -122,6 +123,22 @@ function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
  const a=g.board.find(a=>g.propertyName(a)==='Harbour House');
  assert(a);assert.equal(officer.cash,100000);
  const before=structuredClone(original),plan={paydays:5,assetId:a.id,units:1,train:true};
+ const question='What should I look to buy first?';
+ const facts=g.pennyCloudFacts(original,0,question),candidates=pennyPurchaseCandidates(facts);
+ assert(candidates.length>0,'Starting Police Officer must have affordable candidates');
+ const reply=pennyVerifiedReply('Consider low-cost shares and keep $999,999,999 in reserve.',facts,question);
+ assert.match(reply,/Consider low-cost shares/);assert(!reply.includes('$999,999,999'));
+ assert.match(reply,/Current game quotes/);
+ for(const row of candidates){
+  const source=facts.board.find(x=>x.name===row.name);
+  assert.equal(row.yourPurchaseQuote,source.yourPurchaseQuote);
+  assert.equal(row.cashAfter,officer.cash-row.yourPurchaseQuote);
+  assert.equal(row.netGainAfterTaxAndRepayments,source.netGainAfterTaxAndRepayments);
+  assert.equal(row.canBuyNow,false);
+  assert(reply.includes(row.name));
+  assert(reply.includes('$'+row.yourPurchaseQuote.toLocaleString('en-NZ')));
+ }
+ assert.deepEqual(original,before);
  let randomCalls=0;session.random=()=>{randomCalls++;return .999};
  const base=g.pennyProject(original,0,plan),combined=g.pennyProject(original,0,{...plan,buy:true});
  assert(base.ok,base.reason);assert(combined.ok,combined.reason);

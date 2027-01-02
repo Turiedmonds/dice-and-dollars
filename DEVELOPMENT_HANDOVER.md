@@ -1,3 +1,9 @@
+## 0.66.73 — Penny keeps useful answers and shows game quotes
+
+- Fixes the reported first-purchase question: an unsupported dollar amount no longer blocks the whole AI answer. Only unsupported explicit currency amounts are omitted; useful prose remains and the app adds independently calculated cash-purchase quotes for broad buying questions.
+- Options use current engine facts, affordability, recurring net cash gain and eligibility. Future landings are conditional. No arbitrary reserve amount, automatic retry, extra AI request, or change to App Check, Spark, daily allowance, save data or multiplayer protocol.
+- Matching a number in game facts does not prove the AI used it correctly. Treat the separately labelled game quotes and deterministic forecasts as authoritative.
+
 ## 0.66.72 — Penny game-backed strategy calculations
 - Penny now calculates supported multi-Payday scenarios on a cloned game position before requesting Gemini. The calculation uses the actual Payday service, promotion, salary, investment costs, income tax, training, purchase, loan servicing and net worth functions. No game action, random draw, Firebase read/write or AI request is used.
 - Career training is paid when it begins, after the required service years. The promotion applies BEFORE the salary calculation on the completion Payday. Net recurring cash already excludes tax and living/work costs.

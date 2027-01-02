@@ -181,3 +181,6 @@ Owner screenshots confirm 0.1 board loads, 5+2 movement to Takapuna, unaffordabl
 
 ## Penny 0.66.72 strategy regression
 Run `node --test tests/mixed-replay.test.mjs tests/penny-ai.test.mjs`. The mixed replay test uses the shipping engine with controlled no-event conditions, exercises five Paydays of Police Officer career progression and Harbour House shares, verifies training eligibility/timing, quoted purchase cost, tax and balance identities, checks an actual offer versus a future landing, financed shares, rejected purchases, follow-up context, and no mutation or random draws from the forecast. After hosting deployment, repeat the prompts in PENNY_SETUP.md and confirm AI usage does not change for game calculations.
+
+## Penny 0.66.73 purchase-advice regression
+The mocked cloud test covers “What should I look to buy first?” with an invented reserve amount, retention of useful prose, exact game quotes, a single counted request and no automatic retry. The mixed replay suite checks the actual starting Police Officer board facts, affordability, conditional eligibility, quote values and unchanged game state. Live Gemini output still needs an eligible adult developer test after hosting deployment.

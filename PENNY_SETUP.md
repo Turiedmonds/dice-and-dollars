@@ -1,4 +1,4 @@
-# Penny AI: v0.66.72
+# Penny AI: v0.66.73
 The default release makes zero Gemini requests. Existing games and saved rooms use their unchanged protocol and rules. You can pause and resume an unfinished game; no need to finish it before updating. All players should reload the updated app.
 
 ## Account setup (project owner)
@@ -93,3 +93,6 @@ firebase deploy --only hosting
 ```
 
 Reload the app without clearing site data. In a new local Police Officer game, ask: "Compare career alone versus career and buying one Harbour House share bundle over five Paydays." The response source should say Game calculation · no AI request and the allowance should remain unchanged. Ask "Why is the investment outcome better?" and then "What if I bought two shares instead?" Check the same calculation and conditional eligibility. Ask a general game strategy question to test Gemini separately. Do not delete multiplayer saves or change billing/security.
+
+## First-purchase questions (0.66.73)
+Ask “What should I look to buy first?” Penny keeps useful AI advice even if it omits an unsupported explicit dollar amount, and appends independently calculated cash-purchase options. These show the exact upfront quote, remaining cash and estimated net recurring income, and distinguish immediate eligibility from hypothetical future purchases. No automatic retry or extra request is made. Matching an AI amount to game facts is not semantic verification; use the labelled game quotes for exact figures. Reuse the existing registered public site key to deploy this update.

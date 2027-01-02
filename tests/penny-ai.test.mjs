@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS,pennyHistoryForCloud,createPennyConnection,pennyError,unverifiedPennyAmounts} from '../penny-ai.mjs';
+import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS,pennyHistoryForCloud,createPennyConnection,pennyError,unverifiedPennyAmounts,pennyVerifiedReply,pennyPurchaseCandidates} from '../penny-ai.mjs';
 import config from '../penny-cloud-config.mjs';
 const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
 const start=Date.parse('2026-12-28T00:00:00Z');
@@ -97,6 +97,26 @@ console.log('Penny default off, opt-in, quota and cooldown, prompt bound, local 
 assert.deepEqual(unverifiedPennyAmounts('Cash $100,000 and estimated return $1,876.',{cash:100000,quote:{return:1876}}),[]);
 assert.deepEqual(unverifiedPennyAmounts('Your future balance is $177,480 or NZD 262k.',{cash:100000}),[177480,262000]);
 
+// Regression for the live screenshot: do not discard an otherwise useful
+// answer or consume another request because Gemini invented a cash buffer.
 mem.clear();clock=start;
-await assert.rejects(requestPenny({...timing,config:enabled,question:'Balance?',facts:{currency:'fictional NZ game dollars',cash:100000},storage,makeModel:async()=>({generateContent:()=>({response:{text:()=> 'Balance $177,480'}})})}),e=>e.code==='unverified-amount'&&e.dispatched);
-assert.equal(dailyUsage(storage,clock).count,1);
+const gameFacts={currency:'fictional NZ game dollars',cash:100000,board:[
+ {name:'Harbour House',unit:'share bundle',available:true,canBuyNow:false,yourPurchaseQuote:40000,cashAfter:60000,netGainAfterTaxAndRepayments:1876},
+ {name:'Waikato Pastures',unit:'share bundle',available:true,canBuyNow:true,yourPurchaseQuote:30000,cashAfter:70000,netGainAfterTaxAndRepayments:1234},
+ {name:'Unavailable offer',unit:'share bundle',available:false,canBuyNow:false,yourPurchaseQuote:10000,cashAfter:90000,netGainAfterTaxAndRepayments:10000},
+ {name:'Unaffordable offer',unit:'whole property',available:true,canBuyNow:false,yourPurchaseQuote:320000,cashAfter:-220000,netGainAfterTaxAndRepayments:13936}
+]};
+let requests=0,parsed;
+const reply=await requestPenny({...timing,config:enabled,question:'What should I look to buy first?',facts:gameFacts,storage,makeModel:async()=>({generateContent:async prompt=>{requests++;parsed=JSON.parse(prompt);return {response:{text:()=> 'Look for Harbour House. Retain a $25,000 cash buffer. Its price is $40,000. Consider the next eligible landing.'}}}})});
+assert.equal(requests,1);assert.equal(dailyUsage(storage,clock).count,1);
+assert.match(reply,/Look for Harbour House/);assert.match(reply,/Its price is \$40,000/);assert(!reply.includes('$25,000'));
+assert.match(reply,/Current game quotes/);assert.match(reply,/\$60,000 cash remaining/);assert.match(reply,/\$1,876 estimated net recurring cash/);
+assert.match(reply,/Conditional on an eligible purchase; not available now/);assert.match(reply,/Available now/);
+assert(!reply.includes('Unavailable offer'));assert(!reply.includes('Unaffordable offer'));
+assert.deepEqual(parsed.gameFacts.firstPurchaseCandidates.map(r=>r.name),pennyPurchaseCandidates(gameFacts).map(r=>r.name));
+assert.equal(gameFacts.firstPurchaseCandidates,undefined);
+assert.match(pennyVerifiedReply('Your future balance is $177,480. You can consider your career.',gameFacts,'Balance?'),/You can consider your career/);
+assert(!pennyVerifiedReply('Your future balance is $177,480.',gameFacts,'Balance?').includes('$177,480'));
+assert.equal(pennyVerifiedReply('Your cash is $100,000.',gameFacts,'Cash?'),'Your cash is $100,000.');
+assert(pennyVerifiedReply('x'.repeat(7000)+' $177,480',gameFacts,'What should I buy first?').length<=ANSWER_LIMIT);
+console.log('First-purchase advice preserves useful prose, includes engine quotes, and dispatches once.');
