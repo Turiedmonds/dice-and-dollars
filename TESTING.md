@@ -178,3 +178,6 @@ No tests run yet. Before release: deterministic dice/turn tests, payday crossing
 0.1: source committed, runtime not verified. Check board layout, two-player turns, doubles, purchase, payday, resume on Safari first. Known limitations in PROJECT_STATUS.md.
 
 Owner screenshots confirm 0.1 board loads, 5+2 movement to Takapuna, unaffordable purchase disabled, player switch, doubles and $500 placeholder levy. 0.2 not yet tested: doubles on/off, direct reroll, third doubles, animation toggle, save migration.
+
+## Penny 0.66.72 strategy regression
+Run `node --test tests/mixed-replay.test.mjs tests/penny-ai.test.mjs`. The mixed replay test uses the shipping engine with controlled no-event conditions, exercises five Paydays of Police Officer career progression and Harbour House shares, verifies training eligibility/timing, quoted purchase cost, tax and balance identities, checks an actual offer versus a future landing, financed shares, rejected purchases, follow-up context, and no mutation or random draws from the forecast. After hosting deployment, repeat the prompts in PENNY_SETUP.md and confirm AI usage does not change for game calculations.

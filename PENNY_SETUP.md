@@ -1,4 +1,4 @@
-# Penny AI: v0.66.71
+# Penny AI: v0.66.72
 The default release makes zero Gemini requests. Existing games and saved rooms use their unchanged protocol and rules. You can pause and resume an unfinished game; no need to finish it before updating. All players should reload the updated app.
 
 ## Account setup (project owner)
@@ -73,3 +73,23 @@ firebase deploy --only hosting
 A documentation-only update needs no deployment. The underlying Google failure remains unverified without the failing request details. No runtime change, billing change, security change or saved-game migration was made in this diagnostic.
 
 **Owner network evidence (2 January 2027):** Enterprise loader, client script, anchor and stylesheet returned HTTP 200; Enterprise `clr` returned HTTP 400, and neither `reload` nor `exchangeRecaptchaEnterpriseToken` appeared in the captured requests. Penny reported `appCheck/recaptcha-error` and 50 remaining. This locates the failure before the Firebase token exchange, not in Gemini. The specific reason for the Enterprise rejection is still unknown. The next controlled configuration test is to create a fresh Website/Score key in the same Spark project with domain verification enabled, update only the existing web app's Enterprise App Check registration, copy its public key directly into the Hosting deployment variables, and test one question. Keep the old key until successful verification; do not change enforcement, billing, risk settings or saved games. If the new key fails identically, stop and check the project's reCAPTCHA API status and free assessment quota rather than cycling keys or changing billing. See https://github.com/firebase/firebase-js-sdk/issues/10385 (similar failure; key rotation and billing-account remediation were concurrent, so the individual cause was not established) and https://docs.cloud.google.com/recaptcha/docs/billing-information (no billing required within Essentials quota).
+
+## 0.66.72 — Penny game-backed strategy calculations
+- Penny now calculates supported multi-Payday scenarios on a cloned game position before requesting Gemini. The calculation uses the actual Payday service, promotion, salary, investment costs, income tax, training, purchase, loan servicing and net worth functions. No game action, random draw, Firebase read/write or AI request is used.
+- Career training is paid when it begins, after the required service years. The promotion applies BEFORE the salary calculation on the completion Payday. Net recurring cash already excludes tax and living/work costs.
+- Compare career progression without a purchase against the same career with one named whole property (cash) or business share purchase (cash or financed). Between 1 and 40 Paydays; models the next promotion, not an automatic chain of promotions. Current market and council values are frozen; no random setbacks, repairs, bonuses, board charges or other player actions. Ineligible purchases are refused; future eligible landings are conditional, not available now. Complex private finance, court, ventures, projects and special future payments are not projected. The calculator validates cash and net worth identities before displaying figures.
+- Conversation and consent, App Check, model, Spark, browser quota, save key, multiplayer protocol and Firestore rules remain unchanged. Questions outside the supported calculator continue through existing Penny chat; Gemini is instructed not to make up future totals. Cloud prose with an explicit dollar amount missing from the current structured game facts is withheld (the sent request still counts); this is a conservative amount check, not a proof of semantic correctness.
+- Test: Police Officer starting with $100,000, one $40,000 Harbour House share bundle hypothetically purchased before Payday 1, fixed prices, no random events, no debt, standard living. Training starts only after 3 completed service years, costs $4,000, completes before Payday 4 salary. After 5 Paydays: career only $252,470 cash/net worth; career plus share $221,850 cash, $40,000 holding, $261,850 net worth. Difference $9,380 net worth and $30,620 less cash. The regression compares each projected cash balance and tax with the real Payday engine and freezes market/council values for valuation comparisons.
+
+### Deploy 0.66.72
+Keep the existing registered Penny V2 public site key and domain verification, Spark and App Check enforcement. No new key is required. On Windows, in the Dice and Dollars project folder:
+
+```powershell
+git pull --ff-only origin main
+$env:DD_PENNY_SITE_KEY = (Read-Host "Paste your existing Penny V2 public site key").Trim()
+$env:DD_PENNY_SPARK_CONFIRMED = "yes"
+$env:DD_PENNY_DEVELOPER_TEST_CONFIRMED = "yes"
+firebase deploy --only hosting
+```
+
+Reload the app without clearing site data. In a new local Police Officer game, ask: "Compare career alone versus career and buying one Harbour House share bundle over five Paydays." The response source should say Game calculation · no AI request and the allowance should remain unchanged. Ask "Why is the investment outcome better?" and then "What if I bought two shares instead?" Check the same calculation and conditional eligibility. Ask a general game strategy question to test Gemini separately. Do not delete multiplayer saves or change billing/security.

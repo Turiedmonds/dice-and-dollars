@@ -58,7 +58,7 @@ function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
   motion.frames++
   if(motion.interrupt){motion.interrupt=false;get('watchCpu').onclick()}
  }
- const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{cpuReserve,cpuSmartPreRoll,cpuSmartBuy,cpuCompletePurchase,cpuTradeTerms,tradePanel,trainingQuote,trainingWait,expireCards,heldOpportunityCard,opportunity55Eligible,opportunity55Held,activateLandingCredit,cardExpiryStatus,cardDuration,projectCardEligible,propertySprite,courtOffence,courtReason,releaseFee,prisonImpact,courtRulesText,directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,pennyCloudFacts,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
+ const g=run(source.replace('const wait=ms=>new Promise(r=>setTimeout(r,ms))','const wait=async ms=>document.tick(ms)')+';return Object.assign(onlineAPI,{cpuReserve,cpuSmartPreRoll,cpuSmartBuy,cpuCompletePurchase,cpuTradeTerms,tradePanel,trainingQuote,trainingWait,expireCards,heldOpportunityCard,opportunity55Eligible,opportunity55Held,activateLandingCredit,cardExpiryStatus,cardDuration,projectCardEligible,propertySprite,courtOffence,courtReason,releaseFee,prisonImpact,courtRulesText,directPurchaseUnitPrice,directPurchaseAmount,boardPurchaseLabel,boardPropertyName,purchasePriceDetails,compactBoardMoney,namedProperty,auctionLot,infrastructureCategory,infrastructureControlCount,infrastructureBenefits,infrastructureSummary,tenderBudget,tenderBid,propertyName,color,deckFor,opp55Cards,opportunity55Discount,opportunity55Quote,startOpportunity55,settleOpportunities55,council55Options,applyCouncil55,configureBoard55,developmentQuote,purchase,collectTax,taxQuote,allocateIncomeTax,gov54Cards,card54Plan,card54Eligible,applyCard54,gov54IncomeFactor,card54Distance,life53Terms,applyLife53,workloadProjection,fatigueCost,insuranceLevel,propertyCoverTerms,policyChangeYear,schedulePropertyCover,insurancePremium,personalPolicy,schedulePersonalCover,repairIncident,personalClaim,jobAllowed,careerCheck,assistantAnswer,pennyCloudFacts,pennyProject,pennyProjectionAnswer,pennyProjectionIntent,startCareerTraining,resolveDistance,netWorth,purchaseLoanOptions,skipUnavailablePurchase,eventIllustration,cardTheme59,miniatureArt59,eventArt,propertyArt,completedArt,propertyArtDescription,fatigueInfo,shareQuote,buyStake,remainingShares,controls,ownership,shareSize,sharePercent,businessValue,trackIndex,spaceAt,startAuction,auctionAction,assetIncome,assetCost,assetValue,portion,sellStake,detail,propertyNavigator,careerComparison,careerProfile,careerOverview,careerFocusForecast,careerPay,promotionStages,staffForecast,ventureTerms,staffGuide,propertyGuide,careerTraining,careerPaths,opportunities,accommodationOpportunities,opportunityPanel,opportunityLabel,opportunityRows,opportunityDismissKey,dismissedOpportunityIds,clearLocalOpportunityDismissals,openAccommodationOpportunity,rentalTerms,rentalCurrentText,rentalConfirmation,rentalCapacity,accommodationUpgrades,ownershipEntries,ownershipMarker,ownershipSummary,prepareOpening,engineRoll:roll,statPayday,statLedger,consumeDevelopmentCards,cardUseMessages,openPrivateGamePanel,decks})')
  const {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}=run(online+';return {Session,buttons,fields,value,persistCheckpoint,readCheckpoint}')
  const people=Array.from({length:humanCount},(_,i)=>String.fromCharCode(65+i))
  const profiles=Object.fromEntries(people.map((name,i)=>[name,{name,career:i,colour:i,gender:'male',skin:1}]))
@@ -111,6 +111,61 @@ function client(code,count,autoEnd,turns,build,mode="rounds",humanCount=2){
  const payload=JSON.stringify(facts);
  for(const secret of ['PRIVATE_PLAYER_NAME','OTHER_PLAYER_NAME','987654321'])assert(!payload.includes(secret));
  assert.deepEqual(g.state,before);
+}
+// Penny five-Payday regression: compare the read-only projection against
+// actual engine Paydays, with no random setbacks/bonuses or market changes.
+{
+ const {g,session}=client('PENNYFORECAST',0,false,40,'066fc','laps');
+ const original=structuredClone(g.state);original.turn=0;original.phase='roll';original.doubles=0;
+ const officer=original.players[0];officer.career=0;officer.lifestyle='standard';
+ g.state=original;
+ const a=g.board.find(a=>g.propertyName(a)==='Harbour House');
+ assert(a);assert.equal(officer.cash,100000);
+ const before=structuredClone(original),plan={paydays:5,assetId:a.id,units:1,train:true};
+ let randomCalls=0;session.random=()=>{randomCalls++;return .999};
+ const base=g.pennyProject(original,0,plan),combined=g.pennyProject(original,0,{...plan,buy:true});
+ assert(base.ok,base.reason);assert(combined.ok,combined.reason);
+ assert.equal(randomCalls,0,'Projection must never consume game randomness');
+ assert.deepEqual(original,before);assert.equal(g.state,original);
+ assert.equal(base.actualTraining,false);assert.equal(combined.purchase.availableNow,false);
+ assert.equal(combined.purchase.upfront,40000);
+ assert.equal(base.finish.cash,252470);assert.equal(combined.finish.cash,221850);assert.equal(combined.finish.netWorth,261850);
+ for(const result of [base,combined]){
+  assert.deepEqual(result.rows.map(x=>x.trainingFee),[0,0,0,4000,0]);
+  assert.deepEqual(result.rows.map(x=>x.promoted),[false,false,false,true,false]);
+  assert.deepEqual(result.rows.map(x=>x.serviceYears),[1,2,3,4,5]);
+  assert.equal(result.rows[3].role,'Senior constable');
+  const actual=structuredClone(original);g.state=actual;const p=actual.players[0];
+  if(result.purchase){actual.phase='purchase';actual.pending=a.id;p.pos=a.id;assert(g.buyStake(actual,p,a));}
+  for(const row of result.rows){
+   actual.phase='roll';actual.doubles=0;actual.pending=null;p.pos=0;
+   const started=g.startCareerTraining(p);assert.equal(started,!!row.trainingFee);
+   g.resolveDistance(actual,p,60);
+   assert.equal(actual.payday.gross,row.salary);
+   assert.equal(actual.payday.tax,row.tax);
+   assert.equal(p.cash,row.cash,'Projected cash matches live Payday '+row.payday);
+   // The forecast freezes public council investment and market valuation.
+   if(original.councils)actual.councils=structuredClone(original.councils);else delete actual.councils;
+   assert.equal(g.netWorth(p),row.netWorth);
+  }
+ }
+ g.state=original;
+ assert.equal(combined.finish.netWorth-base.finish.netWorth,combined.rows.reduce((n,x,i)=>n+x.recurring-base.rows[i].recurring,0));
+ assert.equal(combined.finish.cash-base.finish.cash,combined.finish.netWorth-base.finish.netWorth-40000);
+ const ctx={};const answer=g.pennyProjectionAnswer('Compare career alone versus career and buying Harbour House over five Paydays',original,0,ctx);
+ assert.match(answer,/conditional on an eligible purchase/);assert.match(answer,/promotion completed before/);assert.match(answer,/Difference/);
+ assert.match(g.pennyProjectionAnswer('Why is investing better?',original,0,ctx),/Both strategies pursue the same next promotion/);
+ assert.match(g.pennyProjectionAnswer('What if I bought two shares instead?',original,0,ctx),/2 share bundles/);
+ assert.equal(g.pennyProjectionAnswer('What are the court rules?',original,0,ctx),null);
+ assert.equal(g.pennyProject(original,0,{...plan,paydays:41}).ok,false);
+ const poor=structuredClone(original);poor.players[0].cash=10;assert.equal(g.pennyProject(poor,0,{...plan,buy:true}).ok,false);
+ const offered=structuredClone(original);offered.phase='purchase';offered.pending=a.id;offered.players[0].pos=a.id;
+ assert.equal(g.pennyProject(offered,0,{...plan,buy:true}).purchase.availableNow,true);
+ const waiting=structuredClone(offered);waiting.turn=1;assert.equal(g.pennyProject(waiting,0,{...plan,buy:true}).purchase.availableNow,false);
+ const financed=g.pennyProject(original,0,{...plan,buy:true,finance:true});
+ assert(financed.ok,financed.reason);assert(financed.purchase.borrowed>0);assert(financed.rows.every(x=>x.repayment>0));
+ assert.deepEqual(original,before);
+ console.log('Penny five-Payday forecast:',base.finish,combined.finish);
 }
 // Personal assistant uses only the requested seat and never mutates game state.
 {

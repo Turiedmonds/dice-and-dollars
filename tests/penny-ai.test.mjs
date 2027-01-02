@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS,pennyHistoryForCloud,createPennyConnection,pennyError} from '../penny-ai.mjs';
+import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS,pennyHistoryForCloud,createPennyConnection,pennyError,unverifiedPennyAmounts} from '../penny-ai.mjs';
 import config from '../penny-cloud-config.mjs';
 const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
 const start=Date.parse('2026-12-28T00:00:00Z');
@@ -93,3 +93,10 @@ assert.match(html,/pennyVisibleContext\(sourceDialog,latest,own\)/);
 assert.doesNotMatch(html,/localCalculatedAdvice/);
 assert.match(html,/gameConfirm\('Enable AI conversation\?'/);
 console.log('Penny default off, opt-in, quota and cooldown, prompt bound, local fallback and auction guard passed.');
+
+assert.deepEqual(unverifiedPennyAmounts('Cash $100,000 and estimated return $1,876.',{cash:100000,quote:{return:1876}}),[]);
+assert.deepEqual(unverifiedPennyAmounts('Your future balance is $177,480 or NZD 262k.',{cash:100000}),[177480,262000]);
+
+mem.clear();clock=start;
+await assert.rejects(requestPenny({...timing,config:enabled,question:'Balance?',facts:{currency:'fictional NZ game dollars',cash:100000},storage,makeModel:async()=>({generateContent:()=>({response:{text:()=> 'Balance $177,480'}})})}),e=>e.code==='unverified-amount'&&e.dispatched);
+assert.equal(dailyUsage(storage,clock).count,1);
