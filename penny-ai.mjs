@@ -37,40 +37,79 @@ export const PENNY_INSTRUCTIONS=`You are Penny, the conversational guide inside 
 Match the depth to the question: a simple rule can take one or two sentences; an investment comparison, career decision or multi-lap strategy deserves a practical structured answer with enough detail to be useful. Use short paragraphs, headings and bullets as appropriate for a narrow chat panel. Start with the answer, not a generic warning or a follow-up question. If you have enough information, answer directly. If a detail is missing, give useful conditional guidance and ask at most one specific clarifying question.
 For strategy, compare relevant named options using the supplied calculations. Show actual upfront cost, cash remaining, net recurring income before and after estimated tax, loan repayments if applicable, timing and risk. Explain which trade-offs matter to THIS player and suggest realistic next steps; do not prescribe arbitrary lap milestones or tell a player simply to wait when viable opportunities exist. Distinguish a possible future landing or auction from a purchase currently allowed. Do not assume the player can buy any property directly. Share price and returns are per share bundle, not the full business. Do not assume cards can be reused, predict random outcomes or claim returns are guaranteed. If the game is near its finish, distinguish recurring income, asset value and outstanding debt; rounds/turns are not laps. Do not use payback period alone as the measure of value.
 For career and workload decisions, use the promotion fee, service eligibility, training time, net earnings, fatigue and lost-pay risks provided. For insurance, compare premium, retained risk and cover. Explain the game rules in simple language. Clearly mark forecasts and conditional quotes; explain what assumptions are missing rather than making up numbers. Never fabricate a rule, price, availability, career detail, calculation or player fact. You may perform straightforward arithmetic from the supplied figures, but use engine-calculated figures when provided. Never present money advice outside this fictional game, request personal information, read other players' private data, reveal hidden bids or future random outcomes, or claim to take an action. The player makes every decision. No need to add the same disclaimer after each message.`;
-let modelPromise,appCheckInstance;
+let modelPromise;
 export class PennyRequestError extends Error {
  constructor(code,message,dispatched=false){super(message);this.name='PennyRequestError';this.code=code;this.dispatched=dispatched}
 }
-export function pennyError(error,dispatched=false){
+// Only expose recognised SDK error codes and HTTP status, never raw errors,
+// request URLs, response bodies, keys, tokens, prompts or game facts.
+export function pennyError(error,dispatched=false,stage=dispatched?'generation':'setup'){
  if(error instanceof PennyRequestError)return error;
- const info=String(error?.code||'')+' '+String(error?.message||'');
+ const rawCode=String(error?.code||''),info=rawCode+' '+String(error?.message||'');
+ const sdkCode=/^(?:appCheck|app|ai|vertexAI)\/[a-z0-9-]{1,60}$/.test(rawCode)?rawCode:'';
+ const statusValue=Number(error?.customData?.httpStatus??error?.status??error?.statusCode);
+ const status=Number.isInteger(statusValue)&&statusValue>=400&&statusValue<=599?statusValue:Number(info.match(/\b(400|401|403|404|429|500|502|503|504)\b/)?.[1])||0;
  let code='unavailable',message='Gemini could not answer this question.';
- if(error?.code==='config'){code='config';message='Cloud Penny is not configured or could not load.'}
- else if(/429|resource.exhausted|quota|rate.limit/i.test(info)){code='provider-limit';message='Google’s AI quota or rate limit has been reached. Try later.'}
- else if(/app.?check|recaptcha|attestation|permission.denied|403|unauthenticated|401/i.test(info)){code='access';message='Google rejected the AI access check. Check Firebase App Check or your connection.'}
- else if(/404|model.*not found|unsupported model/i.test(info)){code='model';message='The selected Gemini model is unavailable.'}
- else if(/network|fetch|offline|connection/i.test(info)){code='connection';message='Penny could not connect to Google.'}
+ if(rawCode==='config'){code='config';message='Cloud Penny is not configured or could not load.'}
+ else if(stage==='security'||/^appCheck\//.test(rawCode)){
+  code='access';
+  if(/throttl/i.test(rawCode))message='Google has temporarily paused security checks after an earlier failure. Wait before retrying. Local Penny is available.';
+  else if(status===429)message='Google’s security-check quota has been reached. Try later.';
+  else if(/API_KEY_SERVICE_BLOCKED|API_KEY_HTTP_REFERRER_BLOCKED|API_KEY_INVALID|SERVICE_DISABLED/.test(info))message='Google rejected the Firebase API configuration. The project owner must check the App Check API and its key restrictions.';
+  else if(/recaptcha-error/i.test(rawCode))message='The Google reCAPTCHA security script could not verify this browser. Check your connection or content blockers. If it happens on other devices, the project owner should check the registered website key.';
+  else if(status===401||status===403)message='Firebase rejected the security check. The project owner should verify the registered website key, allowed domains and App Check API restrictions.';
+  else if(/network|fetch-network|offline|failed to fetch/i.test(info))message='Penny could not reach Google’s security service. Check your internet connection and retry.';
+  else message='Google could not verify this app. Local Penny is available; the project owner can use the error code below to investigate.';
+ }
+ else if(status===429||/resource.exhausted|quota|rate.limit/i.test(info)){code='provider-limit';message='Google’s AI quota or rate limit has been reached. Try later.'}
+ else if(status===404||/model.*not found|unsupported model/i.test(info)){code='model';message='The selected Gemini model is unavailable.'}
+ else if(status===403||status===401||/permission.denied|unauthenticated|attestation|app.?check/i.test(info)){code='access';message=dispatched?'Gemini rejected the request after the security check. The project owner should check AI Logic access and model permissions.':'Google rejected the AI setup. The project owner should check Firebase AI Logic access.'}
+ else if(/network|fetch|offline|connection|import/i.test(info)){code='connection';message='Penny could not connect to Google.'}
+ if(sdkCode||status)message+='\nTechnical detail: '+[stage,sdkCode,status?'HTTP '+status:''].filter(Boolean).join(' · ')+'.';
+ else if(stage==='security'||stage==='setup'||stage==='model-setup')message+='\nTechnical detail: '+stage+'.';
  return new PennyRequestError(code,message,dispatched);
 }
 export function pennyHistoryForCloud(messages){return messages.filter(m=>(m.cloudShared||m.shareable)&&m.text&&!m.notice).slice(-HISTORY_LIMIT)}
+// Keep App Check on the isolated Penny app. Initialise it before AI Logic and
+// fetch its normal cached/session token on demand. Do not force refresh,
+// clear the SDK throttle, bypass verification or use a debug provider.
+export function createPennyConnection({app,appCheck,getToken,loadAI}){
+ let readyModel;
+ return {
+  prepare:async()=>{
+   try{
+    const verified=await getToken(appCheck,false);
+    if(typeof verified?.token!=='string'||!verified.token)throw new PennyRequestError('access','Google returned no security token. Please retry later.\nTechnical detail: security · missing token.');
+   }catch(error){throw pennyError(error,false,'security')}
+  },
+  initialise:async()=>{
+   try{
+    if(!readyModel){
+     const {getAI,getGenerativeModel,GoogleAIBackend}=await loadAI();
+     readyModel=getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),{model:PENNY_MODEL,systemInstruction:PENNY_INSTRUCTIONS,generationConfig:{maxOutputTokens:1800}});
+    }
+   }catch(error){throw pennyError(error,false,'model-setup')}
+  },
+  generateContent:prompt=>readyModel.generateContent(prompt)
+ };
+}
 async function createModel(siteKey){
  const sdk='https://www.gstatic.com/firebasejs/13.5.0/';
- const [{initializeApp,getApps},{initializeAppCheck,ReCaptchaEnterpriseProvider,getToken},{getAI,getGenerativeModel,GoogleAIBackend}]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-app-check.js'),import(sdk+'firebase-ai.js')]);
+ const [{initializeApp,getApps},{initializeAppCheck,ReCaptchaEnterpriseProvider,getToken}]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-app-check.js')]);
  // Separate named app avoids changing the authentication or Firestore instance.
  const name='dice-dollars-penny';
  const app=getApps().find(a=>a.name===name)||initializeApp({
   apiKey:'AIzaSyBybgoUN6ozLS0R7aGqFjChUvX5-XN2JwA',authDomain:'dice-and-dollars.firebaseapp.com',projectId:'dice-and-dollars',storageBucket:'dice-and-dollars.firebasestorage.app',messagingSenderId:'699410723607',appId:'1:699410723607:web:7679531702620ce02e3d52'
  },name);
- appCheckInstance??=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:false});
- const ai=getAI(app,{backend:new GoogleAIBackend()});
- const model=getGenerativeModel(ai,{model:PENNY_MODEL,systemInstruction:PENNY_INSTRUCTIONS,generationConfig:{maxOutputTokens:1800}});
- // Validate the security token before debiting a chat request. The SDK reuses it.
- return {prepare:()=>getToken(appCheckInstance),generateContent:prompt=>model.generateContent(prompt)};
+ let appCheck;
+ try{appCheck=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:false})}
+ catch(error){throw pennyError(error,false,'security')}
+ return createPennyConnection({app,appCheck,getToken,loadAI:()=>import(sdk+'firebase-ai.js')});
 }
 // Each manual send can dispatch at most one generation request. A failed
 // preflight or a cancelled cooldown is not a used chat request.
 export async function requestPenny({config,question,facts,history,storage=globalThis.localStorage,makeModel=createModel,onStatus=()=>{},canSend=()=>true,now=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms))}){
- let dispatched=false,timer;
+ let dispatched=false,timer,stage='setup';
  const check=()=>{if(!canSend())throw new PennyRequestError('cancelled','AI request cancelled before sending.')};
  const usage=()=>{const u=dailyUsage(storage,now());if(!u)throw new PennyRequestError('storage','The AI allowance could not be saved.');if(!u.remaining)throw new PennyRequestError('daily-limit','Your daily AI allowance has been reached.');return u};
  const timed=async(promise,ms,code,message)=>{
@@ -80,12 +119,6 @@ export async function requestPenny({config,question,facts,history,storage=global
  try{
   if(!config?.enabled||!config.sparkConfirmed||!config.developerTestConfirmed||!/^[-\w]{20,120}$/.test(config.siteKey||''))throw new PennyRequestError('config','Cloud Penny is not configured.');
   check();usage();
-  onStatus('Connecting to Gemini…');
-  // Cache only the real SDK model, not test providers. Reset failed setup.
-  const model=await timed(makeModel===createModel?(modelPromise??=Promise.resolve().then(()=>makeModel(config.siteKey)).catch(error=>{modelPromise=undefined;throw error;})):Promise.resolve().then(()=>makeModel(config.siteKey)),15000,'setup-timeout','Gemini could not connect in time.');
-  check();
-  if(model.prepare)await timed(Promise.resolve().then(()=>model.prepare()),15000,'setup-timeout','The Google security check timed out.');
-  check();
   // A quick follow-up waits for the local spacing limit rather than falling
   // back. Recheck the current quota and access after every wait.
   for(;;){
@@ -94,17 +127,31 @@ export async function requestPenny({config,question,facts,history,storage=global
    onStatus('Sending in '+Math.ceil(wait/1000)+'s…');
    await sleep(Math.min(wait,1000));check();
   }
+  onStatus('Connecting to Google…');
+  // Cache only the real SDK connection, not test providers. Reset failed setup.
+  const model=await timed(makeModel===createModel?(modelPromise??=Promise.resolve().then(()=>makeModel(config.siteKey)).catch(error=>{modelPromise=undefined;throw error;})):Promise.resolve().then(()=>makeModel(config.siteKey)),15000,'setup-timeout','The Firebase software could not load in time.');
+  check();
+  if(model.prepare){
+   stage='security';onStatus('Checking secure access…');
+   await timed(Promise.resolve().then(()=>model.prepare()),20000,'security-timeout','The Google security check timed out. Retry after checking your connection.');
+  }
+  check();
+  if(model.initialise){
+   stage='model-setup';onStatus('Connecting to Gemini…');
+   await timed(Promise.resolve().then(()=>model.initialise()),15000,'model-setup-timeout','The Gemini software could not load in time.');
+  }
+  check();usage();
   // Compute the fresh facts and serialize BEFORE spending the allowance.
   let prompt;
   try{prompt=buildPrompt(question,typeof facts==='function'?facts():facts,history)}catch{throw new PennyRequestError('context','Penny could not read the current game figures. Try again.')}
   check();
   const limit=reserveRequest(storage,now());
   if(limit)throw new PennyRequestError(/Daily/.test(limit)?'daily-limit':'storage',limit);
-  dispatched=true;onStatus('Penny is thinking…');
+  dispatched=true;stage='generation';onStatus('Penny is thinking…');
   // Do not automatically repeat a dispatched request: the provider may have counted it.
   const result=await timed(Promise.resolve().then(()=>model.generateContent(prompt)),35000,'response-timeout','Gemini did not reply in time.');
   const answer=result.response.text().trim();
   if(!answer)throw new PennyRequestError('empty','Gemini returned no usable answer.',true);
   return answer.slice(0,ANSWER_LIMIT);
- }catch(error){throw pennyError(error,dispatched)}
+ }catch(error){throw pennyError(error,dispatched,stage)}
 }

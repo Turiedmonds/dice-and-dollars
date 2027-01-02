@@ -1,4 +1,4 @@
-# Penny AI: v0.66.70
+# Penny AI: v0.66.71
 The default release makes zero Gemini requests. Existing games and saved rooms use their unchanged protocol and rules. You can pause and resume an unfinished game; no need to finish it before updating. All players should reload the updated app.
 
 ## Account setup (project owner)
@@ -27,9 +27,22 @@ firebase deploy --only hosting
 ```
 
 ## Verify
-Reload https://dice-and-dollars.web.app, start a short local test or resume a saved game, open Penny, tap AI off, read and accept the data notice. Ask “Should I get a second job?” and “How much would that add to my next payday?” The AI answer is marked as AI guidance; if unavailable, Penny states the reason and says if the allowance was counted. Retry manually or choose local advice without using an AI request. Check the Firebase AI Logic request count and provider status. Test iPad/iPhone and laptop, host off/rules-only, game resumed, and an auction. No AI calls should occur for gameplay alone, while rules-only/off, within an auction, or to prefill an automatic modal. No live provider testing has been performed in the development environment.
+Reload https://dice-and-dollars.web.app, start a short local test or resume a saved game, open Penny, tap AI off, read and accept the data notice. Ask “Should I get a second job?” and “How much would that add to my next payday?” The AI answer is marked as AI guidance; if unavailable, Penny states the reason and says if the allowance was counted. Retry manually or choose local advice without using an AI request. Check the Firebase AI Logic request count and provider status. Test iPad/iPhone and laptop, host off/rules-only, game resumed, and an auction. No AI calls should occur for gameplay alone, while rules-only/off, within an auction, or to prefill an automatic modal. The previous deployed release was tested in an isolated browser game and failed before generation; this release requires a new live verification after hosting deployment.
 
 The default is 50 requests per browser per UTC day. Tap the AI status in Penny’s header to select 20, 50 or 100, view remaining requests, or turn AI off. All players in the same browser share the allowance. Changing the setting does not clear requests already used. Only requests dispatched to the model count locally (including provider errors or timeouts); setup failures and cancellations before dispatch do not count. Quick follow-ups wait for the five-second spacing limit instead of returning scripted guidance; the quota resets at midnight UTC (1 pm NZ daylight time / noon NZ standard time). These browser-local limits and 5-second spacing are convenience controls, not a project-wide money cap or a guaranteed Google quota. Google can stop requests sooner. App Check protects requests; Spark enforces its service quotas. Stay on Spark while using the free configuration; a later Blaze upgrade can incur Gemini charges. Disable cloud AI before switching plans. If quota is reached, local guidance stays available.
 
 ## Conversation test
 Open a property or pending purchase and tap its Penny button. Ask “Is this worth buying?” followed by “What if I financed it instead?” or choose a share quantity and ask “How much cash would I have left?” Compare the figures against the game quotes. Use keyboard dictation if enabled on your device. Penny includes recent consented conversation, including local advice, in subsequent AI requests. Earlier pre-consent messages, failed-response notices, auction messages and history cleared on opt-out are excluded. Penny receives recognised decision context when you send a question, not screen images or background microphone audio. The current model and free-tier limits are unchanged; longer conversations may exhaust provider quota earlier.
+
+
+## If secure access still fails
+Penny checks the normal App Check session token before loading AI Logic and does not debit the allowance for failures before generation. It shows a safe diagnostic stage, SDK code and HTTP status when Google supplies them. No raw tokens, questions, API responses or user/game information are included in the diagnostic. Do not remove App Check, disable domain verification, upgrade billing, clear site data or repeatedly retry a throttled request.
+
+- Security / appCheck/recaptcha-error: check that the score-based website key is registered for this existing web app and the current hostname; check blocked reCAPTCHA resources or browser content blockers.
+- Security / appCheck/fetch-status-error (401 or 403): check the matching public site key in Firebase App Check and Fraud Defense, the allowed hostnames, the Firebase App Check API and the Firebase client key's restrictions. Keep API restrictions and enforcement in place; only correct the confirmed mismatch. A 403 is not proof of billing failure.
+- Security / appCheck/throttled or appCheck/initial-throttle: wait for Google’s retry window; do not reset client state to evade throttling.
+- Generation / ai/... (401 or 403): valid session-token preflight succeeded, but Google rejected the AI call. Check AI Logic permissions, the Gemini Developer API provider and current free-tier model access.
+- 429: check the relevant security or Gemini quota; wait or use local Penny.
+- If the message does not identify a reason, open F12 → Network in a separate browser test session and look for exchangeRecaptchaEnterpriseToken or the AI Logic generateContent request. Copy only the response error message and status, never the URL with key, headers or token body. No need to delete or modify any saved games.
+
+Official references: https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider and https://firebase.google.com/docs/projects/api-keys.

@@ -1,3 +1,6 @@
+## 0.66.71
+Run node --test tests/*.test.mjs tests/*.test.cjs and node scripts/prepare-hosting.mjs. Penny regression covers security-before-AI ordering, no dispatch/debit on token failure, token reuse on follow-up, SDK code and HTTP status classification, redaction, missing token, setup failure and unchanged accounting. After owner deploys hosting with Spark flags, test a single manual prompt and follow-up on the live site. On failure capture the technical detail in Penny, not raw tokens or network payloads; see PENNY_SETUP.md. Mock tests do not establish Google acceptance.
+
 ## 0.66.70
 Regression coverage for consented history, quick follow-ups, current facts, preflight/cancel/context failures without a debit, provider errors counted once, and non-repeating local strategy follow-ups. Real Google requests need owner validation after hosting deploy.
 

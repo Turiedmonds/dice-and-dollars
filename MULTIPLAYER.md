@@ -1,3 +1,6 @@
+## 0.66.71
+Hosting-only Penny repair. Protocol 066fc unchanged; client 066fc-live3 retains original replay and saved-game behaviour. No Firestore changes.
+
 ## 0.66.70
 No gameplay protocol, saved-state or Firestore rules changes. Client 066fc-live2 retains protocol 066fc. Penny uses private in-memory context and existing local request allowance; no extra multiplayer reads or writes.
 

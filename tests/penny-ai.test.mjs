@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS,pennyHistoryForCloud} from '../penny-ai.mjs';
+import {reserveRequest,buildPrompt,requestPenny,DAILY_LIMIT,PENNY_MODEL,dailyUsage,setDailyLimit,QUESTION_LIMIT,HISTORY_LIMIT,ANSWER_LIMIT,PENNY_INSTRUCTIONS,pennyHistoryForCloud,createPennyConnection,pennyError} from '../penny-ai.mjs';
 import config from '../penny-cloud-config.mjs';
 const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
 const start=Date.parse('2026-12-28T00:00:00Z');
@@ -50,6 +50,38 @@ const long=JSON.parse(buildPrompt('a'.repeat(2500),{},Array.from({length:20},(_,
 assert.equal(long.question.length,QUESTION_LIMIT);assert.equal(long.conversation.length,HISTORY_LIMIT);assert.equal(long.conversation[0].lap,8);assert.equal(long.conversation[0].text.length,2000);
 assert(ANSWER_LIMIT>=5000);assert.match(PENNY_INSTRUCTIONS,/Current gameFacts override older figures/);assert.match(PENNY_INSTRUCTIONS,/named options/);assert.doesNotMatch(PENNY_INSTRUCTIONS,/180 words|2–5 short sentences/);
 assert.equal(PENNY_MODEL,'gemini-3.5-flash-lite');
+// Production connection flow: verify normal session token before loading AI;
+// no forced refresh, debug provider, model dispatch, or allowance on rejection.
+const sequence=[],app={},appCheck={},fakeToken='secret-test-token';
+let rejectSecurity=true;
+const connection=createPennyConnection({app,appCheck,getToken:async(instance,force)=>{
+ assert.equal(instance,appCheck);assert.equal(force,false);sequence.push('security');
+ if(rejectSecurity)throw Object.assign(Error('AppCheck: HTTP 403 secret-test-token'),{code:'appCheck/fetch-status-error',customData:{httpStatus:403,token:fakeToken}});
+ return {token:fakeToken};
+},loadAI:async()=>{
+ sequence.push('load AI');
+ return {GoogleAIBackend:class{},getAI:(instance)=>{assert.equal(instance,app);sequence.push('AI');return {}},getGenerativeModel:(_,options)=>{assert.equal(options.model,PENNY_MODEL);sequence.push('model');return {generateContent:()=>{sequence.push('generate');return {response:{text:()=> 'Connected'}}}}}};
+}});
+mem.clear();clock=start;
+const requestConnection=()=>requestPenny({...timing,config:enabled,question:'test',facts:{},storage,makeModel:async()=>connection});
+await assert.rejects(requestConnection(),e=>e.code==='access'&&!e.dispatched&&/security · appCheck\/fetch-status-error · HTTP 403/.test(e.message)&&!e.message.includes(fakeToken));
+assert.deepEqual(sequence,['security']);assert.equal(dailyUsage(storage,clock).count,0);
+rejectSecurity=false;
+assert.equal(await requestConnection(),'Connected');
+assert.deepEqual(sequence,['security','security','load AI','AI','model','generate']);
+assert.equal(await requestConnection(),'Connected');
+assert.deepEqual(sequence.slice(-2),['security','generate']);assert.equal(dailyUsage(storage,clock).count,2);
+const diagnostic=(code,status,stage='security')=>pennyError({code,customData:{httpStatus:status}},stage==='generation',stage);
+assert.match(diagnostic('appCheck/recaptcha-error').message,/reCAPTCHA security script/);
+assert.match(diagnostic('appCheck/throttled',403).message,/temporarily paused/);
+assert.match(diagnostic('appCheck/fetch-status-error',429).message,/security-check quota/);
+assert.match(diagnostic('ai/error',403,'generation').message,/after the security check/);
+assert.equal(diagnostic('ai/error',429,'generation').code,'provider-limit');
+assert(!pennyError({code:'bad secret-test-token',message:fakeToken},false,'security').message.includes(fakeToken));
+await assert.rejects(createPennyConnection({app,appCheck,getToken:async()=>({}),loadAI:()=>assert.fail('loaded AI')}).prepare(),/no security token/);
+await assert.rejects(requestPenny({...timing,config:enabled,question:'sdk error',facts:{},storage,makeModel:async()=>({prepare:async()=>{},initialise:async()=>{throw Error('network')},generateContent(){assert.fail('sent')}})}),e=>e.code==='connection'&&!e.dispatched&&/model-setup/.test(e.message));
+assert.equal(dailyUsage(storage,clock).count,2);
+
 const html=readFileSync('index.html','utf8');
 assert.match(html,/if\(!explicit\|\|mode!==\x27full\x27\|\|latest.auction/);
 assert.match(html,/pennyHistoryForCloud\(priorMessages\)/);

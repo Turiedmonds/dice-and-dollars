@@ -1,3 +1,6 @@
+## 0.66.71
+Penny connection sequencing and safe diagnostics repaired and tested with simulated SDK responses. Prior live rejection was reproduced before generation; successful real Google connection has not yet been verified. Deploy hosting only using existing Spark configuration; no gameplay or save migration.
+
 ## 0.66.70
 Penny conversation and quota handling improved; Spark configuration and model unchanged. Deploy hosting only. No gameplay migration. Live Gemini validation remains a project-owner test.
 

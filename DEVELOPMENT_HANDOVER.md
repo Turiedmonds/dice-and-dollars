@@ -1,3 +1,6 @@
+## 0.66.71
+Penny's named Firebase app checks its normal App Check token before importing/initialising AI Logic on that same app. Cooldown precedes verification and fresh facts precede debit. No forced refresh, debug token, automatic retry or background token refresh. Safe diagnostics distinguish the setup stage, App Check SDK code/status and Gemini rejection. The earlier deployed failure was reproduced before generation; Google rejection reason was not exposed, so provider configuration may still need targeted investigation after deployment. Protocol 066fc, client 066fc-live3/cache 066fc-r3. Hosting only. Follow PENNY_SETUP.md.
+
 ## 0.66.70
 Penny preflights App Check, waits for the local five-second spacing, captures fresh facts, then counts the actual generation dispatch. Never automatically retry or substitute a local answer for failed cloud requests. Include consented recent local and AI history, omit notices and clear sharing markers on opt-out. Same protocol 066fc; client 066fc-live2, offline cache 066fc-r2. Hosting-only release; follow PENNY_SETUP.md using existing Spark configuration.
 

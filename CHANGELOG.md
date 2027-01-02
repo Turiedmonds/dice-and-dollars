@@ -1,3 +1,9 @@
+## 0.66.71 — Penny secure connection repair
+- Obtain the normal App Check token before starting Firebase AI Logic; wait for cooldown before verification, reuse the SDK's session token and keep automatic background refresh off.
+- Separate security, AI setup and generation errors. Show recognised SDK codes and HTTP status without exposing tokens, URLs, raw responses or game information.
+- Preserve pre-dispatch allowance protection, manual retry, local advice, conversation context, Spark and App Check. No game rules, saves, protocol or Firestore changes.
+- The live 0.66.70 failure was reproduced before generation; its exact Google rejection was not available. This release corrects the connection ordering and adds the missing diagnostics. Live verification after hosting deployment is still required.
+
 ## v0.66.70 — Penny conversation and allowance fix
 - Send every eligible manual follow-up to Gemini, waiting for cooldown rather than silently substituting local advice. Include recent consented conversation, recompute current game facts before sending, and distinguish AI, local advice and request errors.
 - Count only dispatched generation requests, check App Check first, and offer manual retry or free local advice. Dispatched provider errors may still count. Local follow-ups explain alternatives rather than repeat the recommendation.
