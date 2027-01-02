@@ -46,3 +46,28 @@ Penny checks the normal App Check session token before loading AI Logic and does
 - If the message does not identify a reason, open F12 → Network in a separate browser test session and look for exchangeRecaptchaEnterpriseToken or the AI Logic generateContent request. Copy only the response error message and status, never the URL with key, headers or token body. No need to delete or modify any saved games.
 
 Official references: https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider and https://firebase.google.com/docs/projects/api-keys.
+
+### 2 January 2027 live diagnostic (v0.66.71)
+
+Confirmed on the deployed `dice-and-dollars.web.app` site in an isolated local test: Penny reports `security · appCheck/recaptcha-error` and retains all 50 requests. No Gemini generation is dispatched. Google’s Enterprise loader, its gstatic client script and the Enterprise anchor iframe are present in the document. The deployed public site key visually matches the owner’s screenshot; the screenshot is not a machine-readable verification of every character or of the Firebase registration. The screenshot shows a Website/Score key, the production hostname, and domain verification enabled. The SDK version (13.5.0), Enterprise provider and named Firebase app are unchanged from v0.66.65, which previously returned AI guidance. Repository Hosting headers and HTML do not set a CSP blocking these scripts.
+
+Firebase SDK source for [13.5.0 reCAPTCHA](https://github.com/firebase/firebase-js-sdk/blob/firebase%4013.5.0/packages/app-check/src/recaptcha.ts) and [providers](https://github.com/firebase/firebase-js-sdk/blob/firebase%4013.5.0/packages/app-check/src/providers.ts) shows that this error can occur while rendering or executing the verification widget, before exchanging its attestation with Firebase. The SDK can hide the original error. A similar [upstream report](https://github.com/firebase/firebase-js-sdk/issues/10385) was resolved after multiple configuration changes, but does not establish the cause here. Do not revert the SDK's attestation validation, modify game data, or change Spark based on this error alone.
+
+**Next decisive check (Windows Chrome or Edge):**
+1. Open the live website in a separate InPrivate/Incognito window (do not delete existing site data). Press F12, select Network, enable Preserve log if available, and type `recaptcha` in the filter. Reload the page.
+2. Start a short local developer test, enable Penny AI, and send one fictional game question. Stop after it reports the error. No AI request is spent if security fails before dispatch.
+3. Record only request names and HTTP status values (or blocked/error labels) for Enterprise `anchor`, `reload`, `clr` and `exchangeRecaptchaEnterpriseToken` if present. Also check the Console for an explicit invalid-key, domain, or script-policy message. Do not share request URLs, headers, cookies, response tokens or secret keys.
+4. If the Enterprise request fails and there is no exchange request, investigate the reCAPTCHA key/service or blocked resource first; a failed telemetry request alone is not proof. If an exchange request fails, investigate App Check registration/API restrictions based on the actual status and safe error message. If the exchange is 200, investigate AI Logic separately.
+5. If a key mismatch is confirmed, copy the public site key using the Google Cloud key ID copy control (do not transcribe it from screenshots), verify the same key in the existing Firebase web-app registration, keep domain verification and App Check enforced, and redeploy Hosting only. If the key is correct and Google reports an invalid key/service configuration, investigate the explicit provider error before considering a replacement score-based key. Do not request a paid plan or weaken security.
+
+For a corrected public key, run in the Windows project folder, after confirming the project still uses Spark and the developer test is eligible:
+
+```powershell
+git pull --ff-only origin main
+$env:DD_PENNY_SITE_KEY = (Read-Host "Paste the copied public reCAPTCHA site key").Trim()
+$env:DD_PENNY_SPARK_CONFIRMED = "yes"
+$env:DD_PENNY_DEVELOPER_TEST_CONFIRMED = "yes"
+firebase deploy --only hosting
+```
+
+A documentation-only update needs no deployment. The underlying Google failure remains unverified without the failing request details. No runtime change, billing change, security change or saved-game migration was made in this diagnostic.
